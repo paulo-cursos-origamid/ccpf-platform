@@ -17,6 +17,7 @@ export interface FinancialObligationSettlementProps {
   transactionId?: string | null;
   paymentMethod?: FinancialPaymentMethod | null;
   createdAt?: Date;
+  reversedAt?: Date | null;
 }
 
 export class FinancialObligationSettlementEntity {
@@ -33,6 +34,7 @@ export class FinancialObligationSettlementEntity {
   readonly settledAt: Date;
   readonly paymentMethod: FinancialPaymentMethod | null;
   readonly createdAt: Date;
+  readonly reversedAt: Date | null;
   private _transactionId: string | null;
 
   constructor(props: FinancialObligationSettlementProps) {
@@ -83,6 +85,7 @@ export class FinancialObligationSettlementEntity {
     this.settledAt = props.settledAt;
     this.paymentMethod = props.paymentMethod ?? null;
     this.createdAt = props.createdAt ?? new Date();
+    this.reversedAt = props.reversedAt ?? null;
     this._transactionId = props.transactionId ?? null;
 
     if (Number.isNaN(this.settledAt.getTime())) {
@@ -117,6 +120,7 @@ export class FinancialObligationSettlementEntity {
       transactionId: this.transactionId,
       paymentMethod: this.paymentMethod,
       createdAt: this.createdAt,
+      reversedAt: this.reversedAt,
     };
   }
 
