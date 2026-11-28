@@ -23,6 +23,11 @@ import { useTenantStore } from "@/modules/tenant/stores";
 
 import styles from "./Sidebar.module.scss";
 
+interface SidebarProps {
+  isMobileOpen: boolean;
+  onNavigate: () => void;
+}
+
 interface VisibleModule {
   code: string;
   label: string;
@@ -49,7 +54,7 @@ const HIDDEN_ACCESS_STATES: ProductModuleAccess[] = [
   "NO_TENANT",
 ];
 
-export function Sidebar() {
+export function Sidebar({ isMobileOpen, onNavigate }: SidebarProps) {
   const pathname = usePathname();
 
   const [collapsed, setCollapsed] = useState(false);
@@ -120,6 +125,7 @@ export function Sidebar() {
 
   function handleComingSoonClick(moduleName: string) {
     setComingSoonModule(moduleName);
+    onNavigate();
   }
 
   function isActive(href: string) {
@@ -132,9 +138,11 @@ export function Sidebar() {
 
   return (
     <aside
+      id="app-sidebar"
       className={`${styles.sidebar} ${
         collapsed ? styles.collapsed : ""
-      }`}
+      } ${isMobileOpen ? styles.mobileOpen : ""}`}
+      aria-label="Menu lateral"
     >
       <div className={styles.header}>
         <button
@@ -208,6 +216,7 @@ export function Sidebar() {
                     }`}
                     aria-current={active ? "page" : undefined}
                     title={collapsed ? item.label : undefined}
+                    onClick={onNavigate}
                   >
                     <span className={styles.icon}>
                       <Icon size={20} />
