@@ -1321,6 +1321,7 @@ model FinancialObligationSettlement {
   paymentMethod   FinancialPaymentMethod?
 
   settledAt   DateTime
+  reversedAt  DateTime?
   createdAt   DateTime            @default(now())
   obligation  FinancialObligation @relation(fields: [obligationId, tenantId], references: [id, tenantId], onDelete: Restrict)
   account     Account             @relation(fields: [accountId, tenantId], references: [id, tenantId], onDelete: Restrict)

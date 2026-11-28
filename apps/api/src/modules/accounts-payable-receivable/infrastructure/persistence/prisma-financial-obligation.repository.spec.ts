@@ -761,6 +761,7 @@ describe('PrismaFinancialObligationRepository', () => {
           dueDate: true,
           settlements: {
             select: { principalAmount: true },
+            where: { reversedAt: null },
           },
         }),
       }),

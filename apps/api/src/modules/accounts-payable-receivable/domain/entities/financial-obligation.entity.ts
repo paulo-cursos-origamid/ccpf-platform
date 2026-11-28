@@ -141,19 +141,23 @@ export class FinancialObligationEntity {
 
   get settledPrincipalAmount(): string {
     return this.formatCents(
-      this._settlements.reduce(
-        (total, settlement) => total + this.toCents(settlement.principalAmount),
-        0n,
-      ),
+      this._settlements
+        .filter((settlement) => !settlement.reversedAt)
+        .reduce(
+          (total, settlement) => total + this.toCents(settlement.principalAmount),
+          0n,
+        ),
     );
   }
 
   get discountAmount(): string {
     return this.formatCents(
-      this._settlements.reduce(
-        (total, settlement) => total + this.toCents(settlement.discountAmount),
-        0n,
-      ),
+      this._settlements
+        .filter((settlement) => !settlement.reversedAt)
+        .reduce(
+          (total, settlement) => total + this.toCents(settlement.discountAmount),
+          0n,
+        ),
     );
   }
 
@@ -167,10 +171,12 @@ export class FinancialObligationEntity {
 
   get totalSettledAmount(): string {
     return this.formatCents(
-      this._settlements.reduce(
-        (total, settlement) => total + this.toCents(settlement.settledAmount),
-        0n,
-      ),
+      this._settlements
+        .filter((settlement) => !settlement.reversedAt)
+        .reduce(
+          (total, settlement) => total + this.toCents(settlement.settledAmount),
+          0n,
+        ),
     );
   }
 

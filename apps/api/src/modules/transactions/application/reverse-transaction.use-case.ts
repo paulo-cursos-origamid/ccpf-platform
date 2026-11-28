@@ -138,6 +138,79 @@ export class ReverseTransactionUseCase {
           });
 
         if (recurringOccurrence) {
+          // A liquidação é preservada para auditoria, mas deixa de compor os valores pagos.
+          const obligation = await tx.financialObligation.findFirst({
+            where: {
+              tenantId: input.tenantId,
+              sourceType: 'RECURRING_BILL_OCCURRENCE',
+              sourceId: recurringOccurrence.id,
+            },
+            select: { id: true, amount: true },
+          });
+
+          if (obligation) {
+            const reversedSettlement =
+              await tx.financialObligationSettlement.updateMany({
+                where: {
+                  tenantId: input.tenantId,
+                  obligationId: obligation.id,
+                  transactionId: transaction.id,
+                  reversedAt: null,
+                },
+                data: { reversedAt: new Date() },
+              });
+
+            if (reversedSettlement.count !== 1) {
+              throw new ConflictException(
+                'Não foi possível reverter a liquidação da recorrência.',
+              );
+            }
+
+            const activeSettlements =
+              await tx.financialObligationSettlement.findMany({
+                where: {
+                  tenantId: input.tenantId,
+                  obligationId: obligation.id,
+                  reversedAt: null,
+                },
+                select: { principalAmount: true, settledAt: true },
+                orderBy: { settledAt: 'desc' },
+              });
+
+            const settledPrincipal = activeSettlements.reduce(
+              (total, item) => total.plus(item.principalAmount),
+              new Prisma.Decimal(0),
+            );
+            const amount = new Prisma.Decimal(obligation.amount);
+
+            const nextStatus = settledPrincipal.isZero()
+              ? 'PENDING'
+              : settledPrincipal.greaterThanOrEqualTo(amount)
+                ? 'SETTLED'
+                : 'PARTIALLY_SETTLED';
+
+            const updatedObligation =
+              await tx.financialObligation.updateMany({
+                where: {
+                  id: obligation.id,
+                  tenantId: input.tenantId,
+                },
+                data: {
+                  status: nextStatus,
+                  settledAt:
+                    nextStatus === 'SETTLED'
+                      ? activeSettlements[0]?.settledAt ?? null
+                      : null,
+                },
+              });
+
+            if (updatedObligation.count !== 1) {
+              throw new ConflictException(
+                'Não foi possível atualizar a obrigação recorrente.',
+              );
+            }
+          }
+
           const reopened = await tx.recurringBillOccurrence.updateMany({
             where: {
               id: recurringOccurrence.id,

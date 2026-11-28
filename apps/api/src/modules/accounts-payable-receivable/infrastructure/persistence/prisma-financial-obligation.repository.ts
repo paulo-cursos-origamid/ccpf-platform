@@ -293,6 +293,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
           dueDate: true,
           settledAt: true,
           settlements: {
+            where: { reversedAt: null },
             select: { principalAmount: true },
           },
         },
@@ -947,6 +948,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
           settledAt: item.settledAt,
           transactionId: item.transactionId,
           createdAt: item.createdAt,
+          reversedAt: item.reversedAt,
         }),
     );
 

@@ -84,9 +84,9 @@ export class PayRecurringBillUseCase {
       );
 
       if (existing?.status === FinancialObligationStatus.SETTLED) {
-        const settlements = [...existing.settlements].sort(
-          (a, b) => a.settledAt.getTime() - b.settledAt.getTime(),
-        );
+        const settlements = existing.settlements
+          .filter((item) => !item.reversedAt)
+          .sort((a, b) => a.settledAt.getTime() - b.settledAt.getTime());
         const lastSettlement = settlements[settlements.length - 1];
 
         return {
@@ -329,9 +329,9 @@ export class PayRecurringBillUseCase {
     obligation: FinancialObligationEntity,
     fallbackPaidAt: Date,
   ) {
-    const settlements = [...obligation.settlements].sort(
-      (a, b) => a.settledAt.getTime() - b.settledAt.getTime(),
-    );
+    const settlements = obligation.settlements
+      .filter((item) => !item.reversedAt)
+      .sort((a, b) => a.settledAt.getTime() - b.settledAt.getTime());
     const lastSettlement = settlements[settlements.length - 1];
 
     const paidAt =

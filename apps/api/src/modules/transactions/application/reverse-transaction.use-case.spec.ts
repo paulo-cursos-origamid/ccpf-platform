@@ -39,6 +39,14 @@ describe('ReverseTransactionUseCase', () => {
         findFirst: jest.fn().mockResolvedValue(null),
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
       },
+      financialObligation: {
+        findFirst: jest.fn().mockResolvedValue(null),
+        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+      },
+      financialObligationSettlement: {
+        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+        findMany: jest.fn().mockResolvedValue([]),
+      },
       installment: {
         findFirst: jest.fn().mockResolvedValue(null),
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
@@ -184,6 +192,76 @@ describe('ReverseTransactionUseCase', () => {
     });
 
     expect(tx.installment.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('reverte a liquidação e reabre a obrigação recorrente sem pagamentos ativos', async () => {
+    tx.recurringBillOccurrence.findFirst.mockResolvedValue({
+      id: 'occurrence-1',
+      tenantId: input.tenantId,
+      transactionId: transaction.id,
+      status: 'PAID',
+    });
+    tx.financialObligation.findFirst.mockResolvedValue({
+      id: 'obligation-1',
+      amount: new Prisma.Decimal('125.50'),
+    });
+
+    await useCase.execute(input);
+
+    expect(tx.financialObligationSettlement.updateMany).toHaveBeenCalledWith({
+      where: {
+        tenantId: input.tenantId,
+        obligationId: 'obligation-1',
+        transactionId: transaction.id,
+        reversedAt: null,
+      },
+      data: { reversedAt: expect.any(Date) },
+    });
+
+    expect(tx.financialObligation.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'obligation-1',
+        tenantId: input.tenantId,
+      },
+      data: {
+        status: 'PENDING',
+        settledAt: null,
+      },
+    });
+
+    expect(tx.recurringBillOccurrence.updateMany).toHaveBeenCalled();
+  });
+
+  it('mantém a obrigação parcialmente paga quando existem outras liquidações ativas', async () => {
+    tx.recurringBillOccurrence.findFirst.mockResolvedValue({
+      id: 'occurrence-1',
+      tenantId: input.tenantId,
+      transactionId: transaction.id,
+      status: 'PAID',
+    });
+    tx.financialObligation.findFirst.mockResolvedValue({
+      id: 'obligation-1',
+      amount: new Prisma.Decimal('125.50'),
+    });
+    tx.financialObligationSettlement.findMany.mockResolvedValue([
+      {
+        principalAmount: new Prisma.Decimal('25.50'),
+        settledAt: new Date('2026-11-20T12:00:00.000Z'),
+      },
+    ]);
+
+    await useCase.execute(input);
+
+    expect(tx.financialObligation.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'obligation-1',
+        tenantId: input.tenantId,
+      },
+      data: {
+        status: 'PARTIALLY_SETTLED',
+        settledAt: null,
+      },
+    });
   });
 
   it('rejeita estorno quando a parcela não pode ser reaberta', async () => {
