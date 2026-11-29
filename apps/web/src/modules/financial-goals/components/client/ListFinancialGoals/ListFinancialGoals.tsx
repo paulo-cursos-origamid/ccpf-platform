@@ -161,6 +161,7 @@ export function ListFinancialGoals() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
   const [targetAmount, setTargetAmount] = useState<number | null>(null);
+  const [contributionAmount, setContributionAmount] = useState<number | null>(null);
   const [targetDateInput, setTargetDateInput] = useState("");
 
   const formattedDateInput = targetDateInput.length > 4
@@ -241,7 +242,7 @@ export function ListFinancialGoals() {
     if (!contributionGoal) return;
 
     const form = new FormData(event.currentTarget);
-    const amount = Number(String(form.get("amount") ?? "").replace(",", "."));
+    const amount = contributionAmount ?? 0;
     const date = String(form.get("date") ?? "");
     const description = String(form.get("description") ?? "").trim();
 
@@ -260,6 +261,7 @@ export function ListFinancialGoals() {
         ...(description ? { description } : {}),
       });
       setContributionGoal(null);
+      setContributionAmount(null);
       await loadGoals();
     } catch {
       setFormError("Não foi possível registrar o aporte.");
@@ -527,13 +529,13 @@ export function ListFinancialGoals() {
 
             <label>
               Valor do aporte
-              <input
+              <CurrencyInput
                 name="amount"
+                value={contributionAmount}
+                onChange={setContributionAmount}
+                currency="BRL"
                 required
-                type="number"
-                min="0.01"
-                step="0.01"
-                placeholder="0,00"
+                placeholder="R$ 0,00"
               />
             </label>
             <label>
