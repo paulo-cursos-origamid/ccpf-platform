@@ -284,9 +284,16 @@ export function CreateTransactionModal({
       setDescription("");
       setSubCategoryId("");
       onClose();
-    } catch {
+    } catch (error) {
+      console.error(
+        "[CreateTransactionModal] Erro ao cadastrar transação:",
+        error,
+      );
+
       setError(
-        "Não foi possível cadastrar a transação. Confira os dados e tente novamente.",
+        error instanceof Error && error.message
+          ? error.message
+          : "Não foi possível cadastrar a transação. Confira os dados e tente novamente.",
       );
     } finally {
       setLoading(false);
