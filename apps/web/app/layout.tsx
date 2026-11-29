@@ -1,4 +1,4 @@
-import { Inter, Montserrat } from "next/font/google";
+import { Inter } from "next/font/google";
 
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { IdentityProvider } from "@/modules/identity/providers/IdentityProvider";
@@ -14,18 +14,13 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  variable: "--font-montserrat",
-  weight: ["700", "800"],
-});
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" className={`${inter.variable} ${montserrat.variable}`}>
+    <html lang="pt-BR" className={inter.variable}>
       <body>
         <ThemeProvider>
           <IdentityProvider>{children}</IdentityProvider>
