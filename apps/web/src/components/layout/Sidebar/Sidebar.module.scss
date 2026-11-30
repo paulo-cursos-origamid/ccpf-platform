@@ -1,14 +1,12 @@
+/* Navegação lateral desktop: o recolhimento não altera o conteúdo do menu. */
 .sidebar {
   width: 260px;
   min-width: 260px;
   height: 100vh;
-
   display: flex;
   flex-direction: column;
-
   background: var(--surface-secondary);
   border-right: 1px solid var(--border-primary);
-
   transition:
     width var(--transition-normal),
     min-width var(--transition-normal),
@@ -23,15 +21,11 @@
 
 .header {
   height: 64px;
-
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   padding: 0 var(--spacing-md);
-
   flex-shrink: 0;
-
   transition:
     padding var(--transition-normal),
     border-color var(--transition-normal);
@@ -39,24 +33,18 @@
 
 .headerContent {
   min-width: 0;
-
   display: flex;
   align-items: center;
-
   overflow: hidden;
 }
 
 .logo {
   color: var(--text-primary);
-
   font-size: var(--font-lg);
   font-weight: var(--font-weight-bold);
   letter-spacing: 0.04em;
-
   white-space: nowrap;
-
   opacity: 1;
-
   transition:
     opacity var(--transition-fast),
     transform var(--transition-normal);
@@ -64,39 +52,29 @@
 
 .collapsed .header {
   justify-content: center;
-
   padding-left: var(--spacing-sm);
   padding-right: var(--spacing-sm);
 }
 
 .collapsed .logo {
   width: 0;
-
   opacity: 0;
-
   transform: translateX(-8px);
 }
 
 .toggleButton {
   width: 36px;
   height: 36px;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   flex-shrink: 0;
-
   padding: 0;
-
   border: 1px solid var(--border-primary);
   border-radius: var(--radius-md);
-
   background: var(--surface-tertiary);
   color: var(--text-secondary);
-
   cursor: pointer;
-
   transition:
     background var(--transition-fast),
     border-color var(--transition-fast),
@@ -108,7 +86,6 @@
   background: var(--surface-hover);
   border-color: var(--border-secondary);
   color: var(--text-primary);
-
   transform: scale(1.05);
 }
 
@@ -120,7 +97,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-
   transition:
     transform var(--transition-normal),
     opacity var(--transition-fast);
@@ -132,15 +108,11 @@
 
 .nav {
   flex: 1;
-
   display: flex;
   flex-direction: column;
-
   padding: var(--spacing-md);
   gap: var(--spacing-lg);
-
   overflow-y: auto;
-
   scrollbar-width: thin;
   scrollbar-color: var(--border-primary) transparent;
 }
@@ -165,7 +137,6 @@
 .section {
   display: flex;
   flex-direction: column;
-
   gap: var(--spacing-xs);
 }
 
@@ -179,22 +150,15 @@
   min-height: 24px;
   display: flex;
   align-items: center;
-
   margin: 0;
   padding: 0 var(--spacing-md);
-
   overflow: hidden;
-
   color: var(--text-muted);
-
   font-size: var(--font-xs);
   font-weight: var(--font-weight-semibold);
-
   letter-spacing: 0.08em;
   text-transform: uppercase;
-
   white-space: nowrap;
-
   transition:
     opacity var(--transition-fast),
     visibility var(--transition-fast),
@@ -204,35 +168,25 @@
 .sectionItems {
   display: flex;
   flex-direction: column;
-
   gap: var(--spacing-xs);
 }
 
 .item {
   width: 100%;
   min-height: 44px;
-
   display: flex;
   align-items: center;
-
   gap: var(--spacing-md);
-
   padding: 12px 16px;
-
   border: 1px solid transparent;
   border-radius: var(--radius-md);
-
   background: transparent;
   color: var(--text-secondary);
-
   font: inherit;
   text-align: left;
   text-decoration: none;
-
   appearance: none;
-
   cursor: pointer;
-
   transition:
     background var(--transition-fast),
     color var(--transition-fast),
@@ -242,7 +196,6 @@
 
 .item:hover {
   background: var(--surface-hover);
-
   color: var(--text-primary);
 }
 
@@ -253,39 +206,30 @@
 
 .active {
   background: var(--accent-primary);
-
   color: var(--text-on-accent);
-
   box-shadow: var(--shadow-sm);
 }
 
 .active:hover {
   background: var(--accent-primary);
-
   color: var(--text-on-accent);
 }
 
 .icon {
   width: 20px;
   height: 20px;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   flex-shrink: 0;
 }
 
 .label {
   overflow: hidden;
-
   font-size: var(--font-md);
   font-weight: 500;
-
   white-space: nowrap;
-
   opacity: 1;
-
   transition:
     opacity var(--transition-fast),
     width var(--transition-normal);
@@ -303,9 +247,7 @@
 .collapsed .sectionTitle {
   width: 0;
   height: 0;
-
   padding: 0;
-
   opacity: 0;
   visibility: hidden;
 }
@@ -316,28 +258,18 @@
 
 .collapsed .item {
   justify-content: center;
-
   padding-left: 0;
   padding-right: 0;
 }
 
 .collapsed .label {
   width: 0;
-
   opacity: 0;
 }
 
-/* ============================================================
- * Assinatura comercial
- *
- * Mantém o resumo da assinatura separado da navegação.
- * O componente possui seu próprio estado visual para o modo
- * expandido e recolhido.
- * ============================================================ */
-
+/* O resumo comercial permanece no rodapé do menu. */
 .subscription {
   flex-shrink: 0;
-
   padding: var(--spacing-md);
   border-top: 1px solid var(--border-primary);
 }
@@ -347,72 +279,81 @@
   padding-right: var(--spacing-sm);
 }
 
+/* Em telas pequenas, o menu vira drawer e deixa de ocupar espaço no layout. */
 @media (max-width: 768px) {
   .sidebar,
   .collapsed {
-    width: 100%;
+    position: fixed;
+    top: 64px;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    width: min(300px, 88vw);
     min-width: 0;
-    height: auto;
+    height: calc(100vh - 64px);
+    height: calc(100dvh - 64px);
+    border-right: 1px solid var(--border-primary);
+    border-bottom: 0;
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition:
+      transform 220ms ease,
+      visibility 220ms ease;
+    box-shadow: var(--shadow-lg);
+  }
 
-    border-right: 0;
-    border-bottom: 1px solid var(--border-primary);
+  .sidebar.mobileOpen {
+    transform: translateX(0);
+    visibility: visible;
   }
 
   .header {
-    height: 56px;
-
-    padding: 0 var(--spacing-sm);
+    display: none;
   }
 
-  .logo,
-  .collapsed .logo {
-    width: auto;
-
-    opacity: 1;
-
-    transform: none;
+  .nav,
+  .collapsed .nav {
+    min-height: 0;
+    padding: var(--spacing-md);
+    gap: var(--spacing-lg);
   }
 
-  .nav {
-    padding: var(--spacing-sm);
-
-    gap: var(--spacing-md);
+  .section,
+  .collapsed .section {
+    gap: var(--spacing-xs);
   }
 
   .sectionTitle,
   .collapsed .sectionTitle {
     width: auto;
     height: auto;
-
-    padding: 0 var(--spacing-sm);
-
+    min-height: 24px;
+    padding: 0 var(--spacing-md);
     opacity: 1;
     visibility: visible;
   }
 
   .sectionItems,
   .collapsed .sectionItems {
-    flex-direction: row;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: var(--spacing-xs);
   }
 
   .item,
   .collapsed .item {
-    flex: 0 0 auto;
-
+    width: 100%;
     justify-content: flex-start;
-
     padding: 12px 16px;
   }
 
   .label,
   .collapsed .label {
     width: auto;
-
     opacity: 1;
   }
 
-  .subscription {
-    padding: var(--spacing-sm);
+  .subscription,
+  .collapsed .subscription {
+    padding: var(--spacing-md);
   }
 }

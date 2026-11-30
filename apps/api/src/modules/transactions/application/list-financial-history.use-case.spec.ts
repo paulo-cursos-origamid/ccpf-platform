@@ -272,7 +272,7 @@ describe('ListFinancialHistoryUseCase', () => {
         id: 'settlement-1',
         settledAt,
         settledAmount: { toString: () => '350' },
-        account: { name: 'Conta principal' },
+        account: { id: 'account-1', name: 'Conta principal' },
         obligation: { title: 'Fatura Cartão Platinum' },
       },
     ]);
@@ -294,7 +294,7 @@ describe('ListFinancialHistoryUseCase', () => {
         },
       },
       include: {
-        account: { select: { name: true } },
+        account: { select: { id: true, name: true } },
         obligation: { select: { title: true } },
       },
     });

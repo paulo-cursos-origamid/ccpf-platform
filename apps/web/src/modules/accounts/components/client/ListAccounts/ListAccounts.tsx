@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Plus, Users } from "@/components/icons";
 
 import { CreateAccountModal } from "@/modules/accounts/components/client/CreateAccountModal";
+import { AccountTransactions } from "@/modules/accounts/components/client/AccountTransactions";
 import { useAccounts } from "@/modules/accounts/hooks";
 import {
   AccountStatus,
@@ -168,6 +169,8 @@ export function ListAccounts() {
           </div>
         )}
       </section>
+
+      <AccountTransactions accounts={accounts} />
 
       <CreateAccountModal
         open={createModalOpen}

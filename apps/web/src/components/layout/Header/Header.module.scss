@@ -1,4 +1,7 @@
+/* Cabeçalho global permanece acima do overlay e do drawer mobile. */
 .header {
+  position: relative;
+  z-index: 50;
   height: 64px;
   display: flex;
   align-items: center;
@@ -6,13 +9,13 @@
   padding: 0 var(--spacing-lg);
   background: var(--surface-secondary);
   border-bottom: 1px solid var(--border-primary);
-
   transition:
     background var(--transition-normal),
     border-color var(--transition-normal);
 }
 
 .left {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: var(--spacing-lg);
@@ -25,7 +28,7 @@
   font-size: var(--font-xl);
   font-weight: 700;
   color: var(--text-primary);
-
+  white-space: nowrap;
   transition: color var(--transition-normal);
 }
 
@@ -35,22 +38,31 @@
   gap: var(--spacing-md);
 }
 
+.menuButton {
+  display: none;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  background: var(--surface-tertiary);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
 .iconButton {
   width: 40px;
   height: 40px;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   border: none;
   border-radius: var(--radius-md);
-
   background: transparent;
   color: var(--text-secondary);
-
   cursor: pointer;
-
   transition:
     background var(--transition-fast),
     color var(--transition-fast);
@@ -65,12 +77,9 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
-
   margin-left: var(--spacing-sm);
   padding-left: var(--spacing-md);
-
   border-left: 1px solid var(--border-primary);
-
   transition: border-color var(--transition-normal);
 }
 
@@ -78,15 +87,11 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-2);
-
   padding: 0;
-
   border: 0;
-
   background: transparent;
   color: inherit;
   font: inherit;
-
   cursor: pointer;
 
   &:hover {
@@ -98,21 +103,16 @@
   font-size: var(--font-md);
   font-weight: 600;
   color: var(--text-primary);
-
   transition: color var(--transition-normal);
 }
 
 .logout {
   padding: 8px 16px;
-
   border: 1px solid var(--border-primary);
   border-radius: var(--radius-md);
-
   background: transparent;
   color: var(--text-primary);
-
   cursor: pointer;
-
   transition:
     background var(--transition-fast),
     border-color var(--transition-fast),
@@ -122,5 +122,45 @@
     background: var(--surface-hover);
     border-color: var(--accent-primary);
     color: var(--accent-primary);
+  }
+}
+
+@media (max-width: 768px) {
+  .header {
+    padding: 0 var(--spacing-md);
+    gap: var(--spacing-sm);
+  }
+
+  .left,
+  .right {
+    gap: var(--spacing-sm);
+  }
+
+  .menuButton {
+    display: flex;
+  }
+
+  .userName {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .header {
+    padding: 0 var(--spacing-sm);
+  }
+
+  .logo {
+    gap: 0.25rem;
+    font-size: var(--font-lg);
+  }
+
+  .user {
+    margin-left: 0;
+    padding-left: var(--spacing-sm);
+  }
+
+  .logout {
+    padding: 7px 10px;
   }
 }

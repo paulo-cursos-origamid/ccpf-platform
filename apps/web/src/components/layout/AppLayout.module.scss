@@ -1,50 +1,63 @@
+/* Estrutura global: cabeçalho, navegação lateral e conteúdo principal. */
 .layout {
   min-height: 100vh;
-
   display: flex;
   flex-direction: column;
-
   background: var(--surface-primary);
-
   color: var(--text-primary);
-
   transition:
     background var(--transition-normal),
     color var(--transition-normal);
 }
 
 .body {
+  position: relative;
   flex: 1;
-
   display: flex;
-
+  min-width: 0;
   background: var(--surface-primary);
 }
 
 .content {
   flex: 1;
-
   display: flex;
   flex-direction: column;
-
   padding: var(--spacing-xl);
-
   background: var(--surface-primary);
-
   overflow-y: auto;
 }
 
 .container {
   width: 100%;
   max-width: 1600px;
-
   margin: 0 auto;
 }
 
-// .layout {
-//   min-height: 100vh;
-// }
+/* O overlay fica abaixo do drawer e do cabeçalho para fechar ao tocar fora. */
+.overlay {
+  display: none;
+}
 
-// .body {
-//   display: flex;
-// }
+@media (max-width: 768px) {
+  .overlay {
+    position: fixed;
+    inset: 64px 0 0;
+    z-index: 30;
+    display: block;
+    width: 100%;
+    border: 0;
+    padding: 0;
+    background: rgb(0 0 0 / 48%);
+    cursor: pointer;
+    animation: overlayFadeIn 160ms ease-out;
+  }
+
+  .body {
+    min-height: calc(100vh - 64px);
+  }
+}
+
+@keyframes overlayFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

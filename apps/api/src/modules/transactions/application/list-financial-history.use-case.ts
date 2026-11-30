@@ -62,7 +62,7 @@ export class ListFinancialHistoryUseCase {
           },
         },
         include: {
-          account: { select: { name: true } },
+          account: { select: { id: true, name: true } },
           obligation: { select: { title: true } },
         },
       });
@@ -191,9 +191,12 @@ export class ListFinancialHistoryUseCase {
         date: item.date,
         amount: item.amount.toString(),
         direction: item.type,
+        accountId: item.account.id,
         accountName: item.account.name,
         categoryName: item.category.name,
+        fromAccountId: null,
         fromAccountName: null,
+        toAccountId: null,
         toAccountName: null,
         status: reversed ? 'REVERSED' as const : 'COMPLETED' as const,
       }];
@@ -217,9 +220,12 @@ export class ListFinancialHistoryUseCase {
         date: item.createdAt,
         amount: item.amount.toString(),
         direction: 'TRANSFER' as const,
+        accountId: null,
         accountName: null,
         categoryName: null,
+        fromAccountId: item.fromAccount.id,
         fromAccountName: item.fromAccount.name,
+        toAccountId: item.toAccount.id,
         toAccountName: item.toAccount.name,
         status: reversed ? 'REVERSED' as const : 'COMPLETED' as const,
       }];
@@ -239,9 +245,12 @@ export class ListFinancialHistoryUseCase {
         date: item.settledAt,
         amount: item.settledAmount.toString(),
         direction: 'EXPENSE' as const,
+        accountId: item.account.id,
         accountName: item.account.name,
         categoryName: null,
+        fromAccountId: null,
         fromAccountName: null,
+        toAccountId: null,
         toAccountName: null,
         status: reversed ? 'REVERSED' as const : 'COMPLETED' as const,
       };

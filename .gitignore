@@ -17,3 +17,15 @@ apps/cli/node_modules
 postgres_data
 
 *.tsbuildinfo
+
+# Backups locais de configuração de deploy
+/apps/api/src/main.ts.backup-deployment
+/apps/web/next.config.ts.backup-deployment
+/apps/web/src/lib/config/env.ts.backup-deployment
+/apps/web/src/lib/http/fetcher.ts.backup-deployment
+
+# Backups locais de configuração de deploy
+/apps/api/src/main.ts.backup-deployment
+/apps/web/next.config.ts.backup-deployment
+/apps/web/src/lib/config/env.ts.backup-deployment
+/apps/web/src/lib/http/fetcher.ts.backup-deployment

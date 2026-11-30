@@ -8,7 +8,7 @@ import {
 const prisma = new PrismaClient();
 
 async function main() {
-  const adminEmail = 'paulo@test.com';
+  const adminEmail = process.env.SEED_ADMIN_EMAIL ?? 'paulo@test.com';
 
   const admin = await prisma.user.findUnique({
     where: { email: adminEmail },
