@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { CircleDollarSign, CreditCard, Coins } from "@/components/icons";
 import { useAccounts } from "@/modules/accounts/hooks";
 import { useCategories } from "@/modules/categories/hooks";
 import { useTransactions } from "../../hooks/client/useTransactions";
+import { useTenantStore } from "@/modules/tenant/stores";
+import type { PaymentMethodsSummary } from "../../types/payment-method-summary";
 import type {
   Transaction,
   TransactionType,
@@ -40,9 +42,32 @@ export function TransactionsPage() {
   const [transfers, setTransfers] = useState<Transfer[]>([]);
   const [actionError, setActionError] = useState("");
   const [actionBusyId, setActionBusyId] = useState("");
+  const activeTenantId = useTenantStore((state) => state.activeTenantId);
   const { transactions, loading, error, loadTransactions } = useTransactions(
     type === "ALL" ? undefined : type,
   );
+  const [paymentMethodsSummary, setPaymentMethodsSummary] =
+    useState<PaymentMethodsSummary | null>(null);
+
+  // Mantém o indicador de despesas alinhado à competência mensal usada no Dashboard.
+  const loadPaymentMethodsSummary = useCallback(async () => {
+    if (!activeTenantId) {
+      setPaymentMethodsSummary(null);
+      return;
+    }
+
+    try {
+      setPaymentMethodsSummary(
+        await transactionsService.getPaymentMethodsSummary(),
+      );
+    } catch {
+      setPaymentMethodsSummary(null);
+    }
+  }, [activeTenantId]);
+
+  useEffect(() => {
+    void loadPaymentMethodsSummary();
+  }, [loadPaymentMethodsSummary]);
   const { accounts } = useAccounts();
   const { categories: incomeCategories } = useCategories("INCOME");
   const { categories: expenseCategories } = useCategories("EXPENSE");
@@ -72,7 +97,7 @@ export function TransactionsPage() {
     setActionBusyId(item.id);
     try {
       await transactionsService.reverseTransaction(item.id);
-      await loadTransactions();
+      await Promise.all([loadTransactions(), loadPaymentMethodsSummary()]);
     } catch {
       setActionError(
         "Não foi possível estornar a transação. Verifique seu acesso e tente novamente.",
@@ -121,19 +146,29 @@ export function TransactionsPage() {
   }, [transactions, search, accounts, incomeCategories, expenseCategories]);
 
   const totals = useMemo(() => {
-    return filtered.reduce(
-      (sum, item) => {
+    const sum = filtered.reduce(
+      (total, item) => {
         const amount = Number(item.amount);
-        if (item.type === "INCOME") sum.income += amount;
-        else sum.expense += amount;
-        return sum;
+        if (item.type === "INCOME") total.income += amount;
+        else total.expense += amount;
+        return total;
       },
       { income: 0, expense: 0 },
     );
-  }, [filtered]);
+
+    // Sem filtros, aplica a mesma composição mensal de despesas do Dashboard.
+    if (type === "ALL" && !search.trim() && paymentMethodsSummary) {
+      sum.expense = Number(paymentMethodsSummary.totalAmount);
+    }
+
+    return sum;
+  }, [filtered, type, search, paymentMethodsSummary]);
 
   function handleCreated(transaction: Transaction) {
-    void loadTransactions().catch(() => undefined);
+    void Promise.all([
+      loadTransactions(),
+      loadPaymentMethodsSummary(),
+    ]).catch(() => undefined);
   }
 
   return (
