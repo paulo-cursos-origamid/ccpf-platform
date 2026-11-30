@@ -33,13 +33,15 @@ export function useFinancialDashboard() {
 
   const {
     transactions,
+    paymentMethodsSummary,
     transactionsLoading,
     transactionsError,
+    paymentMethodsError,
   } = useDashboardTransactions(tenantId);
 
   const financial = useMemo(
-    () => calculateFinancialSummary(transactions),
-    [transactions],
+    () => calculateFinancialSummary(transactions, paymentMethodsSummary),
+    [transactions, paymentMethodsSummary],
   );
 
   const financialLoading = loading || transactionsLoading;
@@ -92,7 +94,7 @@ export function useFinancialDashboard() {
     totalBalance,
     financial,
     financialLoading,
-    transactionsError,
+    transactionsError: transactionsError || paymentMethodsError,
     categoryExpenses,
     categoryColors,
     upcomingPayments,

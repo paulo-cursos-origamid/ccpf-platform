@@ -48,6 +48,7 @@ export class GetPaymentMethodsSummaryUseCase {
           tenantId: input.tenantId,
           userId: input.userId,
           settledAt: { gte: startDate, lt: endDate },
+          reversedAt: null,
           account: {
             accountMembers: {
               some: { userId: input.userId, status: 'ACTIVE' },

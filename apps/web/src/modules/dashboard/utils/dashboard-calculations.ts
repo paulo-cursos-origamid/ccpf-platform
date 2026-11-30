@@ -1,4 +1,5 @@
 import type { Transaction } from "@/modules/transactions/types/transaction";
+import type { PaymentMethodsSummary } from "@/modules/transactions/types/payment-method-summary";
 import type { DashboardFinancial } from "../components/TenantDashboard/dashboard.types";
 
 /**
@@ -12,6 +13,7 @@ import type { DashboardFinancial } from "../components/TenantDashboard/dashboard
  */
 export function calculateFinancialSummary(
   transactions: Transaction[],
+  paymentMethodsSummary?: PaymentMethodsSummary | null,
 ): DashboardFinancial {
   const now = new Date();
   const currentMonth = [
@@ -35,9 +37,12 @@ export function calculateFinancialSummary(
     .filter((item) => item.type === "INCOME")
     .reduce((sum, item) => sum + Number(item.amount), 0);
 
-  const expense = monthly
-    .filter((item) => item.type === "EXPENSE")
-    .reduce((sum, item) => sum + Number(item.amount), 0);
+  const expense =
+    paymentMethodsSummary?.month === currentMonth
+      ? Number(paymentMethodsSummary.totalAmount)
+      : monthly
+          .filter((item) => item.type === "EXPENSE")
+          .reduce((sum, item) => sum + Number(item.amount), 0);
   const previousIncome = previousMonthly
     .filter((item) => item.type === "INCOME")
     .reduce((sum, item) => sum + Number(item.amount), 0);
@@ -53,7 +58,6 @@ export function calculateFinancialSummary(
     ].join("-");
 
     const items = transactions.filter((item) => item.date.slice(0, 7) === key);
-
     return {
       month: new Intl.DateTimeFormat("pt-BR", {
         month: "short",
