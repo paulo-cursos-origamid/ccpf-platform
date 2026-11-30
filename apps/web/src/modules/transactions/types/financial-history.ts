@@ -19,9 +19,12 @@ export interface FinancialHistoryItem {
   date: string;
   amount: number | string;
   direction: FinancialHistoryDirection;
+  accountId: string | null;
   accountName: string | null;
   categoryName: string | null;
+  fromAccountId: string | null;
   fromAccountName: string | null;
+  toAccountId: string | null;
   toAccountName: string | null;
   status: FinancialHistoryStatus;
 }
