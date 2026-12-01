@@ -45,12 +45,12 @@ export function LandingHeader() {
         <div className={styles.actions}>
           <ThemeSwitch />
 
-          <Link href="/login" className={styles.login}>
+          <Link href="/login" className={styles.login} onClick={closeMenu}>
             <UserRound className={styles.actionIcon} size={17} aria-hidden="true" />
             <span>Entrar</span>
           </Link>
 
-          <Link href="/register" className={styles.register}>
+          <Link href="/register" className={styles.register} onClick={closeMenu}>
             <span>Começar agora</span>
             <ArrowRight className={styles.actionIcon} size={17} aria-hidden="true" />
           </Link>
