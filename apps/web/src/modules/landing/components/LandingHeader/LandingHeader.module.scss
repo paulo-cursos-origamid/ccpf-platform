@@ -159,23 +159,38 @@
     order: 1;
   }
 
-  .menuButton {
+  // Os filhos de actions participam diretamente do layout em duas linhas.
+  .actions {
+    display: contents;
+  }
+
+  .actions > :first-child {
     order: 2;
     margin-left: auto;
   }
 
-  .actions {
+  .menuButton {
     order: 3;
-    width: 100%;
-    justify-content: flex-end;
     margin-left: 0;
+  }
+
+  .login,
+  .register {
+    order: 4;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 10px;
   }
 
   .login {
     display: inline-flex;
+    color: var(--text-on-accent);
+    background: var(--accent-primary);
   }
 
   .register {
-    padding: 0 14px;
+    order: 5;
+    background: var(--surface-hover);
+    color: var(--text-primary);
   }
 }
