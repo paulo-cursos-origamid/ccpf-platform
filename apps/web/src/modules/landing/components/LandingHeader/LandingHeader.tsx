@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { ArrowRight, Menu, UserRound, X } from "@/components/icons";
 
 import { BrandIcon } from "@/components/shared/BrandIcon";
 import { ThemeSwitch } from "@/components/ui/ThemeSwitch";
@@ -46,11 +46,13 @@ export function LandingHeader() {
           <ThemeSwitch />
 
           <Link href="/login" className={styles.login}>
-            Entrar
+            <UserRound className={styles.actionIcon} size={17} aria-hidden="true" />
+            <span>Entrar</span>
           </Link>
 
           <Link href="/register" className={styles.register}>
-            Começar agora
+            <span>Começar agora</span>
+            <ArrowRight className={styles.actionIcon} size={17} aria-hidden="true" />
           </Link>
         </div>
 
