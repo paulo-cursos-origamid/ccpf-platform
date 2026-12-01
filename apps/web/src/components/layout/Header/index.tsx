@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 
 import { NotificationBell } from "@/modules/notifications/components";
-import { Menu, User } from "@/components/icons";
+import { Menu, User, X } from "@/components/icons";
 import { ThemeSwitch } from "@/components/ui/ThemeSwitch";
 import { useIdentityStore } from "@/modules/identity/stores/identity.store";
 import { TenantSelector } from "@/modules/tenant";
@@ -13,10 +13,11 @@ import styles from "./Header.module.scss";
 
 interface HeaderProps {
   onMenuClick: () => void;
+  isMenuOpen: boolean;
 }
 
 // Cabeçalho global: identidade, tenant, notificações, tema e ações da sessão.
-export function Header({ onMenuClick }: HeaderProps) {
+export function Header({ onMenuClick, isMenuOpen }: HeaderProps) {
   const router = useRouter();
 
   const logout = useIdentityStore((state) => state.logout);
@@ -35,10 +36,11 @@ export function Header({ onMenuClick }: HeaderProps) {
           type="button"
           className={styles.menuButton}
           onClick={onMenuClick}
-          aria-label="Abrir menu de navegação"
+          aria-label={isMenuOpen ? "Fechar menu de navegação" : "Abrir menu de navegação"}
+          aria-expanded={isMenuOpen}
           aria-controls="app-sidebar"
         >
-          <Menu size={22} />
+          {isMenuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
         </button>
 
         <span className={styles.logo}>

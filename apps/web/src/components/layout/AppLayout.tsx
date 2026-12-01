@@ -47,7 +47,10 @@ export function AppLayout({ children }: Props) {
 
   return (
     <div className={styles.layout}>
-      <Header onMenuClick={() => setIsMobileMenuOpen(true)} />
+      <Header
+        isMenuOpen={isMobileMenuOpen}
+        onMenuClick={() => setIsMobileMenuOpen((current) => !current)}
+      />
 
       <div className={styles.body}>
         {isMobileMenuOpen && (

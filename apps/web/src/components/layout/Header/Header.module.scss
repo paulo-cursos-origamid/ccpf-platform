@@ -164,3 +164,69 @@
     padding: 7px 10px;
   }
 }
+
+
+/* Mantém os controles acessíveis sem comprimir o cabeçalho em telas estreitas. */
+@media (max-width: 600px) {
+  .header {
+    min-height: 64px;
+    height: auto;
+    padding: 8px var(--spacing-sm);
+    gap: 8px;
+  }
+
+  .left {
+    flex: 1 1 auto;
+    gap: 8px;
+  }
+
+  .right {
+    flex: 0 0 auto;
+    gap: 4px;
+  }
+
+  .menuButton {
+    width: 40px;
+    height: 40px;
+  }
+
+  .logo {
+    gap: 4px;
+    font-size: var(--font-lg);
+  }
+
+  .user {
+    gap: 6px;
+    padding-left: 6px;
+  }
+
+  .logout {
+    padding: 7px 9px;
+  }
+}
+
+@media (max-width: 380px) {
+  .header {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  .left,
+  .right {
+    gap: 3px;
+  }
+
+  .logo {
+    font-size: var(--font-md);
+  }
+
+  .user {
+    margin-left: 0;
+    padding-left: 4px;
+  }
+
+  .logout {
+    padding: 6px 7px;
+    font-size: var(--font-sm);
+  }
+}
