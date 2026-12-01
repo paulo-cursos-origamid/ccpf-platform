@@ -170,7 +170,7 @@
     justify-self: center;
   }
 
-  // display: contents permite posicionar tema e ações diretamente no grid.
+  // Permite posicionar os controles internos diretamente no grid.
   .actions {
     display: contents;
   }
@@ -188,7 +188,6 @@
 
   .login,
   .register {
-    display: inline-flex;
     width: 100%;
     min-width: 0;
     min-height: 42px;
@@ -198,14 +197,10 @@
 
   .login {
     grid-area: login;
-    justify-content: center;
-    color: var(--text-primary);
-    background: var(--surface-hover);
   }
 
   .register {
     grid-area: register;
-    justify-content: center;
     color: var(--text-on-accent);
     background: var(--accent-primary);
   }
