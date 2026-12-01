@@ -2,9 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 50;
-
   width: 100%;
-
   border-bottom: 1px solid var(--border-primary);
   background: var(--surface-secondary);
   backdrop-filter: blur(16px);
@@ -14,7 +12,6 @@
   width: min(1200px, calc(100% - 48px));
   min-height: 72px;
   margin: 0 auto;
-
   display: flex;
   align-items: center;
   gap: 32px;
@@ -24,9 +21,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-
   flex-shrink: 0;
-
   color: var(--text-primary);
   font-size: 1.35rem;
   font-weight: 800;
@@ -64,7 +59,6 @@
   display: flex;
   align-items: center;
   gap: 10px;
-
   flex-shrink: 0;
 }
 
@@ -72,13 +66,10 @@
 .register {
   min-height: 40px;
   padding: 0 17px;
-
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
   border-radius: 8px;
-
   font-size: 0.88rem;
   font-weight: 700;
   text-decoration: none;
@@ -105,23 +96,83 @@
   }
 }
 
+.menuButton {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
 @media (max-width: 900px) {
+  .container {
+    gap: 12px;
+  }
+
   .navigation {
     display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    margin-left: 0;
+    padding: 8px 24px 16px;
+    border-bottom: 1px solid var(--border-primary);
+    background: var(--surface-secondary);
+
+    a {
+      padding: 12px 0;
+    }
+  }
+
+  .navigationOpen {
+    display: flex;
   }
 
   .actions {
     margin-left: auto;
+    gap: 8px;
+  }
+
+  .menuButton {
+    display: inline-flex;
   }
 }
 
 @media (max-width: 600px) {
   .container {
     width: min(100% - 32px, 1200px);
+    min-height: 72px;
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding: 12px 0;
+  }
+
+  .logo {
+    order: 1;
+  }
+
+  .menuButton {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .actions {
+    order: 3;
+    width: 100%;
+    justify-content: flex-end;
+    margin-left: 0;
   }
 
   .login {
-    display: none;
+    display: inline-flex;
   }
 
   .register {
