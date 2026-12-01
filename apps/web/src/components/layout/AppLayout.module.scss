@@ -1,5 +1,6 @@
 /* Estrutura global: cabeçalho, navegação lateral e conteúdo principal. */
 .layout {
+  --app-header-height: 64px;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -39,9 +40,13 @@
 }
 
 @media (max-width: 768px) {
+  .layout {
+    --app-header-height: 112px;
+  }
+
   .overlay {
     position: fixed;
-    inset: 64px 0 0;
+    inset: var(--app-header-height) 0 0;
     z-index: 30;
     display: block;
     width: 100%;
@@ -53,7 +58,7 @@
   }
 
   .body {
-    min-height: calc(100vh - 64px);
+    min-height: calc(100vh - var(--app-header-height));
   }
 }
 

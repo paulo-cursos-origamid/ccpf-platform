@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 
 import { NotificationBell } from "@/modules/notifications/components";
-import { Menu, User, X } from "@/components/icons";
+import { Menu, User, X, LogOut } from "@/components/icons";
 import { ThemeSwitch } from "@/components/ui/ThemeSwitch";
 import { useIdentityStore } from "@/modules/identity/stores/identity.store";
 import { TenantSelector } from "@/modules/tenant";
@@ -71,7 +71,8 @@ export function Header({ onMenuClick, isMenuOpen }: HeaderProps) {
             className={styles.logout}
             onClick={handleLogout}
           >
-            Sair
+            <LogOut size={16} aria-hidden="true" />
+            <span>Sair</span>
           </button>
         </div>
       </div>
