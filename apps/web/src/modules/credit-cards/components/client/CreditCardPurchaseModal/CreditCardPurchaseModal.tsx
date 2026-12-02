@@ -24,6 +24,8 @@ interface CreditCardPurchaseModalProps {
   onSaved?: () => Promise<void> | void;
 }
 
+const MIN_PURCHASE_DATE = "1900-01-01";
+
 function getToday() {
   const today = new Date();
   const year = today.getFullYear();
@@ -122,8 +124,22 @@ export function CreditCardPurchaseModal({
       return;
     }
 
-    if (!purchaseDate || Number.isNaN(Date.parse(`${purchaseDate}T12:00:00`))) {
-      setValidationError("Informe uma data de compra válida.");
+    const [year, month, day] = purchaseDate.split("-").map(Number);
+    const parsedPurchaseDate = new Date(year, month - 1, day, 12);
+    const validCalendarDate =
+      /^\d{4}-\d{2}-\d{2}$/.test(purchaseDate) &&
+      parsedPurchaseDate.getFullYear() === year &&
+      parsedPurchaseDate.getMonth() === month - 1 &&
+      parsedPurchaseDate.getDate() === day;
+
+    if (
+      !validCalendarDate ||
+      purchaseDate < MIN_PURCHASE_DATE ||
+      purchaseDate > getToday()
+    ) {
+      setValidationError(
+        "A data da compra deve estar entre 01/01/1900 e hoje.",
+      );
       return;
     }
 
@@ -216,6 +232,8 @@ export function CreditCardPurchaseModal({
             <Input
               id="credit-card-purchase-date"
               type="date"
+              min={MIN_PURCHASE_DATE}
+              max={getToday()}
               value={purchaseDate}
               onChange={(event) => setPurchaseDate(event.target.value)}
               disabled={loading}

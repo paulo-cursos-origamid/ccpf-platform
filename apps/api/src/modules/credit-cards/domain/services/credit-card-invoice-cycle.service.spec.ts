@@ -63,28 +63,28 @@ describe('CreditCardInvoiceCycleService', () => {
 
   it('ajusta fechamento e vencimento para o último dia do mês', () => {
     const result = calculate(
-      '2027-01-30T12:00:00.000Z',
+      '2025-01-30T12:00:00.000Z',
       31,
       31,
     );
 
     expect(result.closingDate.toISOString()).toBe(
-      '2027-01-31T00:00:00.000Z',
+      '2025-01-31T00:00:00.000Z',
     );
     expect(result.dueDate.toISOString()).toBe(
-      '2027-02-28T00:00:00.000Z',
+      '2025-02-28T00:00:00.000Z',
     );
   });
 
   it('trata a virada de ano', () => {
     const result = calculate(
-      '2026-12-11T12:00:00.000Z',
+      '2025-12-11T12:00:00.000Z',
       10,
       20,
     );
 
     expect(result.referenceMonth.toISOString()).toBe(
-      '2027-01-01T00:00:00.000Z',
+      '2026-01-01T00:00:00.000Z',
     );
   });
 
@@ -98,6 +98,18 @@ describe('CreditCardInvoiceCycleService', () => {
     expect(() =>
       calculate('data-invalida'),
     ).toThrow('Data da compra inválida');
+  });
+
+  it('rejeita compras anteriores a 1900', () => {
+    expect(() =>
+      calculate('0710-03-15T12:00:00.000Z'),
+    ).toThrow('Data da compra deve estar entre 01/01/1900 e hoje');
+  });
+
+  it('rejeita compras com data futura', () => {
+    expect(() =>
+      calculate('2200-03-15T12:00:00.000Z'),
+    ).toThrow('Data da compra deve estar entre 01/01/1900 e hoje');
   });
 
   describe('splitAmount', () => {
