@@ -390,7 +390,7 @@ export function MonthlyPaymentsSection() {
         </div>
       )}
 
-      {payments.length > PAGE_SIZE && (
+      {payments.length > 0 && (
         <nav className={styles.pagination} aria-label="Paginação da agenda">
           <span>
             Exibindo {firstVisiblePayment}–{lastVisiblePayment} de {payments.length}
