@@ -26,6 +26,19 @@ const MONEY = new Intl.NumberFormat("pt-BR", {
   currency: "BRL",
 });
 
+function currentTransactionsMonth(): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+  }).formatToParts(new Date());
+
+  const year = parts.find((part) => part.type === "year")?.value;
+  const month = parts.find((part) => part.type === "month")?.value;
+
+  return `${year}-${month}`;
+}
+
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("pt-BR").format(new Date(value));
 }
@@ -43,47 +56,95 @@ export function TransactionsPage() {
   const [actionError, setActionError] = useState("");
   const [actionBusyId, setActionBusyId] = useState("");
   const activeTenantId = useTenantStore((state) => state.activeTenantId);
+  const [currentMonth] = useState(currentTransactionsMonth);
+
   const { transactions, loading, error, loadTransactions } = useTransactions(
     type === "ALL" ? undefined : type,
   );
+
+  // Consulta independente para que os filtros da tabela não alterem os cards.
+  const {
+    transactions: monthlyIncomeTransactions,
+    loading: monthlyIncomeLoading,
+    error: monthlyIncomeError,
+    loadTransactions: loadMonthlyIncomeTransactions,
+  } = useTransactions("INCOME", currentMonth);
+
   const [paymentMethodsSummary, setPaymentMethodsSummary] =
     useState<PaymentMethodsSummary | null>(null);
+  const [paymentMethodsLoading, setPaymentMethodsLoading] = useState(true);
+  const [paymentMethodsError, setPaymentMethodsError] = useState(false);
 
-  // Mantém o indicador de despesas alinhado à competência mensal usada no Dashboard.
+  // Reaproveita a composição mensal de despesas utilizada pelo Dashboard.
   const loadPaymentMethodsSummary = useCallback(async () => {
-    if (!activeTenantId) {
+    await Promise.resolve();
+    const tenantId = activeTenantId;
+
+    if (!tenantId) {
       setPaymentMethodsSummary(null);
+      setPaymentMethodsLoading(false);
+      setPaymentMethodsError(false);
       return;
     }
 
+    setPaymentMethodsLoading(true);
+    setPaymentMethodsError(false);
+
     try {
-      setPaymentMethodsSummary(
-        await transactionsService.getPaymentMethodsSummary(),
-      );
+      const result =
+        await transactionsService.getPaymentMethodsSummary(currentMonth);
+
+      if (useTenantStore.getState().activeTenantId === tenantId) {
+        setPaymentMethodsSummary(result);
+      }
     } catch {
-      setPaymentMethodsSummary(null);
+      if (useTenantStore.getState().activeTenantId === tenantId) {
+        setPaymentMethodsSummary(null);
+        setPaymentMethodsError(true);
+      }
+    } finally {
+      if (useTenantStore.getState().activeTenantId === tenantId) {
+        setPaymentMethodsLoading(false);
+      }
     }
-  }, [activeTenantId]);
+  }, [activeTenantId, currentMonth]);
 
   useEffect(() => {
-    void loadPaymentMethodsSummary();
+    void Promise.resolve().then(() => {
+      void loadPaymentMethodsSummary();
+    });
   }, [loadPaymentMethodsSummary]);
   const { accounts } = useAccounts();
   const { categories: incomeCategories } = useCategories("INCOME");
   const { categories: expenseCategories } = useCategories("EXPENSE");
 
-  async function loadTransfers() {
+  const loadTransfers = useCallback(async () => {
+    await Promise.resolve();
+    const tenantId = activeTenantId;
+
+    if (!tenantId) {
+      setTransfers([]);
+      return;
+    }
+
     try {
       const result = await transactionsService.listTransfers();
-      setTransfers(result);
+
+      if (useTenantStore.getState().activeTenantId === tenantId) {
+        setTransfers(result);
+      }
     } catch {
-      setActionError("Não foi possível carregar as transferências.");
+      if (useTenantStore.getState().activeTenantId === tenantId) {
+        setActionError("Não foi possível carregar as transferências.");
+      }
     }
-  }
+  }, [activeTenantId]);
 
   useEffect(() => {
-    void loadTransfers();
-  }, []);
+    void Promise.resolve().then(() => {
+      void loadTransfers();
+    });
+  }, [loadTransfers]);
 
   async function handleReverseTransaction(item: Transaction) {
     if (
@@ -97,7 +158,11 @@ export function TransactionsPage() {
     setActionBusyId(item.id);
     try {
       await transactionsService.reverseTransaction(item.id);
-      await Promise.all([loadTransactions(), loadPaymentMethodsSummary()]);
+      await Promise.all([
+        loadTransactions(),
+        loadMonthlyIncomeTransactions(),
+        loadPaymentMethodsSummary(),
+      ]);
     } catch {
       setActionError(
         "Não foi possível estornar a transação. Verifique seu acesso e tente novamente.",
@@ -146,27 +211,26 @@ export function TransactionsPage() {
   }, [transactions, search, accounts, incomeCategories, expenseCategories]);
 
   const totals = useMemo(() => {
-    const sum = filtered.reduce(
-      (total, item) => {
-        const amount = Number(item.amount);
-        if (item.type === "INCOME") total.income += amount;
-        else total.expense += amount;
-        return total;
-      },
-      { income: 0, expense: 0 },
+    const income = monthlyIncomeTransactions.reduce(
+      (total, item) => total + Number(item.amount),
+      0,
     );
 
-    // Sem filtros, aplica a mesma composição mensal de despesas do Dashboard.
-    if (type === "ALL" && !search.trim() && paymentMethodsSummary) {
-      sum.expense = Number(paymentMethodsSummary.totalAmount);
-    }
+    const expense = Number(paymentMethodsSummary?.totalAmount ?? 0);
 
-    return sum;
-  }, [filtered, type, search, paymentMethodsSummary]);
+    return { income, expense };
+  }, [monthlyIncomeTransactions, paymentMethodsSummary]);
 
-  function handleCreated(transaction: Transaction) {
+  const summaryUnavailable =
+    monthlyIncomeLoading ||
+    Boolean(monthlyIncomeError) ||
+    paymentMethodsLoading ||
+    paymentMethodsError;
+
+  function handleCreated() {
     void Promise.all([
       loadTransactions(),
+      loadMonthlyIncomeTransactions(),
       loadPaymentMethodsSummary(),
     ]).catch(() => undefined);
   }
@@ -195,7 +259,7 @@ export function TransactionsPage() {
               <span>Total de receitas</span>
             </div>
             <strong className={styles.income}>
-              {MONEY.format(totals.income)}
+              {summaryUnavailable ? "—" : MONEY.format(totals.income)}
             </strong>
           </article>
           <article className={styles.summaryCard}>
@@ -209,7 +273,7 @@ export function TransactionsPage() {
               <span>Total de despesas</span>
             </div>
             <strong className={styles.expense}>
-              {MONEY.format(totals.expense)}
+              {summaryUnavailable ? "—" : MONEY.format(totals.expense)}
             </strong>
           </article>
           <article className={styles.summaryCard}>
@@ -222,9 +286,19 @@ export function TransactionsPage() {
               </span>
               <span>Resultado das movimentações</span>
             </div>
-            <strong>{MONEY.format(totals.income - totals.expense)}</strong>
+            <strong>
+              {summaryUnavailable
+                ? "—"
+                : MONEY.format(totals.income - totals.expense)}
+            </strong>
           </article>
         </div>
+
+        {summaryUnavailable && (
+          <p className={styles.description} role="status" aria-live="polite">
+            Não foi possível carregar todos os totais mensais. Tente atualizar a página.
+          </p>
+        )}
 
         <MonthlyPaymentsSection />
 
@@ -583,7 +657,12 @@ export function TransactionsPage() {
       <CreateTransferModal
         open={transferOpen}
         onClose={() => setTransferOpen(false)}
-        onCreated={() => void loadTransactions().catch(() => undefined)}
+        onCreated={() => {
+          void Promise.all([
+            loadTransfers(),
+            loadTransactions(),
+          ]).catch(() => undefined);
+        }}
       />
     </>
   );
