@@ -46,6 +46,7 @@ function formatDate(value: string) {
 export function TransactionsPage() {
   const [type, setType] = useState<"ALL" | TransactionType>("ALL");
   const [search, setSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
   const [initialType, setInitialType] = useState<TransactionType>("EXPENSE");
   const [transferOpen, setTransferOpen] = useState(false);
@@ -210,6 +211,23 @@ export function TransactionsPage() {
     });
   }, [transactions, search, accounts, incomeCategories, expenseCategories]);
 
+  // A paginação afeta apenas a tabela; os resumos mensais usam consultas independentes.
+  const PAGE_SIZE = 10;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const visiblePage = Math.min(currentPage, totalPages);
+  const paginatedTransactions = useMemo(() => {
+    const start = (visiblePage - 1) * PAGE_SIZE;
+    return filtered.slice(start, start + PAGE_SIZE);
+  }, [filtered, visiblePage]);
+
+  const firstVisibleTransaction =
+    filtered.length === 0 ? 0 : (visiblePage - 1) * PAGE_SIZE + 1;
+  const lastVisibleTransaction = Math.min(
+    visiblePage * PAGE_SIZE,
+    filtered.length,
+  );
+
+
   const totals = useMemo(() => {
     const income = monthlyIncomeTransactions.reduce(
       (total, item) => total + Number(item.amount),
@@ -367,15 +385,19 @@ export function TransactionsPage() {
             <input
               type="search"
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setCurrentPage(1);
+              }}
               placeholder="Pesquisar descrição, conta ou categoria..."
               aria-label="Pesquisar transações"
             />
             <select
               value={type}
-              onChange={(event) =>
-                setType(event.target.value as "ALL" | TransactionType)
-              }
+              onChange={(event) => {
+                setType(event.target.value as "ALL" | TransactionType);
+                setCurrentPage(1);
+              }}
               aria-label="Filtrar por tipo"
             >
               <option value="ALL">Todas</option>
@@ -396,7 +418,8 @@ export function TransactionsPage() {
               <p>Cadastre uma transação ou ajuste os filtros.</p>
             </div>
           ) : (
-            <div className={styles.tableWrapper}>
+            <>
+              <div className={styles.tableWrapper}>
               <table className={styles.table}>
                 <thead>
                   <tr>
@@ -410,7 +433,7 @@ export function TransactionsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filtered.map((item) => {
+                  {paginatedTransactions.map((item) => {
                     const account = accounts.find(
                       (entry) => entry.id === item.accountId,
                     );
@@ -461,6 +484,41 @@ export function TransactionsPage() {
                 </tbody>
               </table>
             </div>
+
+            <nav className={styles.pagination} aria-label="Paginação das movimentações">
+              <span className={styles.paginationInfo}>
+                Exibindo {firstVisibleTransaction}–{lastVisibleTransaction} de {filtered.length} registro(s)
+              </span>
+
+              <div className={styles.paginationControls}>
+                <button
+                  type="button"
+                  className={styles.paginationButton}
+                  disabled={visiblePage <= 1}
+                  onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                  aria-label="Página anterior"
+                >
+                  Anterior
+                </button>
+
+                <span className={styles.paginationStatus}>
+                  Página {visiblePage} de {totalPages}
+                </span>
+
+                <button
+                  type="button"
+                  className={styles.paginationButton}
+                  disabled={visiblePage >= totalPages}
+                  onClick={() =>
+                    setCurrentPage((page) => Math.min(totalPages, page + 1))
+                  }
+                  aria-label="Próxima página"
+                >
+                  Próxima
+                </button>
+              </div>
+            </nav>
+            </>
           )}
 
           {actionError && (
