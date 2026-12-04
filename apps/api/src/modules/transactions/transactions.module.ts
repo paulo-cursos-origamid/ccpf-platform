@@ -21,6 +21,7 @@ import { ListInstallmentPlansUseCase } from './application/installments/list-ins
 import { PayInstallmentUseCase } from './application/installments/pay-installment.use-case';
 import { GetFinancialProjectionUseCase } from './application/get-financial-projection.use-case';
 import { GetPaymentMethodsSummaryUseCase } from './application/get-payment-methods-summary.use-case';
+import { GetMonthlyClosingBalanceUseCase } from './application/get-monthly-closing-balance.use-case';
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { GetPaymentMethodsSummaryUseCase } from './application/get-payment-metho
     PayInstallmentUseCase,
     GetFinancialProjectionUseCase,
     GetPaymentMethodsSummaryUseCase,
+    GetMonthlyClosingBalanceUseCase,
   ],
 })
 export class TransactionsModule {}

@@ -1,5 +1,5 @@
 import {
-  ParseEnumPipe,
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -33,6 +33,8 @@ import { GetPaymentMethodsSummaryUseCase } from '../application/get-payment-meth
 import { CreateTransactionDto } from './create-transaction.dto';
 import { CreateTransferDto } from './create-transfer.dto';
 import { PaymentMethodsSummaryQueryDto } from './payment-methods-summary-query.dto';
+import { TransactionsQueryDto } from './transactions-query.dto';
+import { GetMonthlyClosingBalanceUseCase } from '../application/get-monthly-closing-balance.use-case';
 
 @ApiTags('Transactions')
 @ApiBearerAuth('access-token')
@@ -54,6 +56,7 @@ export class TransactionsController {
     private readonly reverseTransaction: ReverseTransactionUseCase,
     private readonly reverseTransfer: ReverseTransferUseCase,
     private readonly getPaymentMethodsSummaryUseCase: GetPaymentMethodsSummaryUseCase,
+    private readonly getMonthlyClosingBalanceUseCase: GetMonthlyClosingBalanceUseCase,
   ) {}
 
   @Post()
@@ -131,7 +134,7 @@ export class TransactionsController {
   @ApiOperation({
     summary: 'Listar transações do Espaço ativo',
     description:
-      'Lista transações não excluídas acessíveis pelo usuário, com filtro opcional por tipo.',
+      'Lista transações não excluídas acessíveis pelo usuário, com filtros opcionais por tipo e mês.',
   })
   @ApiQuery({
     name: 'type',
@@ -139,15 +142,20 @@ export class TransactionsController {
     enum: TransactionType,
     description: 'Filtra por INCOME ou EXPENSE.',
   })
+  @ApiQuery({ name: 'month', required: false, example: '2026-11' })
   @ApiResponse({ status: 200, description: 'Transações listadas com sucesso.' })
   @ApiResponse({ status: 401, description: 'Não autenticado.' })
   @ApiResponse({ status: 403, description: 'Sem acesso ao Espaço ativo.' })
   list(
     @CurrentTenant() tenant: TenantContext,
-    @Query('type', new ParseEnumPipe(TransactionType, { optional: true }))
-    type?: TransactionType,
+    @Query() query: TransactionsQueryDto,
   ) {
-    return this.listTransactions.execute(tenant.tenantId, tenant.userId, type);
+    return this.listTransactions.execute(
+      tenant.tenantId,
+      tenant.userId,
+      query.type,
+      query.month,
+    );
   }
 
   @Post('transfers/:id/reverse')
@@ -186,6 +194,24 @@ export class TransactionsController {
     @Query() query: PaymentMethodsSummaryQueryDto,
   ) {
     return this.getPaymentMethodsSummaryUseCase.execute({
+      tenantId: tenant.tenantId,
+      userId: tenant.userId,
+      month: query.month,
+    });
+  }
+
+  @Get('closing-balance')
+  @ApiOperation({ summary: 'Consultar saldo no fechamento de um mês' })
+  @ApiQuery({ name: 'month', required: true, example: '2026-11' })
+  getMonthlyClosingBalance(
+    @CurrentTenant() tenant: TenantContext,
+    @Query() query: PaymentMethodsSummaryQueryDto,
+  ) {
+    if (!query.month) {
+      throw new BadRequestException('Informe o mês no formato YYYY-MM.');
+    }
+
+    return this.getMonthlyClosingBalanceUseCase.execute({
       tenantId: tenant.tenantId,
       userId: tenant.userId,
       month: query.month,

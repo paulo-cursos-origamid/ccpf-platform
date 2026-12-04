@@ -1,5 +1,4 @@
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
-import type { DashboardFinancial } from "../TenantDashboard/dashboard.types";
 import styles from "../TenantDashboard/TenantDashboard.module.scss";
 
 /**
@@ -38,7 +37,7 @@ export function ExpensesByCategory({
       <div className={styles.dashboardPanelHeading}>
         <div>
           <h2>Despesas por categoria</h2>
-          <p>Distribuição das despesas deste mês</p>
+          <p>Despesas registradas por categoria no mês selecionado</p>
         </div>
       </div>
 
@@ -50,7 +49,7 @@ export function ExpensesByCategory({
         </p>
       ) : categoryExpenses.length === 0 ? (
         <p className={styles.dashboardEmpty}>
-          Nenhuma despesa registrada neste mês.
+          Nenhuma despesa registrada por categoria nesta competência.
         </p>
       ) : (
         <div className={styles.categoryChartLayout}>

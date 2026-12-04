@@ -8,13 +8,6 @@ import type { DashboardFinancial } from "../TenantDashboard/dashboard.types";
 import { DashboardMetricCard } from "../DashboardMetricCard/DashboardMetricCard";
 import styles from "../TenantDashboard/TenantDashboard.module.scss";
 
-/**
- * Formata um valor monetário para apresentação.
- *
- * @param value - Valor numérico.
- * @param currency - Código da moeda.
- * @returns Valor monetário formatado.
- */
 function formatCurrency(value: number, currency: string): string {
   return new Intl.NumberFormat("pt-BR", {
     style: "currency",
@@ -22,50 +15,73 @@ function formatCurrency(value: number, currency: string): string {
   }).format(value);
 }
 
-/**
- * Apresenta o resumo financeiro do Espaço ativo.
- *
- * Exibe saldo consolidado, receitas e despesas,
- * respeitando os estados de carregamento e erro.
- */
+/** Apresenta o fechamento histórico e os indicadores da competência. */
 export function FinancialSummary({
-  loading,
-  totalBalance,
-  financialLoading,
+  closingBalance,
+  closingBalanceLoading,
+  closingBalanceError,
+  transactionsLoading,
   transactionsError,
+  paymentMethodsLoading,
+  paymentMethodsError,
+  previousTransactionsLoading,
+  previousTransactionsError,
+  previousPaymentMethodsLoading,
+  previousPaymentMethodsError,
   financial,
 }: {
-  loading: boolean;
-  totalBalance: number;
-  financialLoading: boolean;
+  closingBalance: number | null;
+  closingBalanceLoading: boolean;
+  closingBalanceError: boolean;
+  transactionsLoading: boolean;
   transactionsError: boolean;
+  paymentMethodsLoading: boolean;
+  paymentMethodsError: boolean;
+  previousTransactionsLoading: boolean;
+  previousTransactionsError: boolean;
+  previousPaymentMethodsLoading: boolean;
+  previousPaymentMethodsError: boolean;
   financial: DashboardFinancial;
 }) {
+  const incomeUnavailable = transactionsLoading || transactionsError;
+  const expenseUnavailable = paymentMethodsLoading || paymentMethodsError;
+  const resultUnavailable = incomeUnavailable || expenseUnavailable;
+
+  const incomeTrendUnavailable =
+    incomeUnavailable ||
+    previousTransactionsLoading ||
+    previousTransactionsError;
+  const expenseTrendUnavailable =
+    expenseUnavailable ||
+    previousPaymentMethodsLoading ||
+    previousPaymentMethodsError;
+  const resultTrendUnavailable =
+    incomeTrendUnavailable || expenseTrendUnavailable;
+
   return (
-    <section
-      className={styles.dashboardMetrics}
-      aria-label="Indicadores financeiros"
-    >
+    <section className={styles.dashboardMetrics} aria-label="Indicadores financeiros">
       <DashboardMetricCard
         icon={<Wallet size={20} />}
         iconClassName={styles.metricBalance}
-        label="Saldo total"
-        value={loading ? "..." : formatCurrency(totalBalance, "BRL")}
-        description="Contas ativas em reais"
-        trendUnavailableText="Sem histórico mensal de saldo"
+        label="Saldo no fechamento"
+        value={
+          closingBalanceLoading
+            ? "..."
+            : closingBalanceError || closingBalance === null
+              ? "—"
+              : formatCurrency(closingBalance, "BRL")
+        }
+        description="Saldo acumulado até o fim do mês"
+        trendUnavailableText="Saldo histórico da competência"
       />
       <DashboardMetricCard
         icon={<CircleDollarSign size={20} />}
         iconClassName={styles.metricIncome}
         label="Receitas do mês"
-        value={
-          financialLoading || transactionsError
-            ? "—"
-            : formatCurrency(financial.income, "BRL")
-        }
+        value={incomeUnavailable ? "—" : formatCurrency(financial.income, "BRL")}
         description="Entradas registradas"
         trend={
-          financialLoading || transactionsError
+          incomeTrendUnavailable
             ? undefined
             : {
                 current: financial.income,
@@ -79,14 +95,10 @@ export function FinancialSummary({
         icon={<CreditCard size={20} />}
         iconClassName={styles.metricExpense}
         label="Despesas do mês"
-        value={
-          financialLoading || transactionsError
-            ? "—"
-            : formatCurrency(financial.expense, "BRL")
-        }
-        description="Saídas registradas"
+        value={expenseUnavailable ? "—" : formatCurrency(financial.expense, "BRL")}
+        description="Despesas consolidadas"
         trend={
-          financialLoading || transactionsError
+          expenseTrendUnavailable
             ? undefined
             : {
                 current: financial.expense,
@@ -101,13 +113,13 @@ export function FinancialSummary({
         iconClassName={styles.metricResult}
         label="Resultado do mês"
         value={
-          financialLoading || transactionsError
+          resultUnavailable
             ? "—"
             : formatCurrency(financial.income - financial.expense, "BRL")
         }
         description="Receitas menos despesas"
         trend={
-          financialLoading || transactionsError
+          resultTrendUnavailable
             ? undefined
             : {
                 current: financial.income - financial.expense,

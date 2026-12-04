@@ -1522,3 +1522,83 @@
   height: 220px;
   min-width: 0;
 }
+
+
+/* Seletor da competência exibida no Dashboard */
+.monthSelector {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+  border: 1px solid var(--border-primary);
+  border-radius: 8px;
+  background: var(--surface-primary);
+}
+
+.monthSelector > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.monthSelectorLabel {
+  color: var(--text-secondary);
+  font-size: var(--font-xs);
+}
+
+.monthSelector > div > strong {
+  color: var(--text-primary);
+  font-size: 16px;
+  text-transform: capitalize;
+}
+
+.monthSelectorControls {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.monthSelectorControls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--border-primary);
+  border-radius: 6px;
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.monthSelectorControls button:hover {
+  background: var(--surface-tertiary);
+}
+
+.monthSelectorControls input {
+  min-height: 38px;
+  padding: 0 var(--spacing-2);
+  border: 1px solid var(--border-primary);
+  border-radius: 6px;
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  color-scheme: light dark;
+}
+
+@media (max-width: 480px) {
+  .monthSelector {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .monthSelectorControls {
+    width: 100%;
+  }
+
+  .monthSelectorControls input {
+    flex: 1;
+    min-width: 0;
+  }
+}

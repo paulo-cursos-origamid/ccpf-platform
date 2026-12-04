@@ -57,4 +57,25 @@ describe('ListTransactionsUseCase', () => {
 
     expect(findMany.mock.calls[0][0].where).not.toHaveProperty('type');
   });
+
+  it('aplica o intervalo do mês quando informado', async () => {
+    await useCase.execute('tenant-1', 'user-1', undefined, '2026-11');
+
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          date: {
+            gte: new Date('2026-11-01T00:00:00.000Z'),
+            lt: new Date('2026-12-01T00:00:00.000Z'),
+          },
+        }),
+      }),
+    );
+  });
+
+  it('não aplica filtro de data quando o mês não é informado', async () => {
+    await useCase.execute('tenant-1', 'user-1');
+
+    expect(findMany.mock.calls[0][0].where).not.toHaveProperty('date');
+  });
 });

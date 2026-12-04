@@ -8,14 +8,24 @@ import type {
   Transfer,
 } from "../types/transaction";
 
+export interface MonthlyClosingBalance {
+  month: string;
+  currency: string;
+  closingBalance: number;
+}
+
 class TransactionsService {
   listFinancialHistory() {
     return api.get<FinancialHistoryItem[]>("/transactions/history");
   }
 
-  list(type?: TransactionType) {
-    const query = type ? `?type=${type}` : "";
-    return api.get<Transaction[]>(`/transactions${query}`);
+  list(type?: TransactionType, month?: string) {
+    const params = new URLSearchParams();
+    if (type) params.set("type", type);
+    if (month) params.set("month", month);
+
+    const query = params.toString();
+    return api.get<Transaction[]>(`/transactions${query ? `?${query}` : ""}`);
   }
 
   get(id: string) {
@@ -26,8 +36,17 @@ class TransactionsService {
     return api.post<Transaction>("/transactions", data);
   }
 
-  getPaymentMethodsSummary() {
-    return api.get<PaymentMethodsSummary>("/transactions/payment-methods-summary");
+  getPaymentMethodsSummary(month?: string) {
+    const query = month ? `?month=${encodeURIComponent(month)}` : "";
+    return api.get<PaymentMethodsSummary>(
+      `/transactions/payment-methods-summary${query}`,
+    );
+  }
+
+  getMonthlyClosingBalance(month: string) {
+    return api.get<MonthlyClosingBalance>(
+      `/transactions/closing-balance?month=${encodeURIComponent(month)}`,
+    );
   }
 
   listTransfers() {
