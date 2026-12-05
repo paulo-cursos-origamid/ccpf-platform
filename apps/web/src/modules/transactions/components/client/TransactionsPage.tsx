@@ -216,6 +216,15 @@ export function TransactionsPage() {
   const filtered = useMemo(() => {
     const normalized = search.trim().toLocaleLowerCase("pt-BR");
     return transactions.filter((item) => {
+      // Garante que a tabela exiba somente a competência selecionada.
+      const itemMonth = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Sao_Paulo",
+        year: "numeric",
+        month: "2-digit",
+      }).format(new Date(item.date));
+
+      if (itemMonth !== currentMonth) return false;
+
       const account = accounts.find((entry) => entry.id === item.accountId);
       const category = [...incomeCategories, ...expenseCategories].find(
         (entry) => entry.id === item.categoryId,
@@ -227,7 +236,7 @@ export function TransactionsPage() {
         category?.name ?? "",
       ].some((value) => value.toLocaleLowerCase("pt-BR").includes(normalized));
     });
-  }, [transactions, search, accounts, incomeCategories, expenseCategories]);
+  }, [transactions, search, currentMonth, accounts, incomeCategories, expenseCategories]);
 
   // A paginação afeta apenas a tabela; os resumos mensais usam consultas independentes.
   const PAGE_SIZE = 10;
