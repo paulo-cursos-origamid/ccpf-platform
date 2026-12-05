@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 import { FileText, Search } from "@/components/icons";
 
@@ -168,6 +169,23 @@ export function HelpCenter() {
                   ))}
                 </ul>
               </div>
+
+              {guide.images && guide.images.length > 0 && (
+                <div className={styles.chapterImages}>
+                  {guide.images.map((image) => (
+                    <figure key={image.id} className={styles.chapterImage}>
+                      <Image
+                        src={image.src}
+                        alt={image.alt}
+                        width={1200}
+                        height={675}
+                        sizes="(max-width: 768px) 100vw, 900px"
+                      />
+                      <figcaption>{image.caption}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              )}
 
               <div className={styles.sections}>
                 {guide.sections.map((section, sectionIndex) => (
