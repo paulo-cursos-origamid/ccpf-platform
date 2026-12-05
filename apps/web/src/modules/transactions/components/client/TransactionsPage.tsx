@@ -43,6 +43,22 @@ function formatDate(value: string) {
   return new Intl.DateTimeFormat("pt-BR").format(new Date(value));
 }
 
+function formatTransactionsMonth(value: string): string {
+  return new Intl.DateTimeFormat("pt-BR", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${value}-01T00:00:00.000Z`));
+}
+
+// Calcula a competência anterior ou posterior sem depender do fuso local.
+function shiftTransactionsMonth(value: string, offset: number): string {
+  const [year, month] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1 + offset, 1));
+
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
 export function TransactionsPage() {
   const [type, setType] = useState<"ALL" | TransactionType>("ALL");
   const [search, setSearch] = useState("");
@@ -57,10 +73,12 @@ export function TransactionsPage() {
   const [actionError, setActionError] = useState("");
   const [actionBusyId, setActionBusyId] = useState("");
   const activeTenantId = useTenantStore((state) => state.activeTenantId);
-  const [currentMonth] = useState(currentTransactionsMonth);
+  const [currentMonth, setCurrentMonth] = useState(currentTransactionsMonth);
 
+  // A tabela acompanha a competência e o tipo selecionados.
   const { transactions, loading, error, loadTransactions } = useTransactions(
     type === "ALL" ? undefined : type,
+    currentMonth,
   );
 
   // Consulta independente para que os filtros da tabela não alterem os cards.
@@ -264,6 +282,38 @@ export function TransactionsPage() {
             </p>
           </div>
         </header>
+
+        <div className={styles.monthSelector}>
+          <span className={styles.monthLabel}>
+            Competência: {formatTransactionsMonth(currentMonth)}
+          </span>
+
+          <div className={styles.monthNavigation}>
+            <button
+              type="button"
+              className={styles.monthButton}
+              onClick={() => {
+                setCurrentMonth((month) => shiftTransactionsMonth(month, -1));
+                setCurrentPage(1);
+              }}
+              aria-label="Ver mês anterior"
+            >
+              Anterior
+            </button>
+
+            <button
+              type="button"
+              className={styles.monthButton}
+              onClick={() => {
+                setCurrentMonth((month) => shiftTransactionsMonth(month, 1));
+                setCurrentPage(1);
+              }}
+              aria-label="Ver próximo mês"
+            >
+              Próximo
+            </button>
+          </div>
+        </div>
 
         <div className={styles.summary}>
           <article className={styles.summaryCard}>
