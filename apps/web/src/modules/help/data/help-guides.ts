@@ -14,12 +14,21 @@ export interface HelpGuideSection {
   attention?: string;
 }
 
+export interface HelpGuideImage {
+  id: string;
+  src: string;
+  alt: string;
+  caption: string;
+}
+
 export interface HelpGuide {
+
   id: string;
   title: string;
   description: string;
   topics: string[];
   sections: HelpGuideSection[];
+  images?: HelpGuideImage[];
 }
 
 export const helpGuides: HelpGuide[] = [
@@ -81,6 +90,14 @@ export const helpGuides: HelpGuide[] = [
     id: "dashboard",
     title: "Dashboard e visão financeira",
     description: "Entenda os indicadores e acompanhe a situação financeira em um só lugar.",
+    images: [
+      {
+        id: "dashboard-visao-geral",
+        src: "/images/help/dashboard-visao-geral.webp",
+        alt: "Visão geral do Dashboard financeiro do CCPF, com indicadores, gráficos, metas, movimentações recentes e próximas contas.",
+        caption: "Dashboard financeiro: acompanhe saldos, receitas, despesas, cartões, metas e movimentações em um único lugar.",
+      },
+    ],
     topics: [
       "Visão geral das finanças",
       "Receitas, despesas e saldo",
