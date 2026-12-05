@@ -26,6 +26,7 @@ import {
   FileChartColumn,
   HeartPulse,
   LayoutDashboard,
+  Info,
   Receipt,
   Settings,
   Tags,
@@ -37,6 +38,7 @@ import type { PlanFeatureCode } from "@/modules/billing";
 
 export type ProductModuleCode =
   | "DASHBOARD"
+  | "HELP"
   | "ACCOUNTS"
   | "CREDIT_CARDS"
   | "FINANCIAL_GOALS"
@@ -115,6 +117,16 @@ export const productModules: ProductModule[] = [
     section: "Principal",
     icon: LayoutDashboard,
     href: "/dashboard",
+    feature: null,
+    implemented: true,
+  },
+
+  {
+    code: "HELP",
+    label: "Ajuda",
+    section: "Principal",
+    icon: Info,
+    href: "/help",
     feature: null,
     implemented: true,
   },
