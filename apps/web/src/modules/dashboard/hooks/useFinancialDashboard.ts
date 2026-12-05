@@ -2,7 +2,6 @@ import { useMemo } from "react";
 
 import { useDashboardTransactions } from "./useDashboardTransactions";
 import { useDashboardAdditionalData } from "./useDashboardAdditionalData";
-
 import {
   calculateCategoryExpenses,
   calculateFinancialSummary,
@@ -10,41 +9,42 @@ import {
 
 import { ApiError } from "@/lib/http/fetcher";
 import { useAccounts } from "@/modules/accounts/hooks/client/useAccounts";
-import { AccountStatus } from "@/modules/accounts/types";
 import { useTenantStore } from "@/modules/tenant/stores";
 
 /**
- * Centraliza os dados utilizados pelo Dashboard financeiro.
- *
- * Coordena o carregamento de contas, transações, categorias,
- * parcelas e despesas recorrentes do Espaço ativo.
- *
- * Mantém os indicadores financeiros e os estados de carregamento
- * disponíveis para os componentes de apresentação.
- *
- * As requisições assíncronas verificam o Espaço ativo antes
- * de atualizar os estados, evitando respostas de Espaços anteriores.
- *
- * @returns Dados financeiros e estados necessários ao Dashboard.
+ * Centraliza os dados do Dashboard para a competência selecionada.
+ * Contas, cartões e obrigações futuras continuam representando
+ * o estado atual, sem serem filtrados pelo mês consultado.
  */
-export function useFinancialDashboard() {
-  const { accounts, loading, error, loadAccounts } = useAccounts();
+export function useFinancialDashboard(selectedMonth: string) {
+  const { loading, error, loadAccounts } = useAccounts();
   const tenantId = useTenantStore((state) => state.activeTenantId);
 
+  const dashboardData = useDashboardTransactions(tenantId, selectedMonth);
   const {
     transactions,
     paymentMethodsSummary,
+    monthlyData,
+    closingBalance,
     transactionsLoading,
     transactionsError,
+    paymentMethodsLoading,
     paymentMethodsError,
-  } = useDashboardTransactions(tenantId);
+    previousTransactionsLoading,
+    previousTransactionsError,
+    previousPaymentMethodsLoading,
+    previousPaymentMethodsError,
+    closingBalanceLoading,
+    closingBalanceError,
+    chartLoading,
+    chartError,
+  } = dashboardData;
 
   const financial = useMemo(
-    () => calculateFinancialSummary(transactions, paymentMethodsSummary),
-    [transactions, paymentMethodsSummary],
+    () => calculateFinancialSummary(selectedMonth, monthlyData),
+    [selectedMonth, monthlyData],
   );
 
-  const financialLoading = loading || transactionsLoading;
   const {
     categoryNames,
     upcomingPayments,
@@ -71,30 +71,30 @@ export function useFinancialDashboard() {
     error.statusCode === 403 &&
     /assinatura/i.test(error.message);
 
-  const activeAccounts = accounts.filter(
-    (account) => account.status === AccountStatus.ACTIVE,
-  );
-
-  const archivedAccounts = accounts.filter(
-    (account) => account.status === AccountStatus.ARCHIVED,
-  );
-
-  const totalBalance = activeAccounts.reduce(
-    (total, account) =>
-      account.currency === "BRL" ? total + account.balance : total,
-    0,
-  );
-
   return {
-    accounts,
     loading,
     error,
     loadAccounts,
     isSubscriptionBlocked,
-    totalBalance,
     financial,
-    financialLoading,
-    transactionsError: transactionsError || paymentMethodsError,
+
+    transactionsLoading,
+    transactionsError,
+    paymentMethodsLoading,
+    paymentMethodsError,
+
+    previousTransactionsLoading,
+    previousTransactionsError,
+    previousPaymentMethodsLoading,
+    previousPaymentMethodsError,
+
+    chartLoading,
+    chartError,
+
+    closingBalance: closingBalance?.closingBalance ?? null,
+    closingBalanceLoading,
+    closingBalanceError,
+    paymentMethodsSummary,
     categoryExpenses,
     categoryColors,
     upcomingPayments,

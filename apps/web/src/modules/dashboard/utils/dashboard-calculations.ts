@@ -1,77 +1,72 @@
 import type { Transaction } from "@/modules/transactions/types/transaction";
-import type { PaymentMethodsSummary } from "@/modules/transactions/types/payment-method-summary";
-import type { DashboardFinancial } from "../components/TenantDashboard/dashboard.types";
+import type {
+  DashboardFinancial,
+  DashboardMonthData,
+} from "../components/TenantDashboard/dashboard.types";
+
+function sumTransactions(
+  transactions: Transaction[],
+  type: "INCOME" | "EXPENSE",
+): number {
+  return transactions
+    .filter((item) => item.type === type)
+    .reduce((sum, item) => sum + Number(item.amount), 0);
+}
+
+function monthLabel(month: string): string {
+  return new Intl.DateTimeFormat("pt-BR", {
+    month: "short",
+    timeZone: "UTC",
+  }).format(new Date(`${month}-01T00:00:00.000Z`));
+}
 
 /**
- * Calcula os indicadores financeiros do Dashboard.
- *
- * Consolida receitas e despesas do mês atual, a evolução
- * financeira dos últimos seis meses e as transações recentes.
- *
- * @param transactions - Transações do Espaço ativo.
- * @returns Indicadores financeiros consolidados.
+ * Calcula indicadores sem transformar consultas pendentes ou com falha
+ * em valores zero. Os componentes controlam a exibição pelos estados
+ * individuais de cada competência e recurso.
  */
 export function calculateFinancialSummary(
-  transactions: Transaction[],
-  paymentMethodsSummary?: PaymentMethodsSummary | null,
+  selectedMonth: string,
+  monthlyData: DashboardMonthData[],
 ): DashboardFinancial {
-  const now = new Date();
-  const currentMonth = [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, "0"),
-  ].join("-");
-  const previousDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const selected = monthlyData.find((item) => item.month === selectedMonth);
+  const previousMonthDate = new Date(
+    Date.UTC(
+      Number(selectedMonth.slice(0, 4)),
+      Number(selectedMonth.slice(5, 7)) - 2,
+      1,
+    ),
+  );
   const previousMonth = [
-    previousDate.getFullYear(),
-    String(previousDate.getMonth() + 1).padStart(2, "0"),
+    previousMonthDate.getUTCFullYear(),
+    String(previousMonthDate.getUTCMonth() + 1).padStart(2, "0"),
   ].join("-");
+  const previous = monthlyData.find((item) => item.month === previousMonth);
 
-  const monthly = transactions.filter(
-    (item) => item.date.slice(0, 7) === currentMonth,
-  );
-  const previousMonthly = transactions.filter(
-    (item) => item.date.slice(0, 7) === previousMonth,
-  );
+  const income = selected?.transactions
+    ? sumTransactions(selected.transactions, "INCOME")
+    : 0;
+  const expense = selected?.paymentMethodsSummary
+    ? Number(selected.paymentMethodsSummary.totalAmount)
+    : 0;
+  const previousIncome = previous?.transactions
+    ? sumTransactions(previous.transactions, "INCOME")
+    : 0;
+  const previousExpense = previous?.paymentMethodsSummary
+    ? Number(previous.paymentMethodsSummary.totalAmount)
+    : 0;
 
-  const income = monthly
-    .filter((item) => item.type === "INCOME")
-    .reduce((sum, item) => sum + Number(item.amount), 0);
+  const chart = monthlyData.map((item) => ({
+    month: monthLabel(item.month),
+    receitas: item.transactions
+      ? sumTransactions(item.transactions, "INCOME")
+      : null,
+    despesas: item.paymentMethodsSummary
+      ? Number(item.paymentMethodsSummary.totalAmount)
+      : null,
+  }));
 
-  const expense =
-    paymentMethodsSummary?.month === currentMonth
-      ? Number(paymentMethodsSummary.totalAmount)
-      : monthly
-          .filter((item) => item.type === "EXPENSE")
-          .reduce((sum, item) => sum + Number(item.amount), 0);
-  const previousIncome = previousMonthly
-    .filter((item) => item.type === "INCOME")
-    .reduce((sum, item) => sum + Number(item.amount), 0);
-  const previousExpense = previousMonthly
-    .filter((item) => item.type === "EXPENSE")
-    .reduce((sum, item) => sum + Number(item.amount), 0);
-
-  const chart = Array.from({ length: 6 }, (_, index) => {
-    const date = new Date(now.getFullYear(), now.getMonth() - 5 + index, 1);
-    const key = [
-      date.getFullYear(),
-      String(date.getMonth() + 1).padStart(2, "0"),
-    ].join("-");
-
-    const items = transactions.filter((item) => item.date.slice(0, 7) === key);
-    return {
-      month: new Intl.DateTimeFormat("pt-BR", {
-        month: "short",
-      }).format(date),
-      receitas: items
-        .filter((item) => item.type === "INCOME")
-        .reduce((sum, item) => sum + Number(item.amount), 0),
-      despesas: items
-        .filter((item) => item.type === "EXPENSE")
-        .reduce((sum, item) => sum + Number(item.amount), 0),
-    };
-  });
-
-  const recent = [...transactions]
+  const recent = [...(selected?.transactions ?? [])]
     .sort(
       (a, b) =>
         b.date.localeCompare(a.date) ||
@@ -83,35 +78,20 @@ export function calculateFinancialSummary(
 }
 
 /**
- * Agrupa as despesas do mês atual por categoria.
- *
- * Utiliza os nomes das categorias carregadas para apresentar
- * os valores consolidados no gráfico de despesas.
- *
- * @param transactions - Transações do Espaço ativo.
- * @param categoryNames - Mapeamento entre IDs e nomes das categorias.
- * @returns Categorias e seus respectivos valores de despesas.
+ * Agrupa somente despesas convencionais por categoria.
+ * Liquidações e parcelas de cartão permanecem no resumo consolidado
+ * de formas de pagamento, sem serem duplicadas neste agrupamento.
  */
 export function calculateCategoryExpenses(
   transactions: Transaction[],
   categoryNames: Record<string, string>,
 ): Array<{ name: string; value: number }> {
-  const now = new Date();
-  const month = [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, "0"),
-  ].join("-");
   const totals = new Map<string, number>();
 
   for (const transaction of transactions) {
-    if (
-      transaction.type !== "EXPENSE" ||
-      transaction.date.slice(0, 7) !== month
-    )
-      continue;
+    if (transaction.type !== "EXPENSE") continue;
 
     const name = categoryNames[transaction.categoryId] ?? "Sem categoria";
-
     totals.set(name, (totals.get(name) ?? 0) + Number(transaction.amount));
   }
 

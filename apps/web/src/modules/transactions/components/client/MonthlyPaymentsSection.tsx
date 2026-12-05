@@ -78,14 +78,23 @@ const statusLabels: Record<PaymentStatus, string> = {
   CANCELED: "Cancelado",
 };
 
+const PAGE_SIZE = 10;
+
 export function MonthlyPaymentsSection() {
   const tenantId = useTenantStore((state) => state.activeTenantId);
   const [month, setMonth] = useState(currentMonth);
+  const [currentPage, setCurrentPage] = useState(1);
   const [plans, setPlans] = useState<InstallmentPlan[]>([]);
   const [bills, setBills] = useState<RecurringBill[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
+
+  // Reinicia a paginação sempre que o usuário seleciona outro mês.
+  function selectMonth(nextMonth: string) {
+    setMonth(nextMonth);
+    setCurrentPage(1);
+  }
 
   const load = useCallback(async () => {
     if (!tenantId) {
@@ -123,7 +132,9 @@ export function MonthlyPaymentsSection() {
   }, [tenantId]);
 
   useEffect(() => {
-    void load();
+    void Promise.resolve().then(() => {
+      void load();
+    });
   }, [load, revision]);
 
   useEffect(() => {
@@ -145,7 +156,7 @@ export function MonthlyPaymentsSection() {
       for (const installment of plan.installments) {
         const dueDate = installment.dueDate.slice(0, 10);
 
-        if (!dueDate.startsWith(month)) continue;
+        if (dueDate.slice(0, 7) !== month) continue;
 
         const status = resolveStatus(installment.status, dueDate);
         const amount = Number(installment.amount);
@@ -168,7 +179,7 @@ export function MonthlyPaymentsSection() {
       for (const occurrence of bill.occurrences) {
         const dueDate = occurrence.dueDate.slice(0, 10);
 
-        if (!dueDate.startsWith(month)) continue;
+        if (dueDate.slice(0, 7) !== month) continue;
 
         const status = resolveStatus(occurrence.status, dueDate);
 
@@ -197,6 +208,21 @@ export function MonthlyPaymentsSection() {
         a.title.localeCompare(b.title, "pt-BR"),
     );
   }, [plans, bills, month]);
+
+  // A paginação altera apenas a exibição, não os totais do mês.
+  const totalPages = Math.max(1, Math.ceil(payments.length / PAGE_SIZE));
+  const visiblePage = Math.min(currentPage, totalPages);
+  const paginatedPayments = useMemo(() => {
+    const start = (visiblePage - 1) * PAGE_SIZE;
+    return payments.slice(start, start + PAGE_SIZE);
+  }, [payments, visiblePage]);
+
+  const firstVisiblePayment =
+    payments.length === 0 ? 0 : (visiblePage - 1) * PAGE_SIZE + 1;
+  const lastVisiblePayment = Math.min(
+    visiblePage * PAGE_SIZE,
+    payments.length,
+  );
 
   const summary = useMemo(() => {
     return payments.reduce(
@@ -240,7 +266,7 @@ export function MonthlyPaymentsSection() {
         <div className={styles.navigation}>
           <button
             type="button"
-            onClick={() => setMonth(changeMonth(month, -1))}
+            onClick={() => selectMonth(changeMonth(month, -1))}
             aria-label="Mês anterior"
           >
             ‹
@@ -250,7 +276,7 @@ export function MonthlyPaymentsSection() {
 
           <button
             type="button"
-            onClick={() => setMonth(changeMonth(month, 1))}
+            onClick={() => selectMonth(changeMonth(month, 1))}
             aria-label="Próximo mês"
           >
             ›
@@ -259,7 +285,7 @@ export function MonthlyPaymentsSection() {
           <button
             type="button"
             className={styles.todayButton}
-            onClick={() => setMonth(currentMonth())}
+            onClick={() => selectMonth(currentMonth())}
           >
             Mês atual
           </button>
@@ -323,7 +349,7 @@ export function MonthlyPaymentsSection() {
             </thead>
 
             <tbody>
-              {payments.map((payment) => (
+              {paginatedPayments.map((payment) => (
                 <tr key={payment.id}>
                   <td>{formatDate(payment.dueDate)}</td>
 
@@ -362,6 +388,40 @@ export function MonthlyPaymentsSection() {
             </tbody>
           </table>
         </div>
+      )}
+
+      {payments.length > 0 && (
+        <nav className={styles.pagination} aria-label="Paginação da agenda">
+          <span>
+            Exibindo {firstVisiblePayment}–{lastVisiblePayment} de {payments.length}
+          </span>
+
+          <div className={styles.paginationControls}>
+            <button
+              type="button"
+              onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+              disabled={visiblePage <= 1}
+              aria-label="Página anterior"
+            >
+              Anterior
+            </button>
+
+            <span aria-live="polite">
+              Página {visiblePage} de {totalPages}
+            </span>
+
+            <button
+              type="button"
+              onClick={() =>
+                setCurrentPage((page) => Math.min(totalPages, page + 1))
+              }
+              disabled={visiblePage >= totalPages}
+              aria-label="Próxima página"
+            >
+              Próxima
+            </button>
+          </div>
+        </nav>
       )}
 
       <footer className={styles.footer}>

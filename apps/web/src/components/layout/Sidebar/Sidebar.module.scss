@@ -284,14 +284,14 @@
   .sidebar,
   .collapsed {
     position: fixed;
-    top: 64px;
+    top: var(--app-header-height);
     bottom: 0;
     left: 0;
     z-index: 40;
     width: min(300px, 88vw);
     min-width: 0;
-    height: calc(100vh - 64px);
-    height: calc(100dvh - 64px);
+    height: calc(100vh - var(--app-header-height));
+    height: calc(100dvh - var(--app-header-height));
     border-right: 1px solid var(--border-primary);
     border-bottom: 0;
     transform: translateX(-105%);

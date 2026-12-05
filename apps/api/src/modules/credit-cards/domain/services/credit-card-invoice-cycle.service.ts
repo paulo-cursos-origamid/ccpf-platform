@@ -124,6 +124,24 @@ export class CreditCardInvoiceCycleService {
       throw new Error('Data da compra inválida');
     }
 
+    const purchaseYear = input.purchaseDate.getUTCFullYear();
+    const purchaseDay = Date.UTC(
+      purchaseYear,
+      input.purchaseDate.getUTCMonth(),
+      input.purchaseDate.getUTCDate(),
+    );
+    const today = new Date();
+    const todayDay = Date.UTC(
+      today.getUTCFullYear(),
+      today.getUTCMonth(),
+      today.getUTCDate(),
+    );
+
+    if (purchaseYear < 1900 || purchaseDay > todayDay) {
+      throw new Error('Data da compra deve estar entre 01/01/1900 e hoje');
+    }
+
+
     if (
       !Number.isInteger(input.closingDay) ||
       input.closingDay < 1 ||

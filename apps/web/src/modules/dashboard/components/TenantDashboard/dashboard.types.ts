@@ -1,11 +1,14 @@
 import type { Transaction } from "@/modules/transactions/types/transaction";
+import type { PaymentMethodsSummary } from "@/modules/transactions/types/payment-method-summary";
 
-/**
- * Representa os indicadores financeiros consolidados.
- *
- * Contém receitas, despesas, evolução mensal e movimentações
- * recentes utilizadas nos componentes do Dashboard.
- */
+export interface DashboardMonthData {
+  month: string;
+  transactions: Transaction[] | null;
+  paymentMethodsSummary: PaymentMethodsSummary | null;
+  transactionsError: boolean;
+  paymentMethodsError: boolean;
+}
+
 export interface DashboardFinancial {
   income: number;
   expense: number;
@@ -13,17 +16,12 @@ export interface DashboardFinancial {
   previousExpense: number;
   chart: Array<{
     month: string;
-    receitas: number;
-    despesas: number;
+    receitas: number | null;
+    despesas: number | null;
   }>;
   recent: Transaction[];
 }
 
-/**
- * Representa um pagamento futuro apresentado no Dashboard.
- *
- * Identifica a obrigação financeira, seu valor e vencimento.
- */
 export interface UpcomingPayment {
   id: string;
   title: string;

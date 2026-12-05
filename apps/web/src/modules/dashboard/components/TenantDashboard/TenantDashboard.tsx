@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import {
   Bar,
@@ -11,6 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import {
+  ArrowLeft,
   ArrowLeftRight,
   ArrowRight,
   CreditCard,
@@ -65,7 +67,33 @@ function formatDashboardCurrency(value: string | number | undefined): string {
   }).format(Number(value ?? 0));
 }
 
+function currentDashboardMonth(): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+  }).formatToParts(new Date());
+  const year = parts.find((part) => part.type === "year")?.value;
+  const month = parts.find((part) => part.type === "month")?.value;
+  return `${year}-${month}`;
+}
+
+function shiftDashboardMonth(month: string, offset: number): string {
+  const [year, monthNumber] = month.split("-").map(Number);
+  const date = new Date(Date.UTC(year, monthNumber - 1 + offset, 1));
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+function dashboardMonthLabel(month: string): string {
+  return new Intl.DateTimeFormat("pt-BR", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${month}-01T00:00:00.000Z`));
+}
+
 export function TenantDashboard() {
+  const [selectedMonth, setSelectedMonth] = useState(currentDashboardMonth);
   const {
     dashboard: creditCardDashboard,
     loading: creditCardsLoading,
@@ -76,19 +104,29 @@ export function TenantDashboard() {
   const user = useIdentityStore((state) => state.user);
   const firstName = user?.name?.trim().split(/\s+/)[0];
   const {
-    loading,
     error,
     loadAccounts,
     isSubscriptionBlocked,
-    totalBalance,
     financial,
-    financialLoading,
+    transactionsLoading,
     transactionsError,
+    paymentMethodsLoading,
+    paymentMethodsError,
+    previousTransactionsLoading,
+    previousTransactionsError,
+    previousPaymentMethodsLoading,
+    previousPaymentMethodsError,
+    chartLoading,
+    chartError,
+    closingBalance,
+    closingBalanceLoading,
+    closingBalanceError,
+    paymentMethodsSummary,
     categoryExpenses,
     categoryColors,
     upcomingPayments,
     installmentPaymentStatus,
-  } = useFinancialDashboard();
+  } = useFinancialDashboard(selectedMonth);
 
   return (
     <main className={styles.page}>
@@ -166,11 +204,49 @@ export function TenantDashboard() {
         </section>
       ) : null}
 
+      <section className={styles.monthSelector} aria-label="Competência do dashboard">
+        <div>
+          <span className={styles.monthSelectorLabel}>Competência</span>
+          <strong>{dashboardMonthLabel(selectedMonth)}</strong>
+        </div>
+        <div className={styles.monthSelectorControls}>
+          <button
+            type="button"
+            aria-label="Mês anterior"
+            onClick={() => setSelectedMonth((month) => shiftDashboardMonth(month, -1))}
+          >
+            <ArrowLeft size={18} aria-hidden="true" />
+          </button>
+          <input
+            type="month"
+            aria-label="Selecionar mês"
+            value={selectedMonth}
+            onChange={(event) => {
+              if (event.target.value) setSelectedMonth(event.target.value);
+            }}
+          />
+          <button
+            type="button"
+            aria-label="Próximo mês"
+            onClick={() => setSelectedMonth((month) => shiftDashboardMonth(month, 1))}
+          >
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
+        </div>
+      </section>
+
       <FinancialSummary
-        loading={loading}
-        totalBalance={totalBalance}
-        financialLoading={financialLoading}
+        closingBalance={closingBalance}
+        closingBalanceLoading={closingBalanceLoading}
+        closingBalanceError={closingBalanceError}
+        transactionsLoading={transactionsLoading}
         transactionsError={transactionsError}
+        paymentMethodsLoading={paymentMethodsLoading}
+        paymentMethodsError={paymentMethodsError}
+        previousTransactionsLoading={previousTransactionsLoading}
+        previousTransactionsError={previousTransactionsError}
+        previousPaymentMethodsLoading={previousPaymentMethodsLoading}
+        previousPaymentMethodsError={previousPaymentMethodsError}
         financial={financial}
       />
 
@@ -279,8 +355,14 @@ export function TenantDashboard() {
 
       {transactionsError && (
         <div className={styles.dashboardNotice} role="alert">
-          Não foi possível carregar as movimentações financeiras. Os indicadores
-          e gráficos dependentes delas estão indisponíveis.
+          Não foi possível carregar as transações desta competência. Os dados
+          que dependem delas estão indisponíveis.
+        </div>
+      )}
+      {paymentMethodsError && (
+        <div className={styles.dashboardNotice} role="alert">
+          Não foi possível carregar o resumo de despesas por forma de pagamento
+          desta competência.
         </div>
       )}
 
@@ -336,8 +418,8 @@ export function TenantDashboard() {
         </section>
 
         <CashFlowChart
-          financialLoading={financialLoading}
-          transactionsError={transactionsError}
+          loading={chartLoading}
+          hasErrors={chartError}
           financial={financial}
         />
       </section>
@@ -347,13 +429,17 @@ export function TenantDashboard() {
         aria-label="Análises e planejamento"
       >
         <ExpensesByCategory
-          financialLoading={financialLoading}
+          financialLoading={transactionsLoading}
           transactionsError={transactionsError}
           categoryExpenses={categoryExpenses}
           categoryColors={categoryColors}
         />
         <FinancialGoalsOverview />
-        <PaymentMethodsSummary />
+        <PaymentMethodsSummary
+          summary={paymentMethodsSummary}
+          loading={paymentMethodsLoading}
+          error={paymentMethodsError}
+        />
           <InstallmentPaymentStatus status={installmentPaymentStatus} />
       </section>
 
@@ -363,7 +449,7 @@ export function TenantDashboard() {
         aria-label="Movimentações e pagamentos"
       >
         <RecentTransactions
-          financialLoading={financialLoading}
+          financialLoading={transactionsLoading}
           transactionsError={transactionsError}
           financial={financial}
         />

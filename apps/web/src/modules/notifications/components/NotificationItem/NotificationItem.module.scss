@@ -155,3 +155,45 @@
 
   background: var(--accent-primary);
 }
+
+/* Melhora a leitura e o alinhamento das notificações em telas pequenas. */
+@media (max-width: 768px) {
+  .item {
+    align-items: flex-start;
+  }
+
+  .content {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .header {
+    align-items: flex-start;
+  }
+
+  .titleButton {
+    display: block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .title {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .message {
+    overflow-wrap: anywhere;
+  }
+
+  .footer {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .readButton {
+    max-width: 100%;
+    white-space: normal;
+    text-align: left;
+  }
+}
