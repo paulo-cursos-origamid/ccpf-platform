@@ -2,6 +2,15 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { DashboardTutorialDemo } from "./DashboardTutorialDemo/DashboardTutorialDemo";
+import { GettingStartedTutorialDemo } from "./GettingStartedTutorialDemo/GettingStartedTutorialDemo";
+import { AccountsTutorialDemo } from "./AccountsTutorialDemo/AccountsTutorialDemo";
+import { TransactionsTutorialDemo } from "./TransactionsTutorialDemo/TransactionsTutorialDemo";
+import { CreditCardsTutorialDemo } from "./CreditCardsTutorialDemo/CreditCardsTutorialDemo";
+import { PlanningTutorialDemo } from "./PlanningTutorialDemo/PlanningTutorialDemo";
+import { CategoriesReportsTutorialDemo } from "./CategoriesReportsTutorialDemo/CategoriesReportsTutorialDemo";
+import { SpacesTutorialDemo } from "./SpacesTutorialDemo/SpacesTutorialDemo";
 
 import { FileText, Search } from "@/components/icons";
 
@@ -168,6 +177,53 @@ export function HelpCenter() {
                   ))}
                 </ul>
               </div>
+
+              {guide.images && guide.images.length > 0 && (
+                <div className={styles.chapterImages}>
+                  {guide.images.map((image) => (
+                    <figure key={image.id} className={styles.chapterImage}>
+                      <Image
+                        src={image.src}
+                        alt={image.alt}
+                        width={1200}
+                        height={675}
+                        sizes="(max-width: 768px) 100vw, 900px"
+                      />
+                      <figcaption>{image.caption}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              )}
+
+              {guide.id === "primeiros-passos" && (
+                <GettingStartedTutorialDemo />
+              )}
+
+              {guide.id === "dashboard" && (
+                <DashboardTutorialDemo />
+              )}
+
+              {guide.id === "contas" && (
+                <AccountsTutorialDemo />
+              )}
+
+              {guide.id === "receitas-despesas" && (
+                <TransactionsTutorialDemo />
+              )}
+              {guide.id === "cartoes" && (
+                <CreditCardsTutorialDemo />
+              )}
+              {guide.id === "planejamento" && (
+                <PlanningTutorialDemo />
+              )}
+
+              {guide.id === "categorias-relatorios" && (
+                <CategoriesReportsTutorialDemo />
+              )}
+
+              {guide.id === "gestao-familiar" && (
+                <SpacesTutorialDemo />
+              )}
 
               <div className={styles.sections}>
                 {guide.sections.map((section, sectionIndex) => (
