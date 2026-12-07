@@ -90,14 +90,6 @@ export const helpGuides: HelpGuide[] = [
     id: "dashboard",
     title: "Dashboard e visão financeira",
     description: "Entenda os indicadores e acompanhe a situação financeira em um só lugar.",
-    images: [
-      {
-        id: "dashboard-visao-geral",
-        src: "/images/help/dashboard-visao-geral.webp",
-        alt: "Visão geral do Dashboard financeiro do CCPF, com indicadores, gráficos, metas, movimentações recentes e próximas contas.",
-        caption: "Dashboard financeiro: acompanhe saldos, receitas, despesas, cartões, metas e movimentações em um único lugar.",
-      },
-    ],
     topics: [
       "Visão geral das finanças",
       "Receitas, despesas e saldo",
@@ -502,57 +494,80 @@ export const helpGuides: HelpGuide[] = [
   },
   {
     id: "gestao-familiar",
-    title: "Gestão familiar, usuários e configurações",
-    description: "Conheça os recursos de organização familiar, membros e preferências do ambiente.",
+    title: "Gestão de Espaços e usuários",
+    description: "Aprenda a criar Espaços, alternar entre ambientes e administrar os usuários e suas permissões.",
     topics: [
-      "Ambiente familiar e seus membros",
-      "Usuários e permissões",
-      "Perfil",
-      "Configurações",
-      "Acesso e segurança",
+      "Espaços domésticos e empresariais",
+      "Criação e seleção de Espaços",
+      "Inclusão de usuários",
+      "Papéis e permissões de acesso",
+      "Bloqueio e remoção de usuários",
     ],
     sections: [
       {
-        title: "Organização familiar",
+        title: "O que é um Espaço",
         paragraphs: [
-          "O ambiente familiar permite organizar informações financeiras compartilhadas entre os membros autorizados.",
-          "O acesso aos dados depende da participação do usuário no ambiente e das permissões atribuídas.",
+          "O Espaço representa um ambiente de uso do CCPF. Ele pode ser doméstico, para organizar finanças pessoais ou familiares, ou empresarial, para organizar as finanças de uma empresa ou equipe.",
+          "Os dados financeiros ficam associados ao Espaço correspondente. Por isso, confira sempre qual ambiente está ativo antes de consultar ou registrar informações.",
         ],
-        steps: [
-          "Confira o ambiente ativo no cabeçalho.",
-          "Verifique se está trabalhando no contexto familiar correto.",
-          "Utilize os módulos financeiros conforme as permissões disponíveis.",
-        ],
+        example: "Uma pessoa pode utilizar um Espaço para suas finanças domésticas e outro para uma atividade empresarial. Os nomes são exemplos: o cadastro não exige escolher uma categoria doméstica ou empresarial.",
       },
       {
-        title: "Membros e permissões",
-        steps: [
-          "Acesse as opções de membros ou usuários disponíveis para sua conta.",
-          "Consulte a lista de participantes do ambiente.",
-          "Confira as informações e permissões apresentadas.",
-          "Quando tiver autorização, utilize as ações disponíveis para administrar os membros.",
+        title: "Criar e selecionar um Espaço",
+        paragraphs: [
+          "Na criação, informe o nome do Espaço. O sistema gera automaticamente um identificador a partir desse nome, e a pessoa que cria o Espaço passa a ser seu proprietário.",
+          "Quando sua conta participa de mais de um Espaço, utilize o seletor no cabeçalho para alternar entre eles. O seletor fica indisponível quando há apenas um Espaço ou enquanto os dados estão sendo carregados.",
         ],
-        attention: "Nem todo usuário pode administrar membros ou permissões. Algumas ações dependem do papel atribuído no ambiente.",
+        steps: [
+          "Abra o fluxo de criação de Espaço disponível para sua conta.",
+          "Informe um nome que ajude a identificar o ambiente, como Casa Oliveira ou Oliveira Consultoria.",
+          "Confira o identificador gerado e conclua a criação.",
+          "No cabeçalho, selecione o Espaço em que deseja trabalhar.",
+          "Antes de registrar movimentações, confirme se o Espaço ativo é o correto.",
+        ],
+        attention: "O cadastro atual solicita o nome do Espaço; não há uma seleção obrigatória de tipo doméstico ou empresarial.",
       },
       {
-        title: "Perfil e configurações",
-        steps: [
-          "Acesse Perfil para consultar as informações da sua conta.",
-          "Acesse Configurações para visualizar as preferências disponíveis.",
-          "Revise os dados antes de salvar qualquer alteração.",
-          "Depois de alterar uma preferência, confira se o sistema passou a exibir o comportamento esperado.",
+        title: "Adicionar usuários ao Espaço",
+        paragraphs: [
+          "É possível adicionar um usuário que já esteja disponível no sistema ou criar um novo usuário diretamente vinculado ao Espaço.",
+          "Ao criar um novo usuário, são solicitados nome, e-mail e senha inicial com no mínimo seis caracteres. O usuário criado já fica vinculado ao Espaço, sem necessidade de adicioná-lo novamente.",
         ],
+        steps: [
+          "Acesse a área de membros do Espaço.",
+          "Para uma conta existente, selecione o usuário disponível e escolha o papel que ele terá no Espaço.",
+          "Para um novo cadastro, utilize a opção de criar usuário e informe nome, e-mail e senha inicial.",
+          "Escolha entre Administrador, Membro ou Visualizador, conforme a necessidade de acesso.",
+          "Confirme a inclusão e confira o usuário na relação do Espaço.",
+        ],
+        attention: "O papel Proprietário não é atribuído pelo fluxo comum de inclusão de usuários.",
       },
       {
-        title: "Segurança e boas práticas",
-        steps: [
-          "Utilize uma senha pessoal e não a compartilhe.",
-          "Não permita que outras pessoas utilizem sua sessão autenticada.",
-          "Confira o ambiente ativo antes de registrar informações.",
-          "Revise os dados antes de confirmar operações financeiras.",
-          "Encerre sua sessão ao utilizar um dispositivo compartilhado.",
+        title: "Papéis e permissões",
+        paragraphs: [
+          "O CCPF utiliza quatro papéis: Proprietário, Administrador, Membro e Visualizador. O papel identifica o nível de participação do usuário no Espaço.",
+          "As ações disponíveis variam conforme o papel, a origem do Espaço e as condições do plano. A autorização definitiva é validada pelo servidor.",
         ],
-        result: "Esses cuidados ajudam a proteger o acesso e a manter a organização dos dados financeiros.",
+        steps: [
+          "Consulte o papel apresentado ao lado de cada usuário.",
+          "Quando a ação estiver disponível, altere o papel de usuários que não sejam o Proprietário.",
+          "Utilize o papel mais adequado à responsabilidade de cada pessoa.",
+        ],
+        attention: "O Proprietário não pode ter seu papel alterado, ser bloqueado ou removido. Nem todo usuário pode administrar os participantes do Espaço.",
+      },
+      {
+        title: "Bloquear, desbloquear ou remover usuários",
+        paragraphs: [
+          "Usuários podem ter o acesso bloqueado ou desbloqueado quando a ação estiver disponível. Um usuário bloqueado continua vinculado ao Espaço e ainda ocupa uma vaga do limite contratado.",
+          "A remoção encerra o vínculo do usuário com o Espaço e libera a vaga correspondente. Essa ação é exclusiva do Proprietário.",
+        ],
+        steps: [
+          "Localize o usuário na lista de participantes.",
+          "Se permitido, utilize bloquear ou desbloquear para controlar o acesso sem remover o vínculo.",
+          "Para remover um usuário, o Proprietário deve selecionar a ação de remoção e confirmar.",
+          "Confira o status atualizado na lista.",
+        ],
+        attention: "Usuários com status Removido não podem receber novas ações nessa relação. A capacidade só é liberada após a remoção, não pelo bloqueio.",
       },
     ],
   },
