@@ -2,6 +2,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 
 import { BillingInterval } from '../enums/billing-interval.enum';
 
+/** Encapsula a lógica de aplicação relacionada a Billing Date e coordena seus efeitos. */
 @Injectable()
 export class BillingDateService {
   /**
@@ -80,6 +81,7 @@ export class BillingDateService {
     return billingDay;
   }
 
+  /** Executa a operação validate Billing Day sobre o contexto informado. */
   validateBillingDay(billingDay: number): void {
     if (!Number.isInteger(billingDay) || billingDay < 1 || billingDay > 31) {
       throw new BadRequestException(
@@ -88,6 +90,7 @@ export class BillingDateService {
     }
   }
 
+  /** Executa a operação normalize Billing Day sobre o contexto informado. */
   normalizeBillingDay(year: number, month: number, billingDay: number): number {
     this.validateBillingDay(billingDay);
 

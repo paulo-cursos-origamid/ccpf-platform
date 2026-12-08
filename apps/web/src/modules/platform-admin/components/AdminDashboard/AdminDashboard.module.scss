@@ -1,3 +1,4 @@
+/* Estilos locais de admin dashboard no módulo platform admin, incluindo sua composição visual e estados próprios. */
 .page {
   --admin-bg: #071326;
   --admin-card: #0b172a;
@@ -469,12 +470,14 @@
   }
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes shimmer {
   to {
     background-position: -200% 0;
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 1100px) {
   .metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -490,6 +493,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 760px) {
   .page {
     gap: 14px;
@@ -527,6 +531,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 520px) {
   .metrics {
     grid-template-columns: 1fr;

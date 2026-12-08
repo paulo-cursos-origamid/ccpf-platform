@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import { BrandIcon } from "@/components/shared/BrandIcon";
 import Link from "next/link";
 

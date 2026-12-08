@@ -11,6 +11,7 @@ import {
   MinLength,
 } from 'class-validator';
 
+/** Encapsula a responsabilidade de Create Financial Goal Dto dentro da aplicação. */
 export class CreateFinancialGoalDto {
   @ApiProperty({ example: 'Viagem de férias' })
   @IsString()

@@ -27,6 +27,7 @@ export class SubscriptionLifecycleService {
     private readonly billingDateService: BillingDateService,
   ) {}
 
+  /** Executa a operação resolve Current sobre o contexto informado. */
   async resolveCurrent(tenantId: string): Promise<SubscriptionEntity | null> {
     const subscription =
       await this.subscriptionRepository.findCurrentByTenant(tenantId);

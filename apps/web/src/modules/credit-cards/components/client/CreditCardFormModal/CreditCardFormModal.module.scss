@@ -1,3 +1,4 @@
+/* Estilos locais de credit card form modal no módulo credit cards, incluindo sua composição visual e estados próprios. */
 .form {
   display: flex;
   flex-direction: column;
@@ -37,6 +38,7 @@
   margin-top: var(--spacing-sm);
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 600px) {
   .row {
     flex-direction: column;

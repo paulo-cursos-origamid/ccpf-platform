@@ -12,6 +12,7 @@ import {
   Min,
 } from 'class-validator';
 
+/** Encapsula a responsabilidade de Create Recurring Bill Dto dentro da aplicação. */
 export class CreateRecurringBillDto {
   @ApiProperty({ example: 'Conta de energia' })
   @IsString()

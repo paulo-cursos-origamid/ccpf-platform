@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 "use client";
 
 import Link from "next/link";
@@ -90,6 +93,7 @@ export function InvoiceList() {
     );
   }
 
+  /** Define a ordem de exibição das faturas conforme a urgência do status. */
   const statusPriority = (status: Invoice["status"]): number => {
     if (status === "OVERDUE") return 0;
     if (status === "PENDING") return 1;
@@ -133,6 +137,7 @@ export function InvoiceList() {
   );
 }
 
+/** Define o contrato de dados usado por `InvoiceRowProps`. */
 interface InvoiceRowProps {
   invoice: Invoice;
 }

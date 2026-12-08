@@ -1,5 +1,6 @@
 import { FinancialObligationSettlementEntity } from './financial-obligation-settlement.entity';
 
+// Cenários de teste para FinancialObligationSettlementEntity; cobre comportamentos e exceções relevantes da unidade.
 describe('FinancialObligationSettlementEntity', () => {
   const createSettlement = (
     overrides: Partial<

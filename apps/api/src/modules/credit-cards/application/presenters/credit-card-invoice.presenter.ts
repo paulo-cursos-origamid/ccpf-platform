@@ -26,6 +26,7 @@ export const creditCardInvoiceDetailsInclude = {
   },
 } satisfies Prisma.CreditCardInvoiceInclude;
 
+/** Define o tipo usado por credit Card Invoice With Details na aplicação. */
 export type CreditCardInvoiceWithDetails = Prisma.CreditCardInvoiceGetPayload<{
   include: typeof creditCardInvoiceDetailsInclude;
 }>;
@@ -45,10 +46,12 @@ export const creditCardInvoiceObligationSelect = {
   },
 } satisfies Prisma.FinancialObligationSelect;
 
+/** Define o tipo usado por credit Card Invoice Obligation na aplicação. */
 export type CreditCardInvoiceObligation = Prisma.FinancialObligationGetPayload<{
   select: typeof creditCardInvoiceObligationSelect;
 }>;
 
+/** Estrutura tipada usada pela aplicação para purchase Summary. */
 interface PurchaseSummary {
   id: string;
   userId: string;
@@ -65,6 +68,7 @@ interface PurchaseSummary {
   }>;
 }
 
+/** Implementa present Credit Card Invoice para o fluxo atual da aplicação. */
 export function presentCreditCardInvoice(
   invoice: CreditCardInvoiceWithDetails,
   obligation?: CreditCardInvoiceObligation | null,

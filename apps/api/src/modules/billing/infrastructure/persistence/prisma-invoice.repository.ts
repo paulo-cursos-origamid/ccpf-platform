@@ -32,6 +32,7 @@ export class PrismaInvoiceRepository implements InvoiceRepository {
     private readonly prisma: PrismaService | Prisma.TransactionClient,
   ) {}
 
+  /** Cria a ocorrência a partir dos dados fornecidos e devolve a entidade resultante. */
   async create(invoice: InvoiceEntity): Promise<InvoiceEntity> {
     const createdInvoice = await this.prisma.invoice.create({
       data: {
@@ -51,6 +52,7 @@ export class PrismaInvoiceRepository implements InvoiceRepository {
     return this.toDomain(createdInvoice);
   }
 
+  /** Executa a operação find By Id sobre o contexto informado. */
   async findById(id: string): Promise<InvoiceEntity | null> {
     const invoice = await this.prisma.invoice.findUnique({
       where: { id },
@@ -63,6 +65,7 @@ export class PrismaInvoiceRepository implements InvoiceRepository {
     return this.toDomain(invoice);
   }
 
+  /** Executa a operação find By Number sobre o contexto informado. */
   async findByNumber(number: string): Promise<InvoiceEntity | null> {
     const invoice = await this.prisma.invoice.findUnique({
       where: { number },
@@ -75,6 +78,7 @@ export class PrismaInvoiceRepository implements InvoiceRepository {
     return this.toDomain(invoice);
   }
 
+  /** Executa a operação find By Tenant sobre o contexto informado. */
   async findByTenant(tenantId: string): Promise<InvoiceEntity[]> {
     const invoices = await this.prisma.invoice.findMany({
       where: {
@@ -88,6 +92,7 @@ export class PrismaInvoiceRepository implements InvoiceRepository {
     return invoices.map((invoice) => this.toDomain(invoice));
   }
 
+  /** Executa a operação find By Subscription sobre o contexto informado. */
   async findBySubscription(subscriptionId: string): Promise<InvoiceEntity[]> {
     const invoices = await this.prisma.invoice.findMany({
       where: {
@@ -101,6 +106,7 @@ export class PrismaInvoiceRepository implements InvoiceRepository {
     return invoices.map((invoice) => this.toDomain(invoice));
   }
 
+  /** Atualiza a ocorrência existente conforme os dados fornecidos. */
   async update(invoice: InvoiceEntity): Promise<InvoiceEntity> {
     const updated = await this.prisma.invoice.update({
       where: { id: invoice.id },
@@ -397,6 +403,7 @@ export class PrismaInvoiceRepository implements InvoiceRepository {
         reference: string;
         method: string;
         status: string;
+        /** Executa a operação toNumber sobre o contexto informado. */
         amount: { toNumber(): number };
         currency: string;
         paidAt: Date | null;
@@ -453,6 +460,7 @@ export class PrismaInvoiceRepository implements InvoiceRepository {
     };
     planPrice: {
       id: string;
+      /** Executa a operação toNumber sobre o contexto informado. */
       amount: { toNumber(): number };
       currency: string;
       interval: string;
@@ -491,6 +499,7 @@ export class PrismaInvoiceRepository implements InvoiceRepository {
     reference: string;
     method: string;
     status: string;
+    /** Executa a operação toNumber sobre o contexto informado. */
     amount: { toNumber(): number };
     currency: string;
     paidAt: Date | null;
@@ -535,6 +544,7 @@ export class PrismaInvoiceRepository implements InvoiceRepository {
     subscriptionId: string;
     number: string;
     status: PrismaInvoiceStatus;
+    /** Executa a operação toNumber sobre o contexto informado. */
     amount: { toNumber(): number };
     currency: string;
     dueAt: Date;

@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import styles from "./Domains.module.scss";
 
 const domains = [

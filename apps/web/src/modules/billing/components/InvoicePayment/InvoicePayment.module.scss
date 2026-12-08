@@ -1,3 +1,4 @@
+/* Estilos locais de invoice payment no módulo billing, incluindo sua composição visual e estados próprios. */
 .container {
   display: flex;
   flex-direction: column;
@@ -392,6 +393,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 640px) {
   .container {
     padding: 1rem;

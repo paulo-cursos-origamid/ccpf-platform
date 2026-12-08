@@ -15,6 +15,7 @@ import { PlatformAuthorizationRepository } from '../../domain/repositories/platf
 export class PrismaPlatformAuthorizationRepository implements PlatformAuthorizationRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Executa a operação user Has Permission sobre o contexto informado. */
   async userHasPermission(
     userId: string,
     permissionCode: string,
@@ -52,6 +53,7 @@ export class PrismaPlatformAuthorizationRepository implements PlatformAuthorizat
     return rolePermission !== null;
   }
 
+  /** Obtém user Permissions conforme o contexto informado. */
   async getUserPermissions(userId: string): Promise<string[]> {
     const rolePermissions = await this.prisma.platformRolePermission.findMany({
       where: {

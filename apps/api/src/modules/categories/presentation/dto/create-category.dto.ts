@@ -11,6 +11,7 @@ import {
   MinLength,
 } from 'class-validator';
 
+/** Encapsula a responsabilidade de Create Category Dto dentro da aplicação. */
 export class CreateCategoryDto {
   @ApiProperty({ example: 'Alimentação' })
   @IsString()

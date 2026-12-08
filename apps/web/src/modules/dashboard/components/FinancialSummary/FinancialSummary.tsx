@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import {
   Wallet,
   CircleDollarSign,
@@ -8,6 +11,7 @@ import type { DashboardFinancial } from "../TenantDashboard/dashboard.types";
 import { DashboardMetricCard } from "../DashboardMetricCard/DashboardMetricCard";
 import styles from "../TenantDashboard/TenantDashboard.module.scss";
 
+/** Implementa o comportamento exportado `formatCurrency` neste módulo. */
 function formatCurrency(value: number, currency: string): string {
   return new Intl.NumberFormat("pt-BR", {
     style: "currency",

@@ -29,6 +29,7 @@ import { PlatformPermissionGuard } from '../../../identity/presentation/guards/p
 import { GetAdminDashboardSummaryUseCase } from '../../application/use-cases/get-admin-dashboard-summary.use-case';
 import { AdminDashboardSummaryDto } from '../dto/admin-dashboard-summary.dto';
 
+/** Expõe os endpoints HTTP relacionados a Admin Dashboard e adapta requisições para os casos de uso. */
 @ApiTags('Platform Admin')
 @ApiBearerAuth()
 @Controller('platform-admin/dashboard')
@@ -38,6 +39,7 @@ export class AdminDashboardController {
     private readonly getAdminDashboardSummaryUseCase: GetAdminDashboardSummaryUseCase,
   ) {}
 
+  /** Obtém summary conforme o contexto informado. */
   @Get('summary')
   @RequirePlatformPermission('DASHBOARD_READ')
   @ApiOperation({

@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: encapsula a lógica reutilizável de estado e integração desta área.
+ */
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -18,6 +21,7 @@ const INITIAL_PAGINATION: CreditCardInvoicesPagination = {
   totalPages: 0,
 };
 
+/** Hook React `useCreditCardInvoices` que encapsula estado, efeitos ou consultas relacionadas à sua responsabilidade. */
 export function useCreditCardInvoices(
   query: ListCreditCardInvoicesQuery = {},
 ) {

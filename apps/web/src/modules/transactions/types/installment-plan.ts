@@ -1,5 +1,10 @@
+/** Define o tipo de dados usado por `InstallmentStatus`. */
+/**
+ * Responsabilidade deste módulo: define os tipos compartilhados desta área.
+ */
 export type InstallmentStatus = "PENDING" | "PAID" | "OVERDUE" | "CANCELED";
 
+/** Define o contrato de dados usado por `Installment`. */
 export interface Installment {
   id: string;
   installmentNumber: number;
@@ -9,6 +14,7 @@ export interface Installment {
   paidAt: string | null;
 }
 
+/** Define o contrato de dados usado por `InstallmentPlan`. */
 export interface InstallmentPlan {
   id: string;
   title: string;
@@ -23,6 +29,7 @@ export interface InstallmentPlan {
   installments: Installment[];
 }
 
+/** Define o contrato de dados usado por `CreateInstallmentPlanInput`. */
 export interface CreateInstallmentPlanInput {
   title: string;
   totalAmount: string;

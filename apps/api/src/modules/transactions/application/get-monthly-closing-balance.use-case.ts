@@ -2,16 +2,19 @@ import { Injectable } from '@nestjs/common';
 import { LedgerEntryType, Prisma } from '@prisma/client';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 
+/** Dados recebidos pela operação Get Monthly Closing Balance. */
 export interface GetMonthlyClosingBalanceInput {
   tenantId: string;
   userId: string;
   month: string;
 }
 
+/** Implementa o caso de uso Get Monthly Closing Balance, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class GetMonthlyClosingBalanceUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: GetMonthlyClosingBalanceInput) {
     const [year, monthNumber] = input.month.split('-').map(Number);
     const endDate = new Date(Date.UTC(year, monthNumber, 1));

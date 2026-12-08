@@ -35,6 +35,7 @@ export class RemoveTenantMemberUseCase {
     private readonly tenantMemberRepository: TenantMemberRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: RemoveTenantMemberInput): Promise<void> {
     const currentMember = await this.tenantMemberRepository.findByTenantAndUser(
       input.tenantId,

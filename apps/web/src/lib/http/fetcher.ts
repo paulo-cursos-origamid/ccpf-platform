@@ -1,15 +1,21 @@
+/**
+ * Responsabilidade deste módulo: mantém a implementação deste módulo.
+ */
 import { env } from "../config/env";
 
 const API_PREFIX = "/api/v1";
 
+/** Define o contrato de dados usado por `FetchOptions`. */
 export interface FetchOptions extends RequestInit {
   retry?: boolean;
 }
 
+/** Classe `ApiError` que agrupa o comportamento relacionado a esta responsabilidade. */
 export class ApiError extends Error {
   readonly statusCode: number;
   readonly error: string | null;
 
+  /** Preserva a mensagem e os detalhes HTTP para tratamento pelos chamadores. */
   constructor(
     message: string,
     statusCode: number,
@@ -23,6 +29,7 @@ export class ApiError extends Error {
   }
 }
 
+/** Implementa o comportamento exportado `getApiErrorMessage` neste módulo. */
 function getApiErrorMessage(message: unknown, statusCode: number): string {
   if (statusCode === 409 && message === "Email already registered") {
     return "Este e-mail já está cadastrado.";
@@ -39,6 +46,7 @@ function getApiErrorMessage(message: unknown, statusCode: number): string {
   return "Ocorreu um erro ao processar a solicitação.";
 }
 
+/** Implementa o comportamento exportado `fetcher` neste módulo. */
 export async function fetcher<T>(
   url: string,
   options: FetchOptions = {},

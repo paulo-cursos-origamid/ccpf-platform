@@ -51,6 +51,7 @@ export class NotificationsController {
     private readonly deleteNotificationsUseCase: DeleteNotificationsUseCase,
   ) {}
 
+  /** Remove many conforme as regras de autorização e estado. */
   @Delete()
   @ApiOperation({
     summary: 'Exclui notificações selecionadas do usuário autenticado',
@@ -68,6 +69,7 @@ export class NotificationsController {
     return this.deleteNotificationsUseCase.execute(body.ids, user.sub);
   }
 
+  /** Executa a operação list sobre o contexto informado. */
   @Get()
   @ApiOperation({
     summary: 'Lista as notificações do usuário autenticado',
@@ -91,6 +93,7 @@ export class NotificationsController {
     });
   }
 
+  /** Executa a operação unread Count sobre o contexto informado. */
   @Get('unread-count')
   @ApiOperation({
     summary: 'Retorna a quantidade de notificações não lidas',
@@ -105,6 +108,7 @@ export class NotificationsController {
     return this.countUnreadNotificationsUseCase.execute(user.sub);
   }
 
+  /** Executa a operação read All sobre o contexto informado. */
   @Patch('read-all')
   @ApiOperation({
     summary: 'Marca todas as notificações como lidas',
@@ -119,6 +123,7 @@ export class NotificationsController {
     return this.markAllNotificationsAsReadUseCase.execute(user.sub);
   }
 
+  /** Executa a operação read sobre o contexto informado. */
   @Patch(':notificationId/read')
   @ApiOperation({
     summary: 'Marca uma notificação específica como lida',

@@ -28,6 +28,7 @@ import { PayRecurringBillUseCase } from '../application/pay-recurring-bill.use-c
 import { UpdateRecurringBillUseCase } from '../application/update-recurring-bill.use-case';
 import { UpdateRecurringBillDto } from './update-recurring-bill.dto';
 
+/** Expõe os endpoints HTTP relacionados a Recurring Bills e adapta requisições para os casos de uso. */
 @ApiTags('Recurring Bills')
 @ApiBearerAuth('access-token')
 @ApiHeader({
@@ -46,6 +47,7 @@ export class RecurringBillsController {
     private readonly updateBill: UpdateRecurringBillUseCase,
   ) {}
 
+  /** Cria a ocorrência a partir dos dados fornecidos e devolve a entidade resultante. */
   @Post()
   @ApiOperation({
     summary: 'Cadastrar conta recorrente',
@@ -63,6 +65,7 @@ export class RecurringBillsController {
     });
   }
 
+  /** Executa a operação list sobre o contexto informado. */
   @Get()
   @ApiOperation({
     summary: 'Listar contas recorrentes do Espaço ativo',
@@ -71,6 +74,7 @@ export class RecurringBillsController {
     return this.listBills.execute(tenant.tenantId, tenant.userId);
   }
 
+  /** Atualiza a ocorrência existente conforme os dados fornecidos. */
   @Patch(':id')
   @ApiOperation({
     summary: 'Editar conta recorrente',
@@ -91,6 +95,7 @@ export class RecurringBillsController {
     });
   }
 
+  /** Executa a operação generate sobre o contexto informado. */
   @Post(':id/generate')
   @ApiOperation({
     summary: 'Gerar vencimentos da conta recorrente',
@@ -101,6 +106,7 @@ export class RecurringBillsController {
     return this.generateOccurrences.execute(tenant.tenantId, tenant.userId, id);
   }
 
+  /** Executa o pagamento e propaga os efeitos financeiros da operação. */
   @Post(':id/occurrences/:occurrenceId/pay')
   @ApiOperation({
     summary: 'Registrar pagamento de vencimento recorrente',

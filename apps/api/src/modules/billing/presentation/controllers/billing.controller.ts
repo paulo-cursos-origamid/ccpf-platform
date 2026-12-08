@@ -120,6 +120,7 @@ export class BillingController {
     return this.assignSystemOwnerPlanUseCase.execute(body?.tenantId ?? '');
   }
 
+  /** Obtém tenant Subscription conforme o contexto informado. */
   @Get('subscription')
   @UseGuards(JwtAuthGuard, TenantContextGuard)
   @ApiBearerAuth('access-token')
@@ -463,6 +464,7 @@ export class BillingController {
     return this.cancelPaymentUseCase.execute(paymentId, dto.reason);
   }
 
+  /** Executa a operação confirm Payment sobre o contexto informado. */
   @Patch('payments/:paymentId/confirm')
   @UseGuards(JwtAuthGuard, PlatformPermissionGuard)
   @RequirePlatformPermission('BILLING_MANAGE')

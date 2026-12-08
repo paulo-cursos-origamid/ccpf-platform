@@ -38,6 +38,7 @@ import { CreateFinancialGoalDto } from '../dto/create-financial-goal.dto';
 import { UpdateFinancialGoalDto } from '../dto/update-financial-goal.dto';
 import { AddFinancialGoalContributionDto } from '../dto/add-financial-goal-contribution.dto';
 
+/** Expõe os endpoints HTTP relacionados a Financial Goals e adapta requisições para os casos de uso. */
 @ApiTags('Financial Goals')
 @ApiBearerAuth('access-token')
 @ApiHeader({
@@ -60,6 +61,7 @@ export class FinancialGoalsController {
     private readonly removeContribution: RemoveFinancialGoalContributionUseCase,
   ) {}
 
+  /** Cria a ocorrência a partir dos dados fornecidos e devolve a entidade resultante. */
   @Post()
   @ApiOperation({ summary: 'Criar meta financeira' })
   create(
@@ -74,18 +76,21 @@ export class FinancialGoalsController {
     });
   }
 
+  /** Executa a operação list sobre o contexto informado. */
   @Get()
   @ApiOperation({ summary: 'Listar metas financeiras do Espaço' })
   list(@CurrentTenant() tenant: TenantContext) {
     return this.listGoals.execute(tenant.tenantId);
   }
 
+  /** Executa a operação get sobre o contexto informado. */
   @Get(':id')
   @ApiOperation({ summary: 'Consultar meta financeira' })
   get(@CurrentTenant() tenant: TenantContext, @Param('id') id: string) {
     return this.getGoal.execute({ id, tenantId: tenant.tenantId });
   }
 
+  /** Atualiza a ocorrência existente conforme os dados fornecidos. */
   @Patch(':id')
   @ApiOperation({ summary: 'Atualizar meta financeira' })
   update(
@@ -107,18 +112,21 @@ export class FinancialGoalsController {
     });
   }
 
+  /** Arquiva a ocorrência sem excluir seu histórico. */
   @Post(':id/archive')
   @ApiOperation({ summary: 'Arquivar meta financeira' })
   archive(@CurrentTenant() tenant: TenantContext, @Param('id') id: string) {
     return this.archiveGoal.execute({ id, tenantId: tenant.tenantId });
   }
 
+  /** Restaura uma ocorrência arquivada para o estado ativo. */
   @Post(':id/restore')
   @ApiOperation({ summary: 'Desarquivar meta financeira' })
   restore(@CurrentTenant() tenant: TenantContext, @Param('id') id: string) {
     return this.restoreGoal.execute({ id, tenantId: tenant.tenantId });
   }
 
+  /** Executa a operação add Contribution sobre o contexto informado. */
   @Post(':id/contributions')
   @ApiOperation({ summary: 'Registrar aporte manual na meta' })
   addContribution(
@@ -136,6 +144,7 @@ export class FinancialGoalsController {
     });
   }
 
+  /** Lista goal Contributions aplicando os filtros e critérios definidos. */
   @Get(':id/contributions')
   @ApiOperation({ summary: 'Listar aportes manuais da meta' })
   listGoalContributions(
@@ -148,6 +157,7 @@ export class FinancialGoalsController {
     });
   }
 
+  /** Remove goal Contribution conforme as regras de autorização e estado. */
   @Delete(':id/contributions/:contributionId')
   @ApiOperation({ summary: 'Remover aporte manual da meta' })
   removeGoalContribution(

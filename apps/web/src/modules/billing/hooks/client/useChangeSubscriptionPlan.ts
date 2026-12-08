@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: encapsula a lógica reutilizável de estado e integração desta área.
+ */
 "use client";
 
 import { useState } from "react";
@@ -17,6 +20,7 @@ export function useChangeSubscriptionPlan() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
+  /** Solicita a troca de plano e atualiza o resultado do hook. */
   async function changeSubscriptionPlan(
     input: ChangeSubscriptionPlanInput,
   ) {

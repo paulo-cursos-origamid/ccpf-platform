@@ -1,9 +1,13 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import type { HTMLAttributes, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
 import styles from "./Card.module.scss";
 
+/** Define o contrato de dados usado por `CardProps`. */
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
 
@@ -14,6 +18,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   padding?: "none" | "sm" | "md" | "lg";
 }
 
+/** Componente React `Card` que renderiza a interface responsável por esta parte da tela. */
 export function Card({
   children,
   className,

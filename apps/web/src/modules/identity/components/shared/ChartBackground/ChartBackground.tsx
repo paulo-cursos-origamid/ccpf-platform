@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import styles from "./ChartBackground.module.scss";
 
 import { CHART_HEIGHT, CHART_WIDTH } from "./chart.constants";
@@ -11,6 +14,7 @@ import { ChartArrow } from "./components/ChartArrow";
 import { ChartParticles } from "./components/ChartParticles";
 import { ChartArea } from "../ChartBackground/components/ChartArea"
 
+/** Componente React `ChartBackground` que renderiza a interface responsável por esta parte da tela. */
 export function ChartBackground() {
   return (
     <div className={styles.chart}>

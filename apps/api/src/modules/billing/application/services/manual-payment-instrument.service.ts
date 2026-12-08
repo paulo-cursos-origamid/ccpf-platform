@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 
+/** Encapsula a lógica de aplicação relacionada a Manual Payment Instrument e coordena seus efeitos. */
 @Injectable()
 export class ManualPaymentInstrumentService {
+  /** Executa a operação generate Pix Copy Paste sobre o contexto informado. */
   generatePixCopyPaste(amount: number, reference: string): string {
     const value = amount.toFixed(2);
     const txid = reference
@@ -32,6 +34,7 @@ export class ManualPaymentInstrumentService {
     return payloadWithoutCrc + this.crc16(payloadWithoutCrc);
   }
 
+  /** Executa a operação generate Bank Slip Barcode sobre o contexto informado. */
   generateBankSlipBarcode(amount: number, reference: string): string {
     const cents = Math.round(amount * 100)
       .toString()
@@ -46,6 +49,7 @@ export class ManualPaymentInstrumentService {
     return ('836' + cents + seed.slice(0, 29)).slice(0, 44);
   }
 
+  /** Executa a operação generate Bank Slip Digitable Line sobre o contexto informado. */
   generateBankSlipDigitableLine(barcode: string): string {
     const field1 = barcode.slice(0, 11);
     const field2 = barcode.slice(11, 22);

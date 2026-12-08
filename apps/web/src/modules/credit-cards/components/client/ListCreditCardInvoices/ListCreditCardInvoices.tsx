@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 "use client";
 
 import { Select } from "@/components/ui/forms";
@@ -14,17 +17,20 @@ import styles from "./ListCreditCardInvoices.module.scss";
 
 const PAGE_SIZE = 10;
 
+/** Implementa o comportamento exportado `getCurrentMonth` neste módulo. */
 function getCurrentMonth() {
   const now = new Date();
   return String(now.getFullYear()) + "-" + String(now.getMonth() + 1).padStart(2, "0");
 }
 
+/** Implementa o comportamento exportado `shiftMonth` neste módulo. */
 function shiftMonth(value: string, offset: number) {
   const [year, month] = value.split("-").map(Number);
   const date = new Date(year, month - 1 + offset, 1);
   return String(date.getFullYear()) + "-" + String(date.getMonth() + 1).padStart(2, "0");
 }
 
+/** Implementa o comportamento exportado `getMonthRange` neste módulo. */
 function getMonthRange(value: string) {
   const [year, month] = value.split("-").map(Number);
   const lastDay = new Date(year, month, 0).getDate();
@@ -41,6 +47,7 @@ const STATUS_LABELS: Record<CreditCardInvoiceStatus, string> = {
   PAID: "Paga",
 };
 
+/** Implementa o comportamento exportado `formatCurrency` neste módulo. */
 function formatCurrency(value: string | number) {
   const amount = Number(value);
 
@@ -50,6 +57,7 @@ function formatCurrency(value: string | number) {
   }).format(Number.isFinite(amount) ? amount : 0);
 }
 
+/** Implementa o comportamento exportado `formatDate` neste módulo. */
 function formatDate(value: string) {
   const datePart = value.slice(0, 10);
   const date = new Date(`${datePart}T12:00:00`);
@@ -59,6 +67,7 @@ function formatDate(value: string) {
   return new Intl.DateTimeFormat("pt-BR").format(date);
 }
 
+/** Implementa o comportamento exportado `formatReferenceMonth` neste módulo. */
 function formatReferenceMonth(value: string) {
   const month = value.slice(0, 7);
   const date = new Date(`${month}-01T12:00:00`);
@@ -71,6 +80,7 @@ function formatReferenceMonth(value: string) {
   }).format(date);
 }
 
+/** Componente React `ListCreditCardInvoices` que renderiza a interface responsável por esta parte da tela. */
 export function ListCreditCardInvoices() {
   const {
     cards,

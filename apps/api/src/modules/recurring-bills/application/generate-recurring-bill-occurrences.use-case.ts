@@ -15,6 +15,7 @@ import { FinancialObligationSourceType } from '../../accounts-payable-receivable
 import { FinancialObligationType } from '../../accounts-payable-receivable/domain/enums/financial-obligation-type.enum';
 import { FinancialObligationRepository } from '../../accounts-payable-receivable/domain/repositories/financial-obligation.repository';
 
+/** Implementa o caso de uso Generate Recurring Bill Occurrences, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class GenerateRecurringBillOccurrencesUseCase {
   constructor(
@@ -22,6 +23,7 @@ export class GenerateRecurringBillOccurrencesUseCase {
     private readonly obligations: FinancialObligationRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(
     tenantId: string,
     userId: string,

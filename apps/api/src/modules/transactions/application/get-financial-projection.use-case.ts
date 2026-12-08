@@ -25,10 +25,12 @@ function dueDateForMonth(year: number, month: number, day: number): Date {
   return new Date(Date.UTC(year, month, Math.min(day, lastDay)));
 }
 
+/** Implementa o caso de uso Get Financial Projection, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class GetFinancialProjectionUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(tenantId: string, userId: string) {
     const now = new Date();
     const currentMonth = new Date(Date.UTC(

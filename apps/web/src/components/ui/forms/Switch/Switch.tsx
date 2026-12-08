@@ -1,9 +1,13 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import type { InputHTMLAttributes } from "react";
 
 import { cn } from "@/lib/utils";
 
 import styles from "./Switch.module.scss";
 
+/** Define o contrato de dados usado por `SwitchProps`. */
 export interface SwitchProps
   extends Omit<
     InputHTMLAttributes<HTMLInputElement>,
@@ -12,6 +16,7 @@ export interface SwitchProps
   label?: string;
 }
 
+/** Componente React `Switch` que renderiza a interface responsável por esta parte da tela. */
 export function Switch({
   className,
   label,

@@ -28,6 +28,7 @@ function createExecutionContext(request: RequestMock): ExecutionContext {
   } as unknown as ExecutionContext;
 }
 
+// Cenários de teste para TenantContextGuard; cobre comportamentos e exceções relevantes da unidade.
 describe('TenantContextGuard', () => {
   const tenantRepository = {
     findById: jest.fn(),

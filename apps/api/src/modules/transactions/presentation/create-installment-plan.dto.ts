@@ -10,6 +10,7 @@ import {
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+/** Encapsula a responsabilidade de Create Installment Plan Dto dentro da aplicação. */
 export class CreateInstallmentPlanDto {
   @ApiProperty()
   @IsString()

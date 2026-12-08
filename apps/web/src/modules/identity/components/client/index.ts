@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 export * from "./AuthBoundary";
 export * from "./LoginForm";
 export * from "./ForgotPasswordForm";

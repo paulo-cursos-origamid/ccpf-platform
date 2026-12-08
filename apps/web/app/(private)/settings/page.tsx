@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: mantém a implementação deste módulo.
+ */
 import Link from "next/link";
 
 import {
@@ -8,6 +11,7 @@ import {
 
 import styles from "./page.module.scss";
 
+/** Componente React `SettingsPage` que renderiza a interface responsável por esta parte da tela. */
 export default function SettingsPage() {
   return (
     <div className={styles.container}>

@@ -367,6 +367,7 @@
   color: var(--text-muted);
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 600px) {
   .container {
     padding: 1.75rem 1.25rem;
@@ -406,6 +407,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 400px) {
   .container {
     padding: 1.5rem 1rem;
@@ -577,6 +579,7 @@
   font-size: var(--font-md);
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 600px) {
   .priceContent {
     align-items: flex-start;

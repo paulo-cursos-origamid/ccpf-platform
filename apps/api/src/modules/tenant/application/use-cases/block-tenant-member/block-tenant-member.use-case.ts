@@ -9,6 +9,7 @@ import { TenantMemberStatus } from '../../../domain/enums/tenant-member-status.e
 import { TenantRole } from '../../../domain/enums/tenant-role.enum';
 import { TenantMemberRepository } from '../../../domain/repositories/tenant-member.repository';
 
+/** Dados recebidos pela operação Block Tenant Member. */
 export interface BlockTenantMemberInput {
   tenantId: string;
   userId: string;
@@ -32,6 +33,7 @@ export class BlockTenantMemberUseCase {
     private readonly tenantMemberRepository: TenantMemberRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: BlockTenantMemberInput): Promise<void> {
     const currentMember = await this.tenantMemberRepository.findByTenantAndUser(
       input.tenantId,

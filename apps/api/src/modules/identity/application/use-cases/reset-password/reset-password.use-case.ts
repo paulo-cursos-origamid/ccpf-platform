@@ -5,11 +5,13 @@ import { createHash } from 'node:crypto';
 import { UserRepository } from '../../../domain/repositories/user.repository';
 import { PasswordHasherContract } from '../../../domain/contracts/password-hasher.contract';
 
+/** Dados recebidos pela operação Reset Password. */
 export interface ResetPasswordInput {
   token: string;
   newPassword: string;
 }
 
+/** Implementa o caso de uso Reset Password, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class ResetPasswordUseCase {
   constructor(
@@ -17,6 +19,7 @@ export class ResetPasswordUseCase {
     private readonly passwordHasher: PasswordHasherContract,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: ResetPasswordInput) {
     const tokenHash = createHash('sha256').update(input.token).digest('hex');
 

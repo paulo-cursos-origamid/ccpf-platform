@@ -12,6 +12,7 @@ export interface AdminDashboardUsersSummary {
   inactive: number;
 }
 
+/** Totais de tenants exibidos no resumo administrativo. */
 export interface AdminDashboardTenantsSummary {
   total: number;
   active: number;
@@ -19,6 +20,7 @@ export interface AdminDashboardTenantsSummary {
   cancelled: number;
 }
 
+/** Totais de assinaturas agrupados por situação no dashboard administrativo. */
 export interface AdminDashboardSubscriptionsSummary {
   total: number;
   pending: number;
@@ -30,11 +32,13 @@ export interface AdminDashboardSubscriptionsSummary {
   expired: number;
 }
 
+/** Define o contrato de dados usado por `AdminDashboardBillingMetric`. */
 export interface AdminDashboardBillingMetric {
   count: number;
   amount: number;
 }
 
+/** Define o contrato de dados usado por `AdminDashboardBillingSummary`. */
 export interface AdminDashboardBillingSummary {
   paid: AdminDashboardBillingMetric;
   received: AdminDashboardBillingMetric;
@@ -42,6 +46,7 @@ export interface AdminDashboardBillingSummary {
   overdue: AdminDashboardBillingMetric;
 }
 
+/** Define o contrato de dados usado por `AdminDashboardSummary`. */
 export interface AdminDashboardSummary {
   users?: AdminDashboardUsersSummary;
   tenants?: AdminDashboardTenantsSummary;

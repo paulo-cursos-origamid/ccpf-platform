@@ -1,6 +1,7 @@
 import { GetFinancialProjectionUseCase } from './get-financial-projection.use-case';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 
+// Cenários de teste para GetFinancialProjectionUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('GetFinancialProjectionUseCase', () => {
   let prisma: any;
   let useCase: GetFinancialProjectionUseCase;

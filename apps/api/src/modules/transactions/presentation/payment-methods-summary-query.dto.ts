@@ -1,6 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, Matches } from 'class-validator';
 
+/** Encapsula a responsabilidade de Payment Methods Summary Query Dto dentro da aplicação. */
 export class PaymentMethodsSummaryQueryDto {
   @ApiPropertyOptional({
     description: 'Mês de referência no formato YYYY-MM. Padrão: mês atual.',

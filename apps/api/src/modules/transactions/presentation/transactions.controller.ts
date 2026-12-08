@@ -36,6 +36,7 @@ import { PaymentMethodsSummaryQueryDto } from './payment-methods-summary-query.d
 import { TransactionsQueryDto } from './transactions-query.dto';
 import { GetMonthlyClosingBalanceUseCase } from '../application/get-monthly-closing-balance.use-case';
 
+/** Expõe os endpoints HTTP relacionados a Transactions e adapta requisições para os casos de uso. */
 @ApiTags('Transactions')
 @ApiBearerAuth('access-token')
 @ApiHeader({
@@ -59,6 +60,7 @@ export class TransactionsController {
     private readonly getMonthlyClosingBalanceUseCase: GetMonthlyClosingBalanceUseCase,
   ) {}
 
+  /** Cria a ocorrência a partir dos dados fornecidos e devolve a entidade resultante. */
   @Post()
   @ApiOperation({
     summary: 'Criar transação financeira',
@@ -86,6 +88,7 @@ export class TransactionsController {
     });
   }
 
+  /** Lista transfers For Tenant aplicando os filtros e critérios definidos. */
   @Get('transfers')
   @ApiOperation({
     summary: 'Listar transferências do Espaço ativo',
@@ -102,6 +105,7 @@ export class TransactionsController {
     return this.listTransfers.execute(tenant.tenantId, tenant.userId);
   }
 
+  /** Executa a operação transfer sobre o contexto informado. */
   @Post('transfers')
   @ApiOperation({
     summary: 'Transferir valores entre contas',
@@ -130,6 +134,7 @@ export class TransactionsController {
     });
   }
 
+  /** Executa a operação list sobre o contexto informado. */
   @Get()
   @ApiOperation({
     summary: 'Listar transações do Espaço ativo',
@@ -158,6 +163,7 @@ export class TransactionsController {
     );
   }
 
+  /** Executa a operação reverse Transfer Operation sobre o contexto informado. */
   @Post('transfers/:id/reverse')
   @ApiOperation({ summary: 'Estornar transferência financeira' })
   reverseTransferOperation(
@@ -171,6 +177,7 @@ export class TransactionsController {
     });
   }
 
+  /** Executa a operação reverse Transaction Operation sobre o contexto informado. */
   @Post(':id/reverse')
   @ApiOperation({ summary: 'Estornar receita ou despesa' })
   reverseTransactionOperation(
@@ -184,6 +191,7 @@ export class TransactionsController {
     });
   }
 
+  /** Obtém payment Methods Summary conforme o contexto informado. */
   @Get('payment-methods-summary')
   @ApiOperation({
     summary: 'Consultar despesas agrupadas por forma de pagamento',
@@ -200,6 +208,7 @@ export class TransactionsController {
     });
   }
 
+  /** Obtém monthly Closing Balance conforme o contexto informado. */
   @Get('closing-balance')
   @ApiOperation({ summary: 'Consultar saldo no fechamento de um mês' })
   @ApiQuery({ name: 'month', required: true, example: '2026-11' })
@@ -218,6 +227,7 @@ export class TransactionsController {
     });
   }
 
+  /** Lista history aplicando os filtros e critérios definidos. */
   @Get('history')
   @ApiOperation({
     summary: 'Consultar histórico financeiro do Espaço ativo',
@@ -226,6 +236,7 @@ export class TransactionsController {
     return this.listFinancialHistory.execute(tenant.tenantId, tenant.userId);
   }
 
+  /** Executa a operação get sobre o contexto informado. */
   @Get(':id')
   @ApiOperation({
     summary: 'Consultar transação',

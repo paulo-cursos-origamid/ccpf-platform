@@ -1,3 +1,7 @@
+/** Define o tipo de dados usado por `CreditCardBrand`. */
+/**
+ * Responsabilidade deste módulo: define os tipos compartilhados desta área.
+ */
 export type CreditCardBrand =
   | "VISA"
   | "MASTERCARD"
@@ -6,8 +10,10 @@ export type CreditCardBrand =
   | "HIPERCARD"
   | "OTHER";
 
+/** Define o tipo de dados usado por `CreditCardStatus`. */
 export type CreditCardStatus = "ACTIVE" | "ARCHIVED";
 
+/** Define o contrato de dados usado por `CreditCard`. */
 export interface CreditCard {
   id: string;
   tenantId: string;
@@ -23,6 +29,7 @@ export interface CreditCard {
   archivedAt: string | null;
 }
 
+/** Define o contrato de dados usado por `CreateCreditCardInput`. */
 export interface CreateCreditCardInput {
   name: string;
   brand: CreditCardBrand;
@@ -32,4 +39,5 @@ export interface CreateCreditCardInput {
   dueDay: number;
 }
 
+/** Define o tipo de dados usado por `UpdateCreditCardInput`. */
 export type UpdateCreditCardInput = Partial<CreateCreditCardInput>;

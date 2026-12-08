@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: centraliza as operações de comunicação e regras de acesso a dados desta área.
+ */
 import { api } from "@/lib/api/client";
 
 import type { ListUsersQuery, ListUsersResponse } from "../types/user-list";
@@ -5,6 +8,7 @@ import type { UpdateUserInput } from "../types/update-user";
 import type { CreateUserDto } from "../types/create-user.dto";
 import type { User } from "../types/user";
 
+/** Centraliza as chamadas da API relacionadas ao usuário autenticado. */
 class UserService {
   /**
    * Lista os usuários administrados pelo contexto atual.

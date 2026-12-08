@@ -249,6 +249,7 @@
   font-size: var(--font-sm);
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 720px) {
   .container {
     padding: var(--spacing-md);

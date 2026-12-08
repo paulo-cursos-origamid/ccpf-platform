@@ -14,6 +14,7 @@ import {
 } from '@prisma/client';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 
+/** Dados recebidos pela operação Create Transaction. */
 export interface CreateTransactionInput {
   tenantId: string;
   userId: string;
@@ -28,10 +29,12 @@ export interface CreateTransactionInput {
   description?: string;
 }
 
+/** Implementa o caso de uso Create Transaction, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class CreateTransactionUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: CreateTransactionInput) {
     if (!input.paymentMethod) {
       throw new BadRequestException('Selecione uma forma de pagamento.');

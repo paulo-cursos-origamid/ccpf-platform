@@ -17,12 +17,14 @@ export interface AdminDashboardScope {
   billing: boolean;
 }
 
+/** Estrutura tipada usada pela aplicação para admin Dashboard Users Summary. */
 export interface AdminDashboardUsersSummary {
   total: number;
   active: number;
   inactive: number;
 }
 
+/** Estrutura tipada usada pela aplicação para admin Dashboard Tenants Summary. */
 export interface AdminDashboardTenantsSummary {
   total: number;
   active: number;
@@ -30,6 +32,7 @@ export interface AdminDashboardTenantsSummary {
   cancelled: number;
 }
 
+/** Estrutura tipada usada pela aplicação para admin Dashboard Subscriptions Summary. */
 export interface AdminDashboardSubscriptionsSummary {
   total: number;
   pending: number;
@@ -41,11 +44,13 @@ export interface AdminDashboardSubscriptionsSummary {
   expired: number;
 }
 
+/** Estrutura tipada usada pela aplicação para admin Dashboard Billing Metric. */
 export interface AdminDashboardBillingMetric {
   count: number;
   amount: number;
 }
 
+/** Estrutura tipada usada pela aplicação para admin Dashboard Billing Summary. */
 export interface AdminDashboardBillingSummary {
   /** Faturas integralmente quitadas; não representa receita recebida. */
   paid: AdminDashboardBillingMetric;
@@ -57,6 +62,7 @@ export interface AdminDashboardBillingSummary {
   overdue: AdminDashboardBillingMetric;
 }
 
+/** Estrutura retornada pelo painel administrativo para o mês comparado. */
 export interface AdminDashboardMonthlyComparison {
   users?: {
     current: number;
@@ -76,6 +82,7 @@ export interface AdminDashboardMonthlyComparison {
   };
 }
 
+/** Estrutura tipada usada pela aplicação para admin Dashboard Summary. */
 export interface AdminDashboardSummary {
   users?: AdminDashboardUsersSummary;
   tenants?: AdminDashboardTenantsSummary;
@@ -84,7 +91,9 @@ export interface AdminDashboardSummary {
   monthOverMonth?: AdminDashboardMonthlyComparison;
 }
 
+/** Implementa o acesso persistente relacionado a Admin Dashboard, encapsulando consultas e comandos. */
 export abstract class AdminDashboardRepository {
+  /** Obtém summary conforme o contexto informado. */
   abstract getSummary(
     scope: AdminDashboardScope,
   ): Promise<AdminDashboardSummary>;

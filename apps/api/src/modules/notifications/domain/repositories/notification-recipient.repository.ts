@@ -5,5 +5,6 @@
  * Notifications dependa diretamente do módulo Identity.
  */
 export abstract class NotificationRecipientRepository {
+  /** Lista os usuários que possuem a permissão informada. */
   abstract findUserIdsByPermission(permissionCode: string): Promise<string[]>;
 }

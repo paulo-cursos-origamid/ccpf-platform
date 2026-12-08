@@ -11,6 +11,7 @@ import { AccountEntity } from '../../../domain/entities/account.entity';
 import { AccountMemberRole } from '../../../domain/enums/account-member-role.enum';
 import { AccountType } from '../../../domain/enums/account-type.enum';
 
+/** Dados recebidos pela operação Create Account. */
 export interface CreateAccountInput {
   userId: string;
   tenantId: string;
@@ -20,6 +21,7 @@ export interface CreateAccountInput {
   initialBalance: number;
 }
 
+/** Resultado retornado pela operação Create Account. */
 export interface CreateAccountOutput {
   id: string;
   name: string;
@@ -33,10 +35,12 @@ export interface CreateAccountOutput {
   updatedAt: Date;
 }
 
+/** Implementa o caso de uso Create Account, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class CreateAccountUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: CreateAccountInput): Promise<CreateAccountOutput> {
     const account = new AccountEntity({
       name: input.name,

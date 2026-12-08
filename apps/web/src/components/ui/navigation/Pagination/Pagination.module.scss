@@ -1,3 +1,4 @@
+/* Estilos locais de pagination, componente reutilizável da interface web. */
 .pagination {
   display: flex;
   align-items: center;
@@ -46,6 +47,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 600px) {
   .pagination {
     align-items: flex-start;

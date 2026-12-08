@@ -29,10 +29,12 @@ import { FinancialObligationType } from '../../domain/enums/financial-obligation
 import { FinancialObligationSourceType } from '../../domain/enums/financial-obligation-source-type.enum';
 import { FinancialPaymentMethod } from '../../domain/enums/financial-payment-method.enum';
 
+/** Implementa o acesso persistente relacionado a Prisma Financial Obligation, encapsulando consultas e comandos. */
 @Injectable()
 export class PrismaFinancialObligationRepository implements FinancialObligationRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Cria a ocorrência a partir dos dados fornecidos e devolve a entidade resultante. */
   async create(
     obligation: FinancialObligationEntity,
   ): Promise<FinancialObligationEntity> {
@@ -49,6 +51,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
     return this.toDomain(created);
   }
 
+  /** Cria or Find By Source após validar os dados recebidos. */
   async createOrFindBySource(
     obligation: FinancialObligationEntity,
   ): Promise<FinancialObligationEntity> {
@@ -104,6 +107,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
     }
   }
 
+  /** Executa a operação find By Id sobre o contexto informado. */
   async findById(
     id: string,
     tenantId: string,
@@ -141,6 +145,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
 
     return obligation ? this.toDomain(obligation) : null;
   }
+  /** Executa a operação find By Source sobre o contexto informado. */
   async findBySource(
     tenantId: string,
     userId: string,
@@ -178,6 +183,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
 
     return obligation ? this.toDomain(obligation) : null;
   }
+  /** Lista as ocorrências que satisfaçam os filtros informados. */
   async findMany(
     tenantId: string,
     userId: string,
@@ -228,6 +234,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
 
     return obligations.map((obligation) => this.toDomain(obligation));
   }
+  /** Executa a operação find Many Paginated sobre o contexto informado. */
   async findManyPaginated(
     tenantId: string,
     userId: string,
@@ -436,6 +443,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
     };
   }
 
+  /** Atualiza a ocorrência existente conforme os dados fornecidos. */
   async update(
     obligation: FinancialObligationEntity,
   ): Promise<FinancialObligationEntity> {
@@ -459,6 +467,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
     return this.toDomain(persisted);
   }
 
+  /** Cancela a ocorrência, respeitando as regras de estado vigentes. */
   async cancel(obligation: FinancialObligationEntity): Promise<void> {
     const canceled = await this.prisma.financialObligation.updateMany({
       where: {
@@ -474,6 +483,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
     }
   }
 
+  /** Registra a liquidação da obrigação e atualiza seu estado. */
   async settle(
     obligation: FinancialObligationEntity,
     options: SettleFinancialObligationOptions,

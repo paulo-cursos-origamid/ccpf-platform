@@ -12,6 +12,7 @@ import {
 
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 
+/** Dados recebidos pela operação Create Recurring Bill. */
 export interface CreateRecurringBillInput {
   tenantId: string;
   userId: string;
@@ -27,10 +28,12 @@ export interface CreateRecurringBillInput {
   description?: string;
 }
 
+/** Implementa o caso de uso Create Recurring Bill, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class CreateRecurringBillUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: CreateRecurringBillInput) {
     const title = input.title?.trim();
 

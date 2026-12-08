@@ -8,6 +8,7 @@ import { TenantMemberRepository } from '../../../../tenant/domain/repositories/t
 import { UserRepository } from '../../../../identity/domain/repositories/user.repository';
 import { ListAvailableAccountUsersUseCase } from './list-available-account-users.use-case';
 
+// Cenários de teste para ListAvailableAccountUsersUseCase — autorização e isolamento; cobre comportamentos e exceções relevantes da unidade.
 describe('ListAvailableAccountUsersUseCase — autorização e isolamento', () => {
   const accountMemberRepository = {
     findByAccountIdAndUserId: jest.fn(),

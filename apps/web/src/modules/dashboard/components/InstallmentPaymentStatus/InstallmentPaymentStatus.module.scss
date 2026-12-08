@@ -1,3 +1,4 @@
+/* Estilos locais de installment payment status no módulo dashboard, incluindo sua composição visual e estados próprios. */
 .panel {
   display: flex;
   flex-direction: column;
@@ -91,6 +92,7 @@
   text-align: center;
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 640px) {
   .metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));

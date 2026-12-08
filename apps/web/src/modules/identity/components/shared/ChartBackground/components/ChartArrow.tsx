@@ -1,5 +1,9 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import styles from "../ChartBackground.module.scss";
 
+/** Componente React `ChartArrow` que renderiza a interface responsável por esta parte da tela. */
 export function ChartArrow() {
   return (
     <g

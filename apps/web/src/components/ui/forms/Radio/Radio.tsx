@@ -1,9 +1,13 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import type { InputHTMLAttributes } from "react";
 
 import { cn } from "@/lib/utils";
 
 import styles from "./Radio.module.scss";
 
+/** Define o contrato de dados usado por `RadioProps`. */
 export interface RadioProps
   extends Omit<
     InputHTMLAttributes<HTMLInputElement>,
@@ -12,6 +16,7 @@ export interface RadioProps
   label?: string;
 }
 
+/** Componente React `Radio` que renderiza a interface responsável por esta parte da tela. */
 export function Radio({
   className,
   label,

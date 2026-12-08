@@ -1,3 +1,4 @@
+/* Estilos locais de profile details no módulo profile, incluindo sua composição visual e estados próprios. */
 .container {
   display: flex;
   flex-direction: column;
@@ -282,6 +283,7 @@
    RESPONSIVE
 ================================================== */
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 640px) {
   .container {
     gap: var(--spacing-4);

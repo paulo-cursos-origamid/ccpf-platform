@@ -19,6 +19,7 @@ import {
   AdminDashboardSummary,
 } from '../../domain/repositories/admin-dashboard.repository';
 
+/** Implementa o caso de uso Get Admin Dashboard Summary, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class GetAdminDashboardSummaryUseCase {
   constructor(
@@ -29,6 +30,7 @@ export class GetAdminDashboardSummaryUseCase {
     private readonly platformAuthorizationRepository: PlatformAuthorizationRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(userId: string): Promise<AdminDashboardSummary> {
     const permissions =
       await this.platformAuthorizationRepository.getUserPermissions(userId);

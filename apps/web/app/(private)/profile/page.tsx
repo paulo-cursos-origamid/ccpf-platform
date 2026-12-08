@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: mantém a implementação deste módulo.
+ */
 "use client";
 
 import { useState } from "react";
@@ -10,8 +13,10 @@ import {
 
 import styles from "./page.module.scss";
 
+/** Define o tipo de dados usado por `ProfileView`. */
 type ProfileView = "details" | "edit" | "password";
 
+/** Componente React `ProfilePage` que renderiza a interface responsável por esta parte da tela. */
 export default function ProfilePage() {
   const [view, setView] = useState<ProfileView>("details");
 

@@ -15,6 +15,7 @@ import {
   CreateTransactionUseCase,
 } from './create-transaction.use-case';
 
+// Cenários de teste para CreateTransactionUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('CreateTransactionUseCase', () => {
   let useCase: CreateTransactionUseCase;
   let prisma: { $transaction: jest.Mock };

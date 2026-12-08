@@ -15,6 +15,7 @@ import { CreateInstallmentPlanDto } from './create-installment-plan.dto';
 import { PayInstallmentDto } from './pay-installment.dto';
 import { PayInstallmentUseCase } from '../application/installments/pay-installment.use-case';
 
+/** Expõe os endpoints HTTP relacionados a Installment Plans e adapta requisições para os casos de uso. */
 @ApiTags('Installment Plans')
 @ApiBearerAuth('access-token')
 @ApiHeader({
@@ -31,6 +32,7 @@ export class InstallmentPlansController {
     private readonly payInstallment: PayInstallmentUseCase,
   ) {}
 
+  /** Cria a ocorrência a partir dos dados fornecidos e devolve a entidade resultante. */
   @Post()
   @ApiOperation({
     summary: 'Criar planejamento de compra parcelada',
@@ -48,6 +50,7 @@ export class InstallmentPlansController {
     });
   }
 
+  /** Executa a operação list sobre o contexto informado. */
   @Get()
   @ApiOperation({
     summary: 'Listar planejamentos de compras parceladas do Espaço ativo',
@@ -56,6 +59,7 @@ export class InstallmentPlansController {
     return this.listPlans.execute(tenant.tenantId);
   }
 
+  /** Executa o pagamento e propaga os efeitos financeiros da operação. */
   @Post(':id/installments/:installmentId/pay')
   @ApiOperation({
     summary: 'Registrar pagamento de uma parcela',

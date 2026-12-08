@@ -43,6 +43,7 @@ export class GetAccountUseCase {
     private readonly accountRepository: AccountRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: GetAccountInput): Promise<GetAccountOutput> {
     // Valida que o usuário possui vínculo com a conta
     // dentro do Tenant informado.

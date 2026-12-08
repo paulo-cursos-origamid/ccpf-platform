@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import styles from "../ChartBackground.module.scss";
 
 const PARTICLES = [
@@ -8,6 +11,7 @@ const PARTICLES = [
   { id: "particle-5", cx: 730, cy: 210, r: 2 },
 ];
 
+/** Componente React `ChartParticles` que renderiza a interface responsável por esta parte da tela. */
 export function ChartParticles() {
   return (
     <g>

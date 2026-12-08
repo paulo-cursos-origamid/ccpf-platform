@@ -8,10 +8,12 @@ import {
 import { LedgerEntryType, LedgerReferenceType, Prisma } from '@prisma/client';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 
+/** Implementa o caso de uso Reverse Transaction, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class ReverseTransactionUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: { id: string; tenantId: string; userId: string }) {
     return runSerializableTransaction(
       this.prisma,

@@ -9,6 +9,7 @@ import {
   CreateInstallmentPlanUseCase,
 } from './create-installment-plan.use-case';
 
+// Cenários de teste para CreateInstallmentPlanUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('CreateInstallmentPlanUseCase', () => {
   let useCase: CreateInstallmentPlanUseCase;
   let prisma: { $transaction: jest.Mock };
@@ -233,6 +234,7 @@ describe('CreateInstallmentPlanUseCase', () => {
   });
 });
 
+// Cenários de teste para calculateInstallmentDueDate; cobre comportamentos e exceções relevantes da unidade.
 describe('calculateInstallmentDueDate', () => {
   it('limita o dia 31 em fevereiro e retorna ao dia 31 em março', () => {
     const first = new Date('2027-01-31T12:00:00.000Z');

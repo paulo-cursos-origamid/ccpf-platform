@@ -39,6 +39,7 @@ const fixture = {
   creditCardId: randomUUID(),
 };
 
+// Cenários de teste para Credit Cards Financial Integration; cobre comportamentos e exceções relevantes da unidade.
 describe('Credit Cards Financial Integration', () => {
   let moduleRef: TestingModule;
   let prisma: PrismaService;

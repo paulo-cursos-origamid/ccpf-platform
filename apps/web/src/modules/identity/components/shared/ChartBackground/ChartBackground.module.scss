@@ -1,3 +1,4 @@
+/* Estilos locais de shared / chart background no módulo identity, incluindo sua composição visual e estados próprios. */
 .chart {
   position: absolute;
   inset: 0;
@@ -108,12 +109,14 @@
 
 /* ANIMATIONS */
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes drawLine {
   to {
     stroke-dashoffset: 0;
   }
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes floatChart {
   0%,
   100% {
@@ -125,6 +128,7 @@
   }
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes areaGlow {
   0%,
   100% {
@@ -136,6 +140,7 @@
   }
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes pulse {
   0%,
   100% {
@@ -149,6 +154,7 @@
   }
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes arrowGlow {
   0%,
   100% {
@@ -162,6 +168,7 @@
   }
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes particleFloat {
   0%,
   100% {
@@ -177,6 +184,7 @@
 
 /* ACCESSIBILITY */
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (prefers-reduced-motion: reduce) {
   .svg,
   .area,
@@ -194,6 +202,7 @@
 
 /* RESPONSIVE */
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 1024px) {
   .chart {
     opacity: 0.55;

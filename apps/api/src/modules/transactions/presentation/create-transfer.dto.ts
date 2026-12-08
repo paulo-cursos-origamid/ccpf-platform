@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 
+/** Encapsula a responsabilidade de Create Transfer Dto dentro da aplicação. */
 export class CreateTransferDto {
   @ApiProperty()
   @IsString()

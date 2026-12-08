@@ -1,9 +1,13 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 "use client";
 
 import { X } from "@/components/icons";
 
 import styles from "./ComingSoonFeedback.module.scss";
 
+/** Define o contrato de dados usado por `ComingSoonFeedbackProps`. */
 interface ComingSoonFeedbackProps {
   moduleName: string | null;
   onClose: () => void;

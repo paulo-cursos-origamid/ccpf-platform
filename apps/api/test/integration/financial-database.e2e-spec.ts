@@ -2,6 +2,7 @@ import { PrismaClient, Prisma } from '@prisma/client';
 
 const TEST_DATABASE_NAME = 'ccpf_financial_test';
 
+// Cenários de teste para Financial Database Integration; cobre comportamentos e exceções relevantes da unidade.
 describe('Financial Database Integration', () => {
   let prisma: PrismaClient;
 

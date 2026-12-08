@@ -8,6 +8,7 @@ import { PasswordHasherContract } from '../../../domain/contracts/password-hashe
 import { UserEntity, UserRole } from '../../../domain/entities/user.entity';
 import { UserRepository } from '../../../domain/repositories/user.repository';
 
+/** Dados recebidos pela operação Create User. */
 export interface CreateUserInput {
   name: string;
   email: string;
@@ -15,6 +16,7 @@ export interface CreateUserInput {
   role?: UserRole;
 }
 
+/** Resultado retornado pela operação Create User. */
 export interface CreateUserOutput {
   id: string;
   name: string;
@@ -22,6 +24,7 @@ export interface CreateUserOutput {
   role: UserRole;
 }
 
+/** Implementa o caso de uso Create User, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class CreateUserUseCase {
   constructor(
@@ -32,6 +35,7 @@ export class CreateUserUseCase {
     private readonly emailVerificationNotifier: EmailVerificationNotifierContract,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: CreateUserInput): Promise<CreateUserOutput> {
     const existingUser = await this.userRepository.findByEmail(input.email);
 

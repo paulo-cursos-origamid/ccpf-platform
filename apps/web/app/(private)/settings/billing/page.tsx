@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: mantém a implementação deste módulo.
+ */
 // import { BillingSettings } from "@/modules/billing/components";
 
 import { BillingSettings } from "@/modules/billing/components/BillingSettings";

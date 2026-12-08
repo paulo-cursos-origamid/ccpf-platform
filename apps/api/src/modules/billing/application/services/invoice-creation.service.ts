@@ -16,6 +16,7 @@ import { PlanPriceRepository } from '../../domain/repositories/plan-price.reposi
 import { PlanRepository } from '../../domain/repositories/plan.repository';
 import { SubscriptionRepository } from '../../domain/repositories/subscription.repository';
 
+/** Dados recebidos pela operação Create Invoice. */
 export interface CreateInvoiceServiceInput {
   subscriptionId: string;
   dueAt?: Date;
@@ -38,6 +39,7 @@ export interface CreateInvoiceServiceInput {
  */
 @Injectable()
 export class InvoiceCreationService {
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(
     input: CreateInvoiceServiceInput,
     repositories: {

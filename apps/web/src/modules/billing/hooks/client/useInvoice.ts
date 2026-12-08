@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: encapsula a lógica reutilizável de estado e integração desta área.
+ */
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -7,6 +10,7 @@ import { useTenantStore } from "@/modules/tenant/stores";
 import { billingService } from "../../services";
 import type { Invoice } from "../../types";
 
+/** Define o contrato de dados usado por `InvoiceState`. */
 export interface InvoiceState {
   invoice: Invoice | null;
   loading: boolean;

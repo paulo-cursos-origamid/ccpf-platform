@@ -1,3 +1,4 @@
+/** Valores possíveis para financial Obligation Source Type. */
 export enum FinancialObligationSourceType {
   MANUAL = 'MANUAL',
   RECURRING_BILL_OCCURRENCE = 'RECURRING_BILL_OCCURRENCE',

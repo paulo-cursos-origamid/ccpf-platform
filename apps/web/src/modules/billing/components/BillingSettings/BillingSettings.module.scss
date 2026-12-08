@@ -1,3 +1,4 @@
+/* Estilos locais de billing settings no módulo billing, incluindo sua composição visual e estados próprios. */
 .container {
   width: 100%;
   max-width: 1200px;
@@ -466,6 +467,7 @@
   min-height: 320px;
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes pulse {
   0%,
   100% {
@@ -477,6 +479,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 900px) {
   .plansGrid,
   .loadingGrid,
@@ -485,6 +488,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 640px) {
   .container {
     padding: 20px;
@@ -588,6 +592,7 @@
   opacity: 0.6;
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 900px) {
   .confirmationContent {
     flex-direction: column;
@@ -598,6 +603,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 640px) {
   .confirmationActions {
     flex-direction: column-reverse;

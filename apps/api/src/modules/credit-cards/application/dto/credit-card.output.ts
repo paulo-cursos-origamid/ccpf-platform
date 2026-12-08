@@ -2,6 +2,7 @@ import { CreditCardEntity } from '../../domain/entities/credit-card.entity';
 import { CreditCardBrand } from '../../domain/enums/credit-card-brand.enum';
 import { CreditCardStatus } from '../../domain/enums/credit-card-status.enum';
 
+/** Resultado retornado pela operação Credit Card. */
 export interface CreditCardOutput {
   id: string;
   tenantId: string;
@@ -17,6 +18,7 @@ export interface CreditCardOutput {
   archivedAt: Date | null;
 }
 
+/** Implementa to Credit Card para o fluxo atual da aplicação. */
 export function toCreditCardOutput(card: CreditCardEntity): CreditCardOutput {
   return {
     id: card.id,

@@ -1,6 +1,7 @@
 import { NotificationSeverity } from '../enums/notification-severity.enum';
 import { NotificationType } from '../enums/notification-type.enum';
 
+/** Estrutura tipada usada pela aplicação para notification Props. */
 export interface NotificationProps {
   id: string;
   userId: string;

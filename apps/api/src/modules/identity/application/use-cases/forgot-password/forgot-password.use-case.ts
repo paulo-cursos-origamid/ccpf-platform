@@ -7,10 +7,12 @@ import { UserRepository } from '../../../domain/repositories/user.repository';
 
 import { PasswordResetNotifierContract } from '../../../domain/contracts/password-reset-notifier.contract';
 
+/** Dados recebidos pela operação Forgot Password. */
 export interface ForgotPasswordInput {
   email: string;
 }
 
+/** Implementa o caso de uso Forgot Password, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class ForgotPasswordUseCase {
   constructor(
@@ -19,6 +21,7 @@ export class ForgotPasswordUseCase {
     private readonly configService: ConfigService,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: ForgotPasswordInput) {
     const user = await this.userRepository.findByEmail(input.email);
 

@@ -16,6 +16,7 @@ import { SubscriptionLifecycleApplicationService } from '../services/subscriptio
 import { InvoiceCreationService } from '../services/invoice-creation.service';
 import { BillingUnitOfWork } from '../../domain/repositories/billing-unit-of-work';
 
+/** Dados recebidos pela operação Create Subscription. */
 export interface CreateSubscriptionInput {
   tenantId: string;
   userId: string;
@@ -25,6 +26,7 @@ export interface CreateSubscriptionInput {
   installmentCount?: number;
 }
 
+/** Implementa o caso de uso Create Subscription, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class CreateSubscriptionUseCase {
   constructor(
@@ -38,6 +40,7 @@ export class CreateSubscriptionUseCase {
     private readonly createNotificationsForPermissionUseCase: CreateNotificationsForPermissionUseCase,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: CreateSubscriptionInput): Promise<SubscriptionEntity> {
 
     const tenantMember = await this.tenantMemberRepository.findByTenantAndUser(

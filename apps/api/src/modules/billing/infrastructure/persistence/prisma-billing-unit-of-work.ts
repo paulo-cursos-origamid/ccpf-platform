@@ -27,6 +27,7 @@ import { PrismaPlanPriceRepository } from './prisma-plan-price.repository';
 export class PrismaBillingUnitOfWork implements BillingUnitOfWork {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute<T>(
     work: (context: BillingUnitOfWorkContext) => Promise<T>,
   ): Promise<T> {

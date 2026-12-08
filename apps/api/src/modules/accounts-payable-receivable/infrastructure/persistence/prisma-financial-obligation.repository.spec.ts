@@ -7,6 +7,7 @@ import { FinancialObligationSourceType } from '../../domain/enums/financial-obli
 import { FinancialPaymentMethod } from '../../domain/enums/financial-payment-method.enum';
 import { PrismaFinancialObligationRepository } from './prisma-financial-obligation.repository';
 
+// Cenários de teste para PrismaFinancialObligationRepository; cobre comportamentos e exceções relevantes da unidade.
 describe('PrismaFinancialObligationRepository', () => {
   const settledAt = new Date('2026-11-15T12:00:00.000Z');
 

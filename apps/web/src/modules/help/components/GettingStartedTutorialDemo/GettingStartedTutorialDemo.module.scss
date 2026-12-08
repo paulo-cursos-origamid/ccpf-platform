@@ -1,3 +1,4 @@
+/* Estilos locais de getting started tutorial demo no módulo help, incluindo sua composição visual e estados próprios. */
 .demo {
   display: flex;
   flex-direction: column;
@@ -813,6 +814,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 900px) {
   .workspaceStage {
     grid-template-columns: 1fr;
@@ -823,6 +825,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 680px) {
   .demo {
     padding: var(--spacing-3);
@@ -894,6 +897,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 420px) {
   .appBrand strong {
     display: none;
@@ -1172,6 +1176,7 @@
   cursor: pointer;
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 480px) {
   .planChoices {
     grid-template-columns: 1fr;
@@ -1241,14 +1246,17 @@
   }
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes gettingStartedCaret {
   to { visibility: hidden; }
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes gettingStartedPulse {
   50% { opacity: 0.3; transform: scale(0.75); }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (prefers-reduced-motion: reduce) {
   .animationPulse,
   .fieldTyping::after {

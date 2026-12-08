@@ -8,6 +8,7 @@ import { SettleFinancialObligationUseCase } from '../../../../accounts-payable-r
 
 import { PayCreditCardInvoiceUseCase } from './pay-credit-card-invoice.use-case';
 
+// Cenários de teste para PayCreditCardInvoiceUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('PayCreditCardInvoiceUseCase', () => {
   let useCase: PayCreditCardInvoiceUseCase;
   let findBySource: jest.Mock;

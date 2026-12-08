@@ -1,3 +1,4 @@
+/* Estilos locais de help center no módulo help, incluindo sua composição visual e estados próprios. */
 .page {
   width: 100%;
   max-width: 1200px;
@@ -373,6 +374,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 800px) {
   .hero {
     align-items: stretch;
@@ -384,6 +386,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 700px) {
   .page {
     padding: 16px;
@@ -415,6 +418,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media print {
   @page {
     size: A4;
@@ -546,6 +550,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media print {
   .chapterImages {
     break-inside: avoid;
@@ -558,6 +563,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 640px) {
   .chapterImages {
     gap: 14px;

@@ -1,3 +1,4 @@
+/* Estilos locais de product preview no módulo landing, incluindo sua composição visual e estados próprios. */
 .section {
   padding: 120px 0;
 
@@ -223,6 +224,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 800px) {
   .dashboard {
     grid-template-columns: 1fr;
@@ -237,6 +239,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 600px) {
   .section {
     padding: 80px 0;

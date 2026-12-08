@@ -1,3 +1,4 @@
+/* Estilos locais de list credit card invoices no módulo credit cards, incluindo sua composição visual e estados próprios. */
 .container {
   display: flex;
   flex-direction: column;
@@ -225,6 +226,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 700px) {
   .header,
   .summary {
@@ -311,6 +313,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 700px) {
   .pagination {
     align-items: stretch;
@@ -367,6 +370,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 700px) {
   .pagination {
     align-items: stretch;
@@ -420,6 +424,7 @@
   font-size: var(--font-sxs);
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 480px) {
   .monthNavigation {
     gap: var(--spacing-sm);

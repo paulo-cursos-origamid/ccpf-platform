@@ -168,12 +168,14 @@
   color: var(--danger);
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes spin {
   to {
     transform: rotate(360deg);
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 768px) {
   .headerContent {
     align-items: flex-start;
@@ -262,6 +264,7 @@
   gap: var(--spacing-sm);
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 768px) {
   .bulkActions,
   .pagination {

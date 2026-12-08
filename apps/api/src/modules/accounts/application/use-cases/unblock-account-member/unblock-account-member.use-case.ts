@@ -30,6 +30,7 @@ export class UnblockAccountMemberUseCase {
     private readonly accountMemberRepository: AccountMemberRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados informados e aplica as regras da operação. */
   async execute(input: UnblockAccountMemberInput): Promise<void> {
     // Localiza o usuário atual dentro da conta e do Tenant.
     const currentMember =

@@ -15,6 +15,7 @@ import { BillingDateService } from '../../domain/services/billing-date.service';
 export class SubscriptionLifecycleApplicationService {
   constructor(private readonly billingDateService: BillingDateService) {}
 
+  /** Executa a operação synchronize sobre o contexto informado. */
   async synchronize(
     tenantId: string,
     context: BillingUnitOfWorkContext,

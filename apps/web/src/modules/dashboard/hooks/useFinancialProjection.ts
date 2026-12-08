@@ -1,14 +1,19 @@
+/**
+ * Responsabilidade deste módulo: encapsula a lógica reutilizável de estado e integração desta área.
+ */
 import { useEffect, useState } from "react";
 import { useTenantStore } from "@/modules/tenant/stores";
 import { financialProjectionService } from "../services/financial-projection.service";
 import type { FinancialProjection } from "../types/financial-projection.types";
 
+/** Define o contrato de dados usado por `ProjectionState`. */
 interface ProjectionState {
   tenantId: string | null;
   data: FinancialProjection | null;
   error: string | null;
 }
 
+/** Hook React `useFinancialProjection` que encapsula estado, efeitos ou consultas relacionadas à sua responsabilidade. */
 export function useFinancialProjection() {
   const tenantId = useTenantStore((state) => state.activeTenantId);
 

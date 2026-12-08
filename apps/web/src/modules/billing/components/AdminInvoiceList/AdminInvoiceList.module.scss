@@ -1,3 +1,4 @@
+/* Estilos locais de admin invoice list no módulo billing, incluindo sua composição visual e estados próprios. */
 .container {
   display: flex;
   flex-direction: column;
@@ -355,6 +356,7 @@
   border: 0;
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes shimmer {
   0% {
     transform: translateX(-100%);
@@ -365,6 +367,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 900px) {
   .header {
     align-items: flex-start;
@@ -381,6 +384,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 640px) {
   .title {
     font-size: var(--font-xl);

@@ -36,6 +36,7 @@ import {
 
 import type { PlanFeatureCode } from "@/modules/billing";
 
+/** Define o tipo de dados usado por `ProductModuleCode`. */
 export type ProductModuleCode =
   | "DASHBOARD"
   | "HELP"
@@ -57,6 +58,7 @@ export type ProductModuleCode =
   | "NOTIFICATIONS"
   | "SETTINGS";
 
+/** Define o tipo de dados usado por `ProductModuleSection`. */
 export type ProductModuleSection =
   | "Principal"
   | "Financeiro"
@@ -64,6 +66,7 @@ export type ProductModuleSection =
   | "Administração"
   | "Configurações";
 
+/** Define o contrato de dados usado por `ProductModule`. */
 export interface ProductModule {
   code: ProductModuleCode;
   label: string;

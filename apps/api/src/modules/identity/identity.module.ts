@@ -39,6 +39,7 @@ import { SmtpEmailVerificationNotifier } from './infrastructure/notifications/sm
 import { PlatformAuthorizationRepository } from './domain/repositories/platform-authorization.repository';
 import { PrismaPlatformAuthorizationRepository } from './infrastructure/repositories/prisma-platform-authorization.repository';
 import { PlatformPermissionGuard } from './presentation/guards/platform-permission.guard';
+/** Registra e conecta os componentes Nest associados ao módulo Identity. */
 @Module({
   imports: [
     NotificationsModule,

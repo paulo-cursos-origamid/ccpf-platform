@@ -31,6 +31,7 @@ export class CancelPaymentUseCase {
     private readonly createNotification: CreateNotificationUseCase,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(paymentId: string, reason: string): Promise<PaymentEntity> {
     const normalizedReason = reason?.trim();
 

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+/** Valores possíveis para user Role. */
 export enum UserRole {
   USER = 'USER',
   ADMIN = 'ADMIN',
@@ -7,6 +8,7 @@ export enum UserRole {
   SUPPORT = 'SUPPORT',
 }
 
+/** Estrutura tipada usada pela aplicação para user Props. */
 export interface UserProps {
   id?: string;
 
@@ -34,6 +36,7 @@ export interface UserProps {
   deletedAt?: Date | null;
 }
 
+/** Representa User no domínio e concentra suas validações e alterações de estado. */
 export class UserEntity {
   private readonly _id: string;
 
@@ -148,12 +151,14 @@ export class UserEntity {
     return this._createdAt;
   }
 
+  /** Executa a operação soft Delete sobre o contexto informado. */
   softDelete() {
     this._isActive = false;
     this._deletedAt = new Date();
     this.touch();
   }
 
+  /** Restaura uma ocorrência arquivada para o estado ativo. */
   restore() {
     this._isActive = true;
     this._deletedAt = null;
@@ -163,23 +168,28 @@ export class UserEntity {
     return this._updatedAt;
   }
 
+  /** Atualiza name preservando as regras da entidade. */
   updateName(name: string) {
     this._name = name;
     this.touch();
   }
+  /** Atualiza email preservando as regras da entidade. */
   updateEmail(email: string) {
     this._email = email;
     this.touch();
   }
 
+  /** Executa a operação change Role sobre o contexto informado. */
   changeRole(role: UserRole) {
     this._role = role;
     this.touch();
   }
+  /** Atualiza last Login preservando as regras da entidade. */
   updateLastLogin(): void {
     this._lastLoginAt = new Date();
     this.touch();
   }
+  /** Executa a operação change Password sobre o contexto informado. */
   changePassword(hash: string) {
     this._password = hash;
     this._passwordResetToken = null;
@@ -187,6 +197,7 @@ export class UserEntity {
     this.touch();
   }
 
+  /** Executa a operação verify Email sobre o contexto informado. */
   verifyEmail() {
     this._emailVerified = true;
     this._verificationToken = null;
@@ -194,28 +205,33 @@ export class UserEntity {
     this.touch();
   }
 
+  /** Executa a operação set Verification Token sobre o contexto informado. */
   setVerificationToken(token: string, expiresAt: Date) {
     this._verificationToken = token;
     this._verificationTokenExpiresAt = expiresAt;
     this.touch();
   }
 
+  /** Executa a operação set Refresh Token sobre o contexto informado. */
   setRefreshToken(hash: string | null) {
     this._refreshTokenHash = hash;
     this.touch();
   }
 
+  /** Executa a operação set Password Reset Token sobre o contexto informado. */
   setPasswordResetToken(token: string, expiresAt: Date) {
     this._passwordResetToken = token;
     this._passwordResetExpiresAt = expiresAt;
     this.touch();
   }
 
+  /** Ativa a ocorrência e aplica as regras necessárias à transição. */
   activate() {
     this._isActive = true;
     this.touch();
   }
 
+  /** Executa a operação deactivate sobre o contexto informado. */
   deactivate() {
     this._isActive = false;
     this.touch();

@@ -7,6 +7,7 @@ import {
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 import { GetPaymentMethodsSummaryUseCase } from './get-payment-methods-summary.use-case';
 
+// Cenários de teste para GetPaymentMethodsSummaryUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('GetPaymentMethodsSummaryUseCase', () => {
   let useCase: GetPaymentMethodsSummaryUseCase;
 

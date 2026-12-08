@@ -1,3 +1,7 @@
+/** Componente React `ChartDefs` que renderiza a interface responsável por esta parte da tela. */
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 export function ChartDefs() {
   return (
     <defs>

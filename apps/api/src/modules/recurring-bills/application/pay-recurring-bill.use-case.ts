@@ -16,6 +16,7 @@ import { FinancialObligationRepository } from '../../accounts-payable-receivable
 import { SettleFinancialObligationUseCase } from '../../accounts-payable-receivable/application/use-cases/settle-financial-obligation/settle-financial-obligation.use-case';
 import { CreateCreditCardPurchaseUseCase } from '../../credit-cards/application/use-cases/create-credit-card-purchase/create-credit-card-purchase.use-case';
 
+/** Dados recebidos pela operação Pay Recurring Bill. */
 export interface PayRecurringBillInput {
   tenantId: string;
   userId: string;
@@ -29,6 +30,7 @@ export interface PayRecurringBillInput {
   description?: string;
 }
 
+/** Implementa o caso de uso Pay Recurring Bill, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class PayRecurringBillUseCase {
   constructor(
@@ -38,6 +40,7 @@ export class PayRecurringBillUseCase {
     private readonly createCardPurchase: CreateCreditCardPurchaseUseCase,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: PayRecurringBillInput) {
     if (!/^(?=.*[1-9])\d+(?:\.\d{1,2})?$/.test(input.amount)) {
       throw new BadRequestException('Valor do pagamento inválido.');

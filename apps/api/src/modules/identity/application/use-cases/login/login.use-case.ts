@@ -7,11 +7,13 @@ import { TokenProviderContract } from '../../../domain/contracts/token-provider.
 import { UserRole } from '../../../domain/entities/user.entity';
 import { PlatformAuthorizationRepository } from '../../../domain/repositories/platform-authorization.repository';
 
+/** Dados recebidos pela operação Login. */
 export interface LoginInput {
   email: string;
   password: string;
 }
 
+/** Resultado retornado pela operação Login. */
 export interface LoginOutput {
   accessToken: string;
 
@@ -26,6 +28,7 @@ export interface LoginOutput {
   };
 }
 
+/** Implementa o caso de uso Login, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class LoginUseCase {
   constructor(
@@ -40,6 +43,7 @@ export class LoginUseCase {
     private readonly platformAuthorizationRepository: PlatformAuthorizationRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: LoginInput): Promise<LoginOutput> {
     const user = await this.userRepository.findByEmail(input.email);
 

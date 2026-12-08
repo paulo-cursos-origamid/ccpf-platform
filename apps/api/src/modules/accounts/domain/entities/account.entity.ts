@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { AccountStatus } from '../enums/account-status.enum';
 import { AccountType } from '../enums/account-type.enum';
 
+/** Estrutura tipada usada pela aplicação para account Props. */
 export interface AccountProps {
   id?: string;
 
@@ -20,6 +21,7 @@ export interface AccountProps {
   updatedAt?: Date;
 }
 
+/** Representa Account no domínio e concentra suas validações e alterações de estado. */
 export class AccountEntity {
   private readonly _id: string;
 
@@ -97,6 +99,7 @@ export class AccountEntity {
     return this._updatedAt;
   }
 
+  /** Atualiza details preservando as regras da entidade. */
   updateDetails(name: string, type: AccountType): void {
     this.ensureActive();
     this.validateName(name);
@@ -107,6 +110,7 @@ export class AccountEntity {
     this.touch();
   }
 
+  /** Arquiva a ocorrência sem excluir seu histórico. */
   archive(): void {
     if (this._status === AccountStatus.ARCHIVED) {
       throw new Error('Account is already archived');

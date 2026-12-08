@@ -7,6 +7,7 @@ import {
   FinancialGoalRepository,
 } from '../../../domain/repositories/financial-goal.repository';
 
+/** Resultado retornado pela operação Financial Goal. */
 export interface FinancialGoalOutput {
   goal: {
     id: string;
@@ -26,12 +27,14 @@ export interface FinancialGoalOutput {
   effectiveStatus: FinancialGoalStatus;
 }
 
+/** Implementa o caso de uso List Financial Goals, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class ListFinancialGoalsUseCase {
   constructor(
     private readonly financialGoalRepository: FinancialGoalRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(tenantId: string): Promise<FinancialGoalOutput[]> {
     const goals = await this.financialGoalRepository.findMany(tenantId);
 

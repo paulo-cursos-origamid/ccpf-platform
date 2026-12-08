@@ -13,6 +13,7 @@ import {
 
 import { PasswordHasherContract } from '../../../identity/domain/contracts/password-hasher.contract';
 
+/** Implementa o acesso persistente relacionado a Prisma Profile Credentials, encapsulando consultas e comandos. */
 @Injectable()
 export class PrismaProfileCredentialsRepository implements ProfileCredentialsContract {
   constructor(
@@ -20,6 +21,7 @@ export class PrismaProfileCredentialsRepository implements ProfileCredentialsCon
     private readonly passwordHasher: PasswordHasherContract,
   ) {}
 
+  /** Executa a operação change Password sobre o contexto informado. */
   async changePassword(
     userId: string,
     data: ChangePasswordData,

@@ -9,6 +9,7 @@ import {
 import { FinancialPaymentMethod, TransactionType } from '@prisma/client';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+/** Encapsula a responsabilidade de Create Transaction Dto dentro da aplicação. */
 export class CreateTransactionDto {
   @ApiProperty()
   @IsString()

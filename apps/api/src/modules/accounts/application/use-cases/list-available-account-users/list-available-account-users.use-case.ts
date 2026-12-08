@@ -41,6 +41,7 @@ export class ListAvailableAccountUsersUseCase {
     private readonly userRepository: UserRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(
     input: ListAvailableAccountUsersInput,
   ): Promise<ListAvailableAccountUsersOutput[]> {

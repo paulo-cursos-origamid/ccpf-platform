@@ -2,6 +2,7 @@ import { LedgerReferenceType } from '@prisma/client';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 import { ListFinancialHistoryUseCase } from './list-financial-history.use-case';
 
+// Cenários de teste para ListFinancialHistoryUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('ListFinancialHistoryUseCase', () => {
   let useCase: ListFinancialHistoryUseCase;
   let transactionFindMany: jest.Mock;

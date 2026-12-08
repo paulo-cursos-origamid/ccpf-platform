@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: encapsula a lógica reutilizável de estado e integração desta área.
+ */
 export * from "./useAccount";
 export * from "./useAccountMembers";
 export * from "./useAccounts";

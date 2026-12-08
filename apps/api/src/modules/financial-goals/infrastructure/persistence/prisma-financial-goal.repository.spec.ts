@@ -4,6 +4,7 @@ import { FinancialGoalContributionEntity } from '../../domain/entities/financial
 import { FinancialGoalStatus } from '../../domain/enums/financial-goal-status.enum';
 import { PrismaFinancialGoalRepository } from './prisma-financial-goal.repository';
 
+// Cenários de teste para PrismaFinancialGoalRepository; cobre comportamentos e exceções relevantes da unidade.
 describe('PrismaFinancialGoalRepository', () => {
   const tenantId = 'tenant-a';
   const goalId = 'goal-1';

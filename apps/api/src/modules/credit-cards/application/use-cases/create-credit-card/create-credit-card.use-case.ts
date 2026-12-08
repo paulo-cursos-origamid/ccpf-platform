@@ -10,6 +10,7 @@ import {
   toCreditCardOutput,
 } from '../../dto/credit-card.output';
 
+/** Dados recebidos pela operação Create Credit Card. */
 export interface CreateCreditCardInput {
   userId: string;
   tenantId: string;
@@ -21,6 +22,7 @@ export interface CreateCreditCardInput {
   dueDay: number;
 }
 
+/** Implementa o caso de uso Create Credit Card, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class CreateCreditCardUseCase {
   constructor(
@@ -28,6 +30,7 @@ export class CreateCreditCardUseCase {
     private readonly tenantMemberRepository: TenantMemberRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: CreateCreditCardInput): Promise<CreditCardOutput> {
     await ensureTenantCardManager(
       this.tenantMemberRepository,

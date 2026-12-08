@@ -1,8 +1,12 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import Link from "next/link";
 import type { LucideIcon } from "@/components/icons";
 
 import styles from "./AdminMetricCard.module.scss";
 
+/** Define o contrato de dados usado por `AdminMetricCardProps`. */
 interface AdminMetricCardProps {
   label: string;
   value: string;
@@ -12,6 +16,7 @@ interface AdminMetricCardProps {
   loading?: boolean;
 }
 
+/** Componente React `AdminMetricCard` que renderiza a interface responsável por esta parte da tela. */
 export function AdminMetricCard({
   label,
   value,

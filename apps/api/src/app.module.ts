@@ -19,6 +19,7 @@ import { AccountsPayableReceivableModule } from './modules/accounts-payable-rece
 import { CreditCardsModule } from './modules/credit-cards/credit-cards.module';
 import { HealthController } from './presentation/health.controller';
 
+/** Registra e conecta os componentes Nest associados ao módulo App. */
 @Module({
   imports: [
     ScheduleModule.forRoot(),

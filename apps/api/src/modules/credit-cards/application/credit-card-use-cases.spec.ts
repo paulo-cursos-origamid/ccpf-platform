@@ -16,6 +16,7 @@ import { GetCreditCardUseCase } from './use-cases/get-credit-card/get-credit-car
 import { UpdateCreditCardUseCase } from './use-cases/update-credit-card/update-credit-card.use-case';
 import { ArchiveCreditCardUseCase } from './use-cases/archive-credit-card/archive-credit-card.use-case';
 
+// Cenários de teste para Credit card use cases — autorização e isolamento; cobre comportamentos e exceções relevantes da unidade.
 describe('Credit card use cases — autorização e isolamento', () => {
   const repository = {
     create: jest.fn(),
@@ -80,6 +81,7 @@ describe('Credit card use cases — autorização e isolamento', () => {
     jest.resetAllMocks();
   });
 
+  // Cenários de teste para permissões de leitura; cobre comportamentos e exceções relevantes da unidade.
   describe('permissões de leitura', () => {
     it.each([
       TenantRole.OWNER,
@@ -148,6 +150,7 @@ describe('Credit card use cases — autorização e isolamento', () => {
     });
   });
 
+  // Cenários de teste para permissões de escrita; cobre comportamentos e exceções relevantes da unidade.
   describe('permissões de escrita', () => {
     it.each([TenantRole.OWNER, TenantRole.ADMIN])(
       'permite criar cartão para %s',
@@ -288,6 +291,7 @@ describe('Credit card use cases — autorização e isolamento', () => {
   });
 
 
+  // Cenários de teste para bloqueio de membros com vínculo inativo; cobre comportamentos e exceções relevantes da unidade.
   describe('bloqueio de membros com vínculo inativo', () => {
     it.each([
       TenantMemberStatus.INVITED,
@@ -321,6 +325,7 @@ describe('Credit card use cases — autorização e isolamento', () => {
     );
   });
 
+  // Cenários de teste para permissão de ADMIN para atualizar; cobre comportamentos e exceções relevantes da unidade.
   describe('permissão de ADMIN para atualizar', () => {
     it('permite ADMIN atualizar cartão', async () => {
       memberRepository.findByTenantAndUser.mockResolvedValue(

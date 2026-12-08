@@ -1,4 +1,8 @@
+/**
+ * Responsabilidade deste módulo: define os tipos compartilhados desta área.
+ */
 import type { FinancialPaymentMethod } from "@/modules/transactions/types/transaction";
+/** Define o contrato de dados usado por `CreditCardInvoiceSettlement`. */
 export interface CreditCardInvoiceSettlement {
   principalAmount: string;
   interestAmount: string;
@@ -7,8 +11,10 @@ export interface CreditCardInvoiceSettlement {
   settledAt: string;
 }
 
+/** Define o tipo de dados usado por `CreditCardInvoiceStatus`. */
 export type CreditCardInvoiceStatus = "OPEN" | "CLOSED" | "PAID";
 
+/** Define o contrato de dados usado por `CreditCardInvoiceIndicators`. */
 export interface CreditCardInvoiceIndicators {
   totalAmount: string;
   installmentCount: number;
@@ -22,6 +28,7 @@ export interface CreditCardInvoiceIndicators {
   financialObligationStatus: string | null;
 }
 
+/** Define o contrato de dados usado por `CreditCardInvoiceInstallment`. */
 export interface CreditCardInvoiceInstallment {
   id: string;
   installmentNumber: number;
@@ -29,6 +36,7 @@ export interface CreditCardInvoiceInstallment {
   dueDate: string;
 }
 
+/** Define o contrato de dados usado por `CreditCardInvoicePurchase`. */
 export interface CreditCardInvoicePurchase {
   id: string;
   title: string;
@@ -40,6 +48,7 @@ export interface CreditCardInvoicePurchase {
   installments: CreditCardInvoiceInstallment[];
 }
 
+/** Define o contrato de dados usado por `CreditCardInvoice`. */
 export interface CreditCardInvoice {
   id: string;
   creditCard: {
@@ -59,6 +68,7 @@ export interface CreditCardInvoice {
   updatedAt: string;
 }
 
+/** Define o contrato de dados usado por `CreditCardInvoicesPagination`. */
 export interface CreditCardInvoicesPagination {
   page: number;
   limit: number;
@@ -66,11 +76,13 @@ export interface CreditCardInvoicesPagination {
   totalPages: number;
 }
 
+/** Define o contrato de dados usado por `ListCreditCardInvoicesResponse`. */
 export interface ListCreditCardInvoicesResponse {
   data: CreditCardInvoice[];
   pagination: CreditCardInvoicesPagination;
 }
 
+/** Define o contrato de dados usado por `ListCreditCardInvoicesQuery`. */
 export interface ListCreditCardInvoicesQuery {
   creditCardId?: string;
   status?: CreditCardInvoiceStatus;
@@ -80,6 +92,7 @@ export interface ListCreditCardInvoicesQuery {
   limit?: number;
 }
 
+/** Define o contrato de dados usado por `PayCreditCardInvoiceInput`. */
 export interface PayCreditCardInvoiceInput {
   accountId: string;
   settledAt: string;

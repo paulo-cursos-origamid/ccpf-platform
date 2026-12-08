@@ -5,6 +5,7 @@ import * as nodemailer from 'nodemailer';
 import { PasswordResetNotifierContract } from '../../domain/contracts/password-reset-notifier.contract';
 import { PasswordResetNotification } from '../../domain/contracts/password-reset-notification.contract';
 
+/** Encapsula a responsabilidade de Smtp Password Reset Notifier dentro da aplicação. */
 @Injectable()
 export class SmtpPasswordResetNotifier extends PasswordResetNotifierContract {
   private readonly transporter: nodemailer.Transporter;
@@ -20,6 +21,7 @@ export class SmtpPasswordResetNotifier extends PasswordResetNotifierContract {
     });
   }
 
+  /** Executa a operação notify sobre o contexto informado. */
   async notify(notification: PasswordResetNotification): Promise<void> {
     const from = this.configService.getOrThrow<string>('MAIL_FROM');
     const fromName = this.configService.getOrThrow<string>('MAIL_FROM_NAME');

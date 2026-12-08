@@ -46,6 +46,7 @@ export class TenantContextGuard implements CanActivate {
     private readonly tenantMemberRepository: TenantMemberRepository,
   ) {}
 
+  /** Avalia a condição relacionada a activate. */
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<TenantRequest>();
 

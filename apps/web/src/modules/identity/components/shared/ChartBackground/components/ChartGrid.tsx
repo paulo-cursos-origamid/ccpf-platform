@@ -1,6 +1,10 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 
 import styles from "../ChartBackground.module.scss";
 
+/** Componente React `ChartGrid` que renderiza a interface responsável por esta parte da tela. */
 export function ChartGrid() {
   const horizontalLines = [100, 180, 260, 340, 420];
 

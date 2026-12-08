@@ -1,3 +1,4 @@
+/** Valores possíveis para account Type. */
 export enum AccountType {
   CASH = 'CASH',
   CHECKING = 'CHECKING',

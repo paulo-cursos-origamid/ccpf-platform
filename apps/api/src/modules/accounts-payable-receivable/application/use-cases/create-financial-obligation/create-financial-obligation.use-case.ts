@@ -6,6 +6,7 @@ import {
   FinancialObligationsApplicationService,
 } from '../../financial-obligations-application.service';
 
+/** Dados recebidos pela operação Create Financial Obligation. */
 export interface CreateFinancialObligationInput extends FinancialObligationReferenceInput {
   title: string;
   amount: string;
@@ -14,6 +15,7 @@ export interface CreateFinancialObligationInput extends FinancialObligationRefer
   description?: string | null;
 }
 
+/** Implementa o caso de uso Create Financial Obligation, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class CreateFinancialObligationUseCase {
   constructor(
@@ -21,6 +23,7 @@ export class CreateFinancialObligationUseCase {
     private readonly repository: FinancialObligationRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: CreateFinancialObligationInput) {
     await this.obligations.validateReferences(input);
     const obligation = this.obligations.fromDomain(

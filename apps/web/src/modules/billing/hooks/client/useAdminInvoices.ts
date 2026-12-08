@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: encapsula a lógica reutilizável de estado e integração desta área.
+ */
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -8,12 +11,14 @@ import type {
   AdminInvoiceListResponse,
 } from "../../types";
 
+/** Define o contrato de dados usado por `UseAdminInvoicesState`. */
 interface UseAdminInvoicesState {
   data: AdminInvoiceListResponse | null;
   loading: boolean;
   error: string | null;
 }
 
+/** Define o contrato de dados usado por `UseAdminInvoicesResult`. */
 interface UseAdminInvoicesResult extends UseAdminInvoicesState {
   reload: () => void;
 }

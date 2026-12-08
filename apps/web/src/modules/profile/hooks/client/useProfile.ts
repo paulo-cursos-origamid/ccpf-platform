@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: encapsula a lógica reutilizável de estado e integração desta área.
+ */
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -6,6 +9,7 @@ import { profileService } from "../../services/profile.service";
 
 import type { Profile } from "../../types";
 
+/** Hook React `useProfile` que encapsula estado, efeitos ou consultas relacionadas à sua responsabilidade. */
 export function useProfile() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);

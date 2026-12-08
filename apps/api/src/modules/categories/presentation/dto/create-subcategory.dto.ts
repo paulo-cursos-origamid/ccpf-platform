@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 
+/** Encapsula a responsabilidade de Create Sub Category Dto dentro da aplicação. */
 export class CreateSubCategoryDto {
   @ApiProperty({ example: 'Supermercado' })
   @IsString()

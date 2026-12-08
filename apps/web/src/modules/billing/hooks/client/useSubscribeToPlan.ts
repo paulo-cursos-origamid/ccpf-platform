@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: encapsula a lógica reutilizável de estado e integração desta área.
+ */
 "use client";
 
 import { useState } from "react";
@@ -15,6 +18,7 @@ export function useSubscribeToPlan() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
+  /** Cria uma assinatura para o plano e modalidade escolhidos. */
   async function subscribeToPlan(
     input: CreateSubscriptionInput,
   ) {

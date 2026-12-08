@@ -35,6 +35,7 @@ export interface ActivateSubscriptionInput {
 export class ActivateSubscriptionUseCase {
   constructor(private readonly billingUnitOfWork: BillingUnitOfWork) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: ActivateSubscriptionInput): Promise<SubscriptionEntity> {
     return this.billingUnitOfWork.execute(async (context) => {
       await context.lockSubscription(input.subscriptionId);

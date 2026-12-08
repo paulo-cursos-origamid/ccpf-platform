@@ -9,6 +9,7 @@ import { TenantMemberStatus } from '../../../domain/enums/tenant-member-status.e
 import { TenantRole } from '../../../domain/enums/tenant-role.enum';
 import { TenantMemberRepository } from '../../../domain/repositories/tenant-member.repository';
 
+/** Dados recebidos pela operação Unblock Tenant Member. */
 export interface UnblockTenantMemberInput {
   tenantId: string;
   userId: string;
@@ -29,6 +30,7 @@ export class UnblockTenantMemberUseCase {
     private readonly tenantMemberRepository: TenantMemberRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: UnblockTenantMemberInput): Promise<void> {
     const currentMember = await this.tenantMemberRepository.findByTenantAndUser(
       input.tenantId,

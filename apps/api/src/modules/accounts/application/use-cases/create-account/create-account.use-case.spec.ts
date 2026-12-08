@@ -9,6 +9,7 @@ import {
   CreateAccountUseCase,
 } from './create-account.use-case';
 
+// Cenários de teste para CreateAccountUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('CreateAccountUseCase', () => {
   let useCase: CreateAccountUseCase;
   let prisma: { $transaction: jest.Mock };

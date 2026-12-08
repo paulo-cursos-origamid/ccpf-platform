@@ -23,6 +23,7 @@ import {
 export class PrismaTenantAvailableUserRepository implements TenantAvailableUserRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Executa a operação find Available By Tenant sobre o contexto informado. */
   async findAvailableByTenant(
     tenantId: string,
   ): Promise<AvailableTenantUser[]> {

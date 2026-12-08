@@ -1,3 +1,4 @@
+/* Estilos locais de list users no módulo identity, incluindo sua composição visual e estados próprios. */
 .container {
   width: 100%;
 
@@ -467,6 +468,7 @@
    RESPONSIVO
    ======================================== */
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 768px) {
   .header {
     flex-direction: column;

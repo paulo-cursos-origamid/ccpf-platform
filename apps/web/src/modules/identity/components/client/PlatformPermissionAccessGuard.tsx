@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 "use client";
 
 import type { ReactNode } from "react";
@@ -5,6 +8,7 @@ import type { ReactNode } from "react";
 import { useHasPermission } from "@/modules/identity/hooks/useHasPermission";
 import type { PlatformPermission } from "@/modules/identity/utils/permissions";
 
+/** Define o contrato de dados usado por `PlatformPermissionAccessGuardProps`. */
 interface PlatformPermissionAccessGuardProps {
   permission: PlatformPermission;
   children: ReactNode;

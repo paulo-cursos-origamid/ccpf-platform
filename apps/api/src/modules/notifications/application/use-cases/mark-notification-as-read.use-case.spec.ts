@@ -6,6 +6,7 @@ import { NotificationType } from '../../domain/enums/notification-type.enum';
 import { NotificationRepository } from '../../domain/repositories/notification.repository';
 import { MarkNotificationAsReadUseCase } from './mark-notification-as-read.use-case';
 
+// Cenários de teste para MarkNotificationAsReadUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('MarkNotificationAsReadUseCase', () => {
   let useCase: MarkNotificationAsReadUseCase;
   let notificationRepository: {

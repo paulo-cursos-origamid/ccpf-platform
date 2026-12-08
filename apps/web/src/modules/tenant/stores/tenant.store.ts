@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: gerencia o estado compartilhado desta área.
+ */
 "use client";
 
 import { create } from "zustand";
@@ -5,6 +8,7 @@ import { persist } from "zustand/middleware";
 
 import type { Tenant } from "../types";
 
+/** Define o contrato de dados usado por `TenantState`. */
 interface TenantState {
   tenants: Tenant[];
   activeTenantId: string | null;
@@ -16,6 +20,7 @@ interface TenantState {
   getActiveTenant: () => Tenant | null;
 }
 
+/** Hook React `useTenantStore` que encapsula estado, efeitos ou consultas relacionadas à sua responsabilidade. */
 export const useTenantStore = create<TenantState>()(
   persist(
     (set, get) => ({

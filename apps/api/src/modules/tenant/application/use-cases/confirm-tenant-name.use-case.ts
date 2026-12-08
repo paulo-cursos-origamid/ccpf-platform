@@ -9,12 +9,14 @@ import { TenantMemberStatus } from '../../domain/enums/tenant-member-status.enum
 import { TenantRole } from '../../domain/enums/tenant-role.enum';
 import { TenantMemberRepository } from '../../domain/repositories/tenant-member.repository';
 
+/** Dados recebidos pela operação Confirm Tenant Name. */
 export interface ConfirmTenantNameInput {
   tenantId: string;
   userId: string;
   name: string;
 }
 
+/** Implementa o caso de uso Confirm Tenant Name, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class ConfirmTenantNameUseCase {
   constructor(
@@ -22,6 +24,7 @@ export class ConfirmTenantNameUseCase {
     private readonly tenantMemberRepository: TenantMemberRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: ConfirmTenantNameInput): Promise<void> {
     const currentMember =
       await this.tenantMemberRepository.findByTenantAndUser(

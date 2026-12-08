@@ -1,11 +1,17 @@
+/** Define o tipo de dados usado por `TransactionType`. */
+/**
+ * Responsabilidade deste módulo: define os tipos compartilhados desta área.
+ */
 export type TransactionType = "INCOME" | "EXPENSE";
 
+/** Define o tipo de dados usado por `FinancialPaymentMethod`. */
 export type FinancialPaymentMethod =
   | "CASH"
   | "PIX"
   | "BANK_SLIP"
   | "DEBIT_CARD";
 
+/** Define o contrato de dados usado por `Transaction`. */
 export interface Transaction {
   id: string;
   title: string;
@@ -20,6 +26,7 @@ export interface Transaction {
   updatedAt?: string;
 }
 
+/** Define o contrato de dados usado por `Transfer`. */
 export interface Transfer {
   id: string;
   amount: number | string;
@@ -29,6 +36,7 @@ export interface Transfer {
   toAccount: { id: string; name: string; currency: string };
 }
 
+/** Define o contrato de dados usado por `CreateTransactionInput`. */
 export interface CreateTransactionInput {
   title: string;
   amount: string;

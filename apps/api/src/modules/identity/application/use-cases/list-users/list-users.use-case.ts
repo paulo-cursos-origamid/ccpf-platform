@@ -5,12 +5,14 @@ import {
   UserRepository,
 } from '../../../domain/repositories/user.repository';
 
+/** Dados recebidos pela operação List Users. */
 export interface ListUsersInput {
   page?: number;
   limit?: number;
   search?: string;
 }
 
+/** Resultado retornado pela operação List Users. */
 export interface ListUsersOutput {
   users: Array<{
     id: string;
@@ -32,10 +34,12 @@ export interface ListUsersOutput {
   };
 }
 
+/** Implementa o caso de uso List Users, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class ListUsersUseCase {
   constructor(private readonly userRepository: UserRepository) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: ListUsersInput): Promise<ListUsersOutput> {
     const page = Math.max(input.page ?? 1, 1);
     const limit = Math.min(Math.max(input.limit ?? 20, 1), 100);

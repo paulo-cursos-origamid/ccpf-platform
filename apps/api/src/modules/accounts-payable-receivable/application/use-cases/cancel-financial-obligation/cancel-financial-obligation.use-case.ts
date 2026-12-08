@@ -4,6 +4,7 @@ import { FinancialObligationSourceType } from '../../../domain/enums/financial-o
 import { FinancialObligationRepository } from '../../../domain/repositories/financial-obligation.repository';
 import { FinancialObligationsApplicationService } from '../../financial-obligations-application.service';
 
+/** Implementa o caso de uso Cancel Financial Obligation, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class CancelFinancialObligationUseCase {
   constructor(
@@ -11,6 +12,7 @@ export class CancelFinancialObligationUseCase {
     private readonly repository: FinancialObligationRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(id: string, tenantId: string, userId: string) {
     const obligation = await this.obligations.findObligation(
       id,

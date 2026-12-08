@@ -4,6 +4,7 @@ import * as nodemailer from 'nodemailer';
 
 import { EmailVerificationNotifierContract } from '../../domain/contracts/email-verification-notifier.contract';
 
+/** Encapsula a responsabilidade de Smtp Email Verification Notifier dentro da aplicação. */
 @Injectable()
 export class SmtpEmailVerificationNotifier implements EmailVerificationNotifierContract {
   private readonly transporter: nodemailer.Transporter;
@@ -17,6 +18,7 @@ export class SmtpEmailVerificationNotifier implements EmailVerificationNotifierC
     });
   }
 
+  /** Executa a operação send Verification Email sobre o contexto informado. */
   async sendVerificationEmail(input: {
     email: string;
     name: string;

@@ -6,10 +6,12 @@ import { SubscriptionEntity } from '../entities/subscription.entity';
  * A implementação concreta pertence à infraestrutura.
  */
 export abstract class SubscriptionRepository {
+  /** Cria a ocorrência a partir dos dados fornecidos. */
   abstract create(
     subscription: SubscriptionEntity,
   ): Promise<SubscriptionEntity>;
 
+  /** Busca a ocorrência pelo identificador informado. */
   abstract findById(id: string): Promise<SubscriptionEntity | null>;
 
   /**
@@ -28,8 +30,10 @@ export abstract class SubscriptionRepository {
     tenantId: string,
   ): Promise<SubscriptionEntity | null>;
 
+  /** Executa a operação find By Tenant sobre o contexto informado. */
   abstract findByTenant(tenantId: string): Promise<SubscriptionEntity[]>;
 
+  /** Atualiza a ocorrência existente conforme os dados fornecidos. */
   abstract update(
     subscription: SubscriptionEntity,
   ): Promise<SubscriptionEntity>;

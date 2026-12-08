@@ -9,6 +9,7 @@ import {
   Min,
 } from 'class-validator';
 
+/** Encapsula a responsabilidade de Add Financial Goal Contribution Dto dentro da aplicação. */
 export class AddFinancialGoalContributionDto {
   @ApiProperty({ example: 250.5 })
   @Type(() => Number)

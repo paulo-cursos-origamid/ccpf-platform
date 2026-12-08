@@ -1,10 +1,15 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import type { FinancialObligationInstallmentPaymentStatus as PaymentStatus } from "@/modules/accounts-payable-receivable/types";
 import styles from "./InstallmentPaymentStatus.module.scss";
 
+/** Define o contrato de dados usado por `InstallmentPaymentStatusProps`. */
 interface InstallmentPaymentStatusProps {
   status: PaymentStatus | null;
 }
 
+/** Implementa o comportamento exportado `formatCurrency` neste módulo. */
 function formatCurrency(value: string) {
   return Number(value).toLocaleString("pt-BR", {
     style: "currency",
@@ -43,6 +48,7 @@ const INDICATORS = [
   },
 ] as const;
 
+/** Componente React `InstallmentPaymentStatus` que renderiza a interface responsável por esta parte da tela. */
 export function InstallmentPaymentStatus({
   status,
 }: InstallmentPaymentStatusProps) {

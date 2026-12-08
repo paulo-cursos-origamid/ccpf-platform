@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 "use client";
 
 import { useState } from "react";
@@ -60,6 +63,7 @@ function creditCardMonthLabel(value: string): string {
   });
 }
 
+/** Implementa o comportamento exportado `formatDashboardCurrency` neste módulo. */
 function formatDashboardCurrency(value: string | number | undefined): string {
   return new Intl.NumberFormat("pt-BR", {
     style: "currency",
@@ -67,6 +71,7 @@ function formatDashboardCurrency(value: string | number | undefined): string {
   }).format(Number(value ?? 0));
 }
 
+/** Implementa o comportamento exportado `currentDashboardMonth` neste módulo. */
 function currentDashboardMonth(): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Sao_Paulo",
@@ -78,12 +83,14 @@ function currentDashboardMonth(): string {
   return `${year}-${month}`;
 }
 
+/** Implementa o comportamento exportado `shiftDashboardMonth` neste módulo. */
 function shiftDashboardMonth(month: string, offset: number): string {
   const [year, monthNumber] = month.split("-").map(Number);
   const date = new Date(Date.UTC(year, monthNumber - 1 + offset, 1));
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
+/** Implementa o comportamento exportado `dashboardMonthLabel` neste módulo. */
 function dashboardMonthLabel(month: string): string {
   return new Intl.DateTimeFormat("pt-BR", {
     month: "long",
@@ -92,6 +99,7 @@ function dashboardMonthLabel(month: string): string {
   }).format(new Date(`${month}-01T00:00:00.000Z`));
 }
 
+/** Componente React `TenantDashboard` que renderiza a interface responsável por esta parte da tela. */
 export function TenantDashboard() {
   const [selectedMonth, setSelectedMonth] = useState(currentDashboardMonth);
   const {

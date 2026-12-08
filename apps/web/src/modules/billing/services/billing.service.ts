@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: centraliza as operações de comunicação e regras de acesso a dados desta área.
+ */
 import { api } from "@/lib/api/client";
 
 import type {
@@ -49,6 +52,7 @@ export const billingService = {
     );
   },
 
+  /** Obtém a assinatura associada ao tenant ativo, se houver. */
   async getCurrentSubscription(): Promise<Subscription | null> {
     return api.get<Subscription | null>("/billing/subscription");
   },
@@ -174,6 +178,7 @@ export const billingService = {
     );
   },
 
+  /** Confirma manualmente o pagamento informado para a fatura. */
   async confirmPayment(
     paymentId: string,
     input: ConfirmPaymentInput = {},

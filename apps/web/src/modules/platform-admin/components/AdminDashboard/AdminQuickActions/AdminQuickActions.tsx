@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import {
   ArrowRight,
   FileText,
@@ -29,6 +32,7 @@ const actions = [
   },
 ];
 
+/** Componente React `AdminQuickActions` que renderiza a interface responsável por esta parte da tela. */
 export function AdminQuickActions() {
   return (
     <section className={styles.section}>

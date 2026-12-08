@@ -8,6 +8,7 @@ import { TenantEntity } from '../entities/tenant.entity';
  * pois representam uma única operação de negócio.
  */
 export abstract class TenantProvisioningRepository {
+  /** Cria a ocorrência principal e associa seu proprietário. */
   abstract createWithOwner(
     tenant: TenantEntity,
     owner: TenantMemberEntity,

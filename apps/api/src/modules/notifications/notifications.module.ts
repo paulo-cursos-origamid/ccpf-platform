@@ -23,6 +23,7 @@ import {
 
 import { NotificationsController } from './presentation/controllers/notifications.controller';
 
+/** Registra e conecta os componentes Nest associados ao módulo Notifications. */
 @Module({
   imports: [PrismaModule, PassportModule],
   controllers: [NotificationsController],

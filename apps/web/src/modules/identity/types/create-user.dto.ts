@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: define os tipos compartilhados desta área.
+ */
 import type { UserRole } from "./user-list";
 
 /**

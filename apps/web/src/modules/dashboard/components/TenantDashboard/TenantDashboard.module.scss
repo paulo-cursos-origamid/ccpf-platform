@@ -1,3 +1,4 @@
+/* Estilos locais de tenant dashboard no módulo dashboard, incluindo sua composição visual e estados próprios. */
 .page {
   display: flex;
   flex-direction: column;
@@ -302,12 +303,14 @@
   outline-offset: 2px;
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 1100px) {
   .metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 720px) {
   .page {
     padding: var(--spacing-4);
@@ -420,6 +423,7 @@
   outline-offset: 3px;
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 720px) {
   .error.subscriptionError {
     padding: var(--spacing-5) var(--spacing-4);
@@ -589,6 +593,7 @@
   background: var(--surface-secondary);
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 1100px) {
   .dashboardMetrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -599,6 +604,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 600px) {
   .dashboardMetrics {
     grid-template-columns: 1fr;
@@ -664,12 +670,14 @@
   border-radius: 50%;
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 1100px) {
   .dashboardCategoryGrid {
     grid-template-columns: 1fr;
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 650px) {
   .categoryChartLayout {
     grid-template-columns: 1fr;
@@ -826,12 +834,14 @@
   line-height: 1.5;
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 1100px) {
   .dashboardMetrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 720px) {
   .header {
     align-items: stretch;
@@ -864,6 +874,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 420px) {
   .dashboardMetrics {
     grid-template-columns: minmax(0, 1fr);
@@ -946,6 +957,7 @@
   background: var(--surface-primary);
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 1100px) {
   .dashboardFinancialGrid,
   .dashboardCategoryGrid {
@@ -953,6 +965,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 720px) {
   .analyticsSection,
   .lowerSection {
@@ -1068,6 +1081,7 @@
   color: #fb7185 !important;
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 720px) {
   .dashboardMetric {
     padding: var(--spacing-3);
@@ -1111,6 +1125,7 @@
   font-size: var(--font-sm);
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 420px) {
   .categoryLegend .categoryLegendItem {
     column-gap: var(--spacing-1);
@@ -1216,6 +1231,7 @@
   min-width: 0;
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 650px) {
   .categoryChartLayout {
     grid-template-columns: minmax(0, 1fr);
@@ -1398,6 +1414,7 @@
   background: var(--surface-hover);
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 900px) {
   .dashboardFinancialGrid {
     grid-template-columns: minmax(0, 1fr);
@@ -1408,6 +1425,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 720px) {
   .page {
     padding: var(--spacing-4);
@@ -1418,6 +1436,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 480px) {
   .dashboardMetrics {
     grid-template-columns: minmax(0, 1fr);
@@ -1479,12 +1498,14 @@
   gap: var(--spacing-3);
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 900px) {
   .creditCardMetrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 480px) {
   .creditCardMetrics {
     grid-template-columns: minmax(0, 1fr);
@@ -1587,6 +1608,7 @@
   color-scheme: light dark;
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 480px) {
   .monthSelector {
     align-items: stretch;

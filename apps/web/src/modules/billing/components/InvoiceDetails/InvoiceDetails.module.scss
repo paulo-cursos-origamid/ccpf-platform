@@ -606,6 +606,7 @@
    ANIMACAO
 ================================================== */
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes pulse {
   0%,
   100% {
@@ -621,6 +622,7 @@
    RESPONSIVIDADE
 ================================================== */
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 900px) {
   .detailsGrid,
   .loadingGrid {
@@ -636,6 +638,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 640px) {
   .container {
     gap: var(--spacing-3);
@@ -794,6 +797,7 @@
   color: var(--warning) !important;
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 640px) {
   .paymentHistoryItem {
     flex-direction: column;

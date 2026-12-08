@@ -23,6 +23,7 @@ import { GetFinancialProjectionUseCase } from './application/get-financial-proje
 import { GetPaymentMethodsSummaryUseCase } from './application/get-payment-methods-summary.use-case';
 import { GetMonthlyClosingBalanceUseCase } from './application/get-monthly-closing-balance.use-case';
 
+/** Registra e conecta os componentes Nest associados ao módulo Transactions. */
 @Module({
   imports: [
     PrismaModule,

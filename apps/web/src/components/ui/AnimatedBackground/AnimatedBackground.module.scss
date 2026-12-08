@@ -369,6 +369,7 @@
    ANIMAÇÕES
    ============================================================ */
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes gridMove {
   from {
     transform: perspective(900px) rotateX(58deg) translateY(18%);
@@ -379,6 +380,7 @@
   }
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes glowPrimary {
   0% {
     transform: translate3d(0, 0, 0) scale(1);
@@ -389,6 +391,7 @@
   }
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes glowSecondary {
   0% {
     transform: translate3d(0, 0, 0) scale(1);
@@ -399,6 +402,7 @@
   }
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes glowTertiary {
   0% {
     transform: translate3d(0, 0, 0) scale(0.92);
@@ -445,6 +449,7 @@
   }
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes financialLineOne {
   0%,
   100% {
@@ -458,6 +463,7 @@
   }
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes financialLineTwo {
   0%,
   100% {
@@ -471,6 +477,7 @@
   }
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes financialLineThree {
   0%,
   100% {
@@ -484,6 +491,7 @@
   }
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes particleFloat {
   0%,
   100% {
@@ -505,6 +513,7 @@
   }
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes nodePulse {
   0%,
   100% {
@@ -522,6 +531,7 @@
    RESPONSIVIDADE
    ============================================================ */
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 900px) {
   .grid {
     background-size: 48px 48px;
@@ -562,6 +572,7 @@
    ACESSIBILIDADE
    ============================================================ */
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (prefers-reduced-motion: reduce) {
   .grid,
   .glow,

@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { NotificationType } from '../../domain/enums/notification-type.enum';
 import { NotificationRepository } from '../../domain/repositories/notification.repository';
 
+/** Dados recebidos pela operação List Notifications. */
 export interface ListNotificationsInput {
   userId: string;
   page?: number;
@@ -20,6 +21,7 @@ export class ListNotificationsUseCase {
     private readonly notificationRepository: NotificationRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados informados e aplica as regras da operação. */
   async execute(input: ListNotificationsInput) {
     const page = Math.max(1, input.page ?? 1);
     const limit = Math.min(50, Math.max(1, input.limit ?? 50));

@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 "use client";
 
 import type { ReactNode } from "react";
@@ -28,6 +31,7 @@ import { AdminQuickActions } from "./AdminQuickActions/AdminQuickActions";
 
 import styles from "./AdminDashboard.module.scss";
 
+/** Define o contrato de dados usado por `ChartPanelProps`. */
 interface ChartPanelProps {
   title: string;
   description: string;
@@ -36,6 +40,7 @@ interface ChartPanelProps {
   label?: string;
 }
 
+/** Componente React `ChartPanel` que renderiza a interface responsável por esta parte da tela. */
 function ChartPanel({
   title,
   description,
@@ -57,6 +62,7 @@ function ChartPanel({
   );
 }
 
+/** Componente React `ChartEmptyState` que renderiza a interface responsável por esta parte da tela. */
 function ChartEmptyState({ loading }: { loading: boolean }) {
   return (
     <div className={styles.chartEmpty}>
@@ -70,6 +76,7 @@ function ChartEmptyState({ loading }: { loading: boolean }) {
   );
 }
 
+/** Implementa o comportamento exportado `formatCurrency` neste módulo. */
 function formatCurrency(value: number): string {
   return new Intl.NumberFormat("pt-BR", {
     style: "currency",
@@ -78,6 +85,7 @@ function formatCurrency(value: number): string {
   }).format(value);
 }
 
+/** Implementa o comportamento exportado `formatMetricCurrency` neste módulo. */
 function formatMetricCurrency(value: number): string {
   return new Intl.NumberFormat("pt-BR", {
     style: "currency",
@@ -85,6 +93,7 @@ function formatMetricCurrency(value: number): string {
   }).format(value);
 }
 
+/** Implementa o comportamento exportado `percentageOf` neste módulo. */
 function percentageOf(part?: number, total?: number): number | undefined {
   if (part === undefined || total === undefined) {
     return undefined;
@@ -117,6 +126,7 @@ const AXIS_TICK = {
   fontSize: 11,
 };
 
+/** Define o contrato de dados usado por `MetricCardProps`. */
 interface MetricCardProps {
   label: string;
   value: string;
@@ -129,6 +139,7 @@ interface MetricCardProps {
   indicatorLabel?: string;
 }
 
+/** Componente React `MetricCard` que renderiza a interface responsável por esta parte da tela. */
 function MetricCard({
   label,
   value,
@@ -181,6 +192,7 @@ function MetricCard({
   );
 }
 
+/** Componente React `AdminDashboard` que renderiza a interface responsável por esta parte da tela. */
 export function AdminDashboard() {
   const { data, loading, error, reload } = useAdminDashboardSummary();
 

@@ -26,6 +26,7 @@ import { TenantProvisioningRepository } from '../../domain/repositories/tenant-p
 export class PrismaTenantProvisioningRepository implements TenantProvisioningRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Cria with Owner após validar os dados recebidos. */
   async createWithOwner(
     tenant: TenantEntity,
     owner: TenantMemberEntity,

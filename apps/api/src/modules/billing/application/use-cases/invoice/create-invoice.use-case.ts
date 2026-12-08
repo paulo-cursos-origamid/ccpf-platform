@@ -4,6 +4,7 @@ import { InvoiceEntity } from '../../../domain/entities/invoice.entity';
 import { BillingUnitOfWork } from '../../../domain/repositories/billing-unit-of-work';
 import { InvoiceCreationService } from '../../services/invoice-creation.service';
 
+/** Dados recebidos pela operação Create Invoice. */
 export interface CreateInvoiceInput {
   subscriptionId: string;
   dueAt?: Date;
@@ -27,6 +28,7 @@ export class CreateInvoiceUseCase {
     private readonly invoiceCreationService: InvoiceCreationService,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: CreateInvoiceInput): Promise<InvoiceEntity> {
     return this.billingUnitOfWork.execute(async (context) => {
       await context.lockSubscription(input.subscriptionId);

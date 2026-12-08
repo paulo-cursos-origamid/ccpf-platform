@@ -23,6 +23,7 @@ type MockedPrisma = {
   >;
 };
 
+// Cenários de teste para UpdateRecurringBillUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('UpdateRecurringBillUseCase', () => {
   const input = {
     tenantId: 'tenant-1',

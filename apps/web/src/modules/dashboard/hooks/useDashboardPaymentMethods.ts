@@ -1,9 +1,13 @@
+/**
+ * Responsabilidade deste módulo: encapsula a lógica reutilizável de estado e integração desta área.
+ */
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useTenantStore } from "@/modules/tenant/stores";
 import { transactionsService } from "@/modules/transactions/services/transactions.service";
 import type { PaymentMethodsSummary } from "@/modules/transactions/types/payment-method-summary";
 
+/** Hook React `useDashboardPaymentMethods` que encapsula estado, efeitos ou consultas relacionadas à sua responsabilidade. */
 export function useDashboardPaymentMethods() {
   const tenantId = useTenantStore((state) => state.activeTenantId);
   const requestIdRef = useRef(0);

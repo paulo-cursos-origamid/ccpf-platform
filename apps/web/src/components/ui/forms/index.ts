@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 export * from "./Button";
 export * from "./Checkbox";
 export * from "./CurrencyInput";

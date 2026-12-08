@@ -15,6 +15,7 @@ import {
 
 import { CreditCardBrand } from '../../domain/enums/credit-card-brand.enum';
 
+/** Encapsula a responsabilidade de Create Credit Card Dto dentro da aplicação. */
 export class CreateCreditCardDto {
   @ApiProperty({ example: 'Cartão principal', minLength: 2, maxLength: 100 })
   @IsString()

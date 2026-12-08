@@ -1,9 +1,13 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import { FeatureList } from "../..";
 import { ChartBackground } from "../ChartBackground";
 import { Logo } from "../Logo";
 
 import styles from "./BrandSection.module.scss";
 
+/** Componente React `BrandSection` que renderiza a interface responsável por esta parte da tela. */
 export function BrandSection() {
   return (
    <section className={styles.container}>

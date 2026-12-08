@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -12,10 +15,12 @@ const MONEY = new Intl.NumberFormat("pt-BR", {
   currency: "BRL",
 });
 
+/** Implementa o comportamento exportado `formatDate` neste módulo. */
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("pt-BR").format(new Date(value));
 }
 
+/** Componente React `FinancialHistoryPage` que renderiza a interface responsável por esta parte da tela. */
 export function FinancialHistoryPage() {
   const activeTenantId = useTenantStore((state) => state.activeTenantId);
   const [items, setItems] = useState<FinancialHistoryItem[]>([]);

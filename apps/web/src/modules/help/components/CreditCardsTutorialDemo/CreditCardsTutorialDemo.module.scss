@@ -1,3 +1,4 @@
+/* Estilos locais de credit cards tutorial demo no módulo help, incluindo sua composição visual e estados próprios. */
 .demo {
   display: flex;
   flex-direction: column;
@@ -270,6 +271,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 700px) {
   .demo {
     padding: var(--spacing-md);
@@ -292,6 +294,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 420px) {
   .form {
     grid-template-columns: 1fr;

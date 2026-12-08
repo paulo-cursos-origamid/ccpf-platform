@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import Link from "next/link";
 import { Wallet } from "@/components/icons";
 import { AccountStatus } from "@/modules/accounts/types";

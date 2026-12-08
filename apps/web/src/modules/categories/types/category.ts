@@ -1,5 +1,10 @@
+/** Define o tipo de dados usado por `CategoryType`. */
+/**
+ * Responsabilidade deste módulo: define os tipos compartilhados desta área.
+ */
 export type CategoryType = "INCOME" | "EXPENSE";
 
+/** Define o tipo de dados usado por `CategoryDomain`. */
 export type CategoryDomain =
   | "DOMESTIC"
   | "HEALTH"
@@ -8,11 +13,13 @@ export type CategoryDomain =
   | "INVESTMENTS"
   | "OTHER";
 
+/** Define o contrato de dados usado por `CategoryDomainLink`. */
 export interface CategoryDomainLink {
   categoryId: string;
   domain: CategoryDomain;
 }
 
+/** Define o contrato de dados usado por `Category`. */
 export interface Category {
   id: string;
   tenantId: string;
@@ -36,6 +43,7 @@ export interface Category {
   updatedAt?: string;
 }
 
+/** Define o contrato de dados usado por `SubCategory`. */
 export interface SubCategory {
   id: string;
   categoryId: string;
@@ -46,6 +54,7 @@ export interface SubCategory {
   icon?: string | null;
 }
 
+/** Define o contrato de dados usado por `SaveCategoryInput`. */
 export interface SaveCategoryInput {
   name: string;
   type: CategoryType;
@@ -62,6 +71,7 @@ export interface SaveCategoryInput {
   parentId?: string | null;
 }
 
+/** Define o contrato de dados usado por `SaveSubCategoryInput`. */
 export interface SaveSubCategoryInput {
   name: string;
   description?: string;

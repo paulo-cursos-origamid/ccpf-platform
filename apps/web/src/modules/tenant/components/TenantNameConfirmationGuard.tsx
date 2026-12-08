@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 "use client";
 
 import { useEffect } from "react";
@@ -7,6 +10,7 @@ import { useTenantStore } from "@/modules/tenant/stores";
 
 const CONFIRMATION_PATH = "/onboarding/confirm-company";
 
+/** Componente React `TenantNameConfirmationGuard` que renderiza a interface responsável por esta parte da tela. */
 export function TenantNameConfirmationGuard({
   children,
 }: {

@@ -4,6 +4,7 @@ import { PrismaService } from '../../../../infrastructure/database/prisma.servic
 import { NotificationType } from '../../domain/enums/notification-type.enum';
 import { NotificationSeverity } from '../../domain/enums/notification-severity.enum';
 
+// Cenários de teste para ProcessDueDateNotificationsUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('ProcessDueDateNotificationsUseCase', () => {
   let useCase: ProcessDueDateNotificationsUseCase;
   let prisma: {

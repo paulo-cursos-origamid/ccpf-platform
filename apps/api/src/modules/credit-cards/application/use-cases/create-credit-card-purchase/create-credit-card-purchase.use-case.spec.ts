@@ -12,6 +12,7 @@ import {
   CreateCreditCardPurchaseUseCase,
 } from './create-credit-card-purchase.use-case';
 
+// Cenários de teste para CreateCreditCardPurchaseUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('CreateCreditCardPurchaseUseCase', () => {
   let useCase: CreateCreditCardPurchaseUseCase;
   let prisma: { $transaction: jest.Mock };

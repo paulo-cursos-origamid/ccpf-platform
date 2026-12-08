@@ -5,6 +5,7 @@ import { PaymentStatus } from '../enums/payment-status.enum';
 import { SubscriptionStatus } from '../enums/subscription-status.enum';
 import { BillingInterval } from '../enums/billing-interval.enum';
 
+/** Estrutura tipada usada pela aplicação para find Admin Invoices Options. */
 export interface FindAdminInvoicesOptions {
   page: number;
   limit: number;
@@ -12,12 +13,14 @@ export interface FindAdminInvoicesOptions {
   status?: InvoiceStatus;
 }
 
+/** Estrutura tipada usada pela aplicação para admin Invoice Tenant. */
 export interface AdminInvoiceTenant {
   id: string;
   name: string;
   slug: string;
 }
 
+/** Estrutura tipada usada pela aplicação para admin Invoice Plan. */
 export interface AdminInvoicePlan {
   id: string;
   name: string;
@@ -28,6 +31,7 @@ export interface AdminInvoicePlan {
   planPriceId: string;
 }
 
+/** Estrutura tipada usada pela aplicação para admin Invoice Subscription. */
 export interface AdminInvoiceSubscription {
   id: string;
   status: SubscriptionStatus;
@@ -37,6 +41,7 @@ export interface AdminInvoiceSubscription {
   plan: AdminInvoicePlan;
 }
 
+/** Estrutura tipada usada pela aplicação para admin Invoice Payment. */
 export interface AdminInvoicePayment {
   id: string;
   reference: string;
@@ -57,6 +62,7 @@ export interface AdminInvoicePayment {
   updatedAt: Date;
 }
 
+/** Estrutura tipada usada pela aplicação para admin Invoice Installment. */
 export interface AdminInvoiceInstallment {
   id: string;
   number: number;
@@ -69,6 +75,7 @@ export interface AdminInvoiceInstallment {
   payments: AdminInvoicePayment[];
 }
 
+/** Estrutura tipada usada pela aplicação para admin Invoice List Item. */
 export interface AdminInvoiceListItem {
   id: string;
   tenantId: string;
@@ -88,6 +95,7 @@ export interface AdminInvoiceListItem {
   latestPayment: AdminInvoicePayment | null;
 }
 
+/** Estrutura tipada usada pela aplicação para admin Invoice Detail. */
 export interface AdminInvoiceDetail {
   id: string;
   tenantId: string;
@@ -114,6 +122,7 @@ export interface AdminInvoiceDetail {
    */
   payments: AdminInvoicePayment[];
 }
+/** Estrutura retornada pelo painel administrativo para o mês comparado. */
 export interface FindAdminInvoicesResult {
   invoices: AdminInvoiceListItem[];
   total: number;
@@ -125,16 +134,22 @@ export interface FindAdminInvoicesResult {
  * A implementação concreta pertence à infraestrutura.
  */
 export abstract class InvoiceRepository {
+  /** Cria a ocorrência a partir dos dados fornecidos. */
   abstract create(invoice: InvoiceEntity): Promise<InvoiceEntity>;
 
+  /** Busca a ocorrência pelo identificador informado. */
   abstract findById(id: string): Promise<InvoiceEntity | null>;
 
+  /** Busca a ocorrência pelo número informado. */
   abstract findByNumber(number: string): Promise<InvoiceEntity | null>;
 
+  /** Executa a operação find By Tenant sobre o contexto informado. */
   abstract findByTenant(tenantId: string): Promise<InvoiceEntity[]>;
 
+  /** Executa a operação find By Subscription sobre o contexto informado. */
   abstract findBySubscription(subscriptionId: string): Promise<InvoiceEntity[]>;
 
+  /** Atualiza a ocorrência existente conforme os dados fornecidos. */
   abstract update(invoice: InvoiceEntity): Promise<InvoiceEntity>;
 
   /**

@@ -9,6 +9,7 @@ import {
   CredentialsManagerContract,
 } from '../../domain/contracts/credentials-manager.contract';
 
+/** Encapsula a lógica de aplicação relacionada a Credentials Manager e coordena seus efeitos. */
 @Injectable()
 export class CredentialsManagerService implements CredentialsManagerContract {
   constructor(
@@ -16,6 +17,7 @@ export class CredentialsManagerService implements CredentialsManagerContract {
     private readonly passwordHasher: PasswordHasherContract,
   ) {}
 
+  /** Executa a operação change Password sobre o contexto informado. */
   async changePassword(input: ChangePasswordInput): Promise<void> {
     const user = await this.userRepository.findById(input.userId);
 

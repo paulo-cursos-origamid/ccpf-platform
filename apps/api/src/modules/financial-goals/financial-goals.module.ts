@@ -24,6 +24,7 @@ import { RemoveFinancialGoalContributionUseCase } from './application/use-cases/
 
 import { FinancialGoalsController } from './presentation/controllers/financial-goals.controller';
 
+/** Registra e conecta os componentes Nest associados ao módulo Financial Goals. */
 @Module({
   imports: [TenantModule, BillingModule, AccountsModule],
   controllers: [FinancialGoalsController],

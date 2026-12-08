@@ -1,3 +1,7 @@
+/** Define o contrato de dados usado por `RecurringBillOccurrence`. */
+/**
+ * Responsabilidade deste módulo: define os tipos compartilhados desta área.
+ */
 export interface RecurringBillOccurrence {
   id: string;
   recurringBillId: string;
@@ -11,12 +15,14 @@ export interface RecurringBillOccurrence {
   creditCardPurchaseId?: string | null;
 }
 
+/** Define o tipo de dados usado por `RecurringBillPaymentMethod`. */
 export type RecurringBillPaymentMethod =
   | "CASH"
   | "PIX"
   | "BANK_SLIP"
   | "CREDIT_CARD";
 
+/** Define o contrato de dados usado por `PayRecurringBillInput`. */
 export interface PayRecurringBillInput {
   amount: string;
   paidAt: string;
@@ -25,6 +31,7 @@ export interface PayRecurringBillInput {
   creditCardId?: string;
 }
 
+/** Define o contrato de dados usado por `RecurringBill`. */
 export interface RecurringBill {
   id: string;
   userId: string;
@@ -39,6 +46,7 @@ export interface RecurringBill {
   occurrences: RecurringBillOccurrence[];
 }
 
+/** Define o contrato de dados usado por `CreateRecurringBillInput`. */
 export interface CreateRecurringBillInput {
   title: string;
   expectedAmount?: string;

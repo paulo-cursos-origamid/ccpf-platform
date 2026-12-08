@@ -8,6 +8,7 @@ import { FinancialPaymentMethod } from '../../../domain/enums/financial-payment-
 import { FinancialObligationsApplicationService } from '../../financial-obligations-application.service';
 import { SettleFinancialObligationUseCase } from './settle-financial-obligation.use-case';
 
+// Cenários de teste para SettleFinancialObligationUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('SettleFinancialObligationUseCase', () => {
   const settledAt = new Date('2026-11-06T12:00:00.000Z');
 

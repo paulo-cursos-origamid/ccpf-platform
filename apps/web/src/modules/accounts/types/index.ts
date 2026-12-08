@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: define os tipos compartilhados desta área.
+ */
 export * from "./account";
 export * from "./account-member";
 export * from "./account-member-role";

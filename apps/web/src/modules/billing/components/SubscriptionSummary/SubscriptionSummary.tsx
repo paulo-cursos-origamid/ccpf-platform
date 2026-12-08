@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 "use client";
 
 import { useRouter } from "next/navigation";
@@ -14,6 +17,7 @@ import { useTenantSubscription } from "../../hooks";
 
 import styles from "./SubscriptionSummary.module.scss";
 
+/** Define o contrato de dados usado por `SubscriptionSummaryProps`. */
 interface SubscriptionSummaryProps {
   collapsed?: boolean;
 }

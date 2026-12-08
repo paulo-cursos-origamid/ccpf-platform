@@ -7,6 +7,7 @@ import {
 import { InstallmentStatus, Prisma, TransactionType } from '@prisma/client';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service';
 
+/** Implementa calculate Installment Due Date para o fluxo atual da aplicação. */
 export function calculateInstallmentDueDate(
   firstDueDate: Date,
   installmentIndex: number,
@@ -25,6 +26,7 @@ export function calculateInstallmentDueDate(
   return dueDate;
 }
 
+/** Dados recebidos pela operação Create Installment Plan. */
 export interface CreateInstallmentPlanInput {
   tenantId: string;
   userId: string;
@@ -39,10 +41,12 @@ export interface CreateInstallmentPlanInput {
   description?: string;
 }
 
+/** Implementa o caso de uso Create Installment Plan, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class CreateInstallmentPlanUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: CreateInstallmentPlanInput) {
     const total = new Prisma.Decimal(input.totalAmount);
 

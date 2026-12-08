@@ -1,9 +1,13 @@
+/**
+ * Responsabilidade deste módulo: fornece utilitários auxiliares desta área.
+ */
 import type { Transaction } from "@/modules/transactions/types/transaction";
 import type {
   DashboardFinancial,
   DashboardMonthData,
 } from "../components/TenantDashboard/dashboard.types";
 
+/** Implementa o comportamento exportado `sumTransactions` neste módulo. */
 function sumTransactions(
   transactions: Transaction[],
   type: "INCOME" | "EXPENSE",
@@ -13,6 +17,7 @@ function sumTransactions(
     .reduce((sum, item) => sum + Number(item.amount), 0);
 }
 
+/** Implementa o comportamento exportado `monthLabel` neste módulo. */
 function monthLabel(month: string): string {
   return new Intl.DateTimeFormat("pt-BR", {
     month: "short",

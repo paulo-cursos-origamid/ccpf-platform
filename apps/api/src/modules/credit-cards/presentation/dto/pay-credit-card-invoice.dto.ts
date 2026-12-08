@@ -10,6 +10,7 @@ import {
   MaxLength,
 } from 'class-validator';
 
+/** Encapsula a responsabilidade de Pay Credit Card Invoice Dto dentro da aplicação. */
 export class PayCreditCardInvoiceDto {
   @ApiProperty({ description: 'Conta bancária utilizada no pagamento.' })
   @IsString()

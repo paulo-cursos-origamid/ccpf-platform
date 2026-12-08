@@ -20,6 +20,7 @@ export interface FinancialObligationSettlementProps {
   reversedAt?: Date | null;
 }
 
+/** Representa Financial Obligation Settlement no domínio e concentra suas validações e alterações de estado. */
 export class FinancialObligationSettlementEntity {
   readonly id: string;
   readonly obligationId: string;
@@ -97,6 +98,7 @@ export class FinancialObligationSettlementEntity {
     return this._transactionId;
   }
 
+  /** Executa a operação link Transaction sobre o contexto informado. */
   linkTransaction(transactionId: string): void {
     if (this._transactionId || !transactionId.trim()) {
       throw new Error('A transaction can only be linked once to a settlement');
@@ -104,6 +106,7 @@ export class FinancialObligationSettlementEntity {
     this._transactionId = transactionId;
   }
 
+  /** Executa a operação to JSON sobre o contexto informado. */
   toJSON(): FinancialObligationSettlementProps & { settledAmount: string } {
     return {
       id: this.id,

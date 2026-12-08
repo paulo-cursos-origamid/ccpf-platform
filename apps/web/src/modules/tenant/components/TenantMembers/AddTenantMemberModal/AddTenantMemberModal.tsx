@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 "use client";
 
 import { useState } from "react";
@@ -16,6 +19,7 @@ import type { TenantRole } from "../../../types";
 
 import styles from "./AddTenantMemberModal.module.scss";
 
+/** Define o contrato de dados usado por `AddTenantMemberModalProps`. */
 interface AddTenantMemberModalProps {
   open: boolean;
   onClose: () => void;
@@ -40,6 +44,7 @@ const TENANT_MEMBER_ROLE_OPTIONS: Array<{
   },
 ];
 
+/** Componente React `AddTenantMemberModal` que renderiza a interface responsável por esta parte da tela. */
 export function AddTenantMemberModal({
   open,
   onClose,

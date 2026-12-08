@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import { forwardRef } from "react";
 
 import { cn } from "@/lib/utils";
@@ -6,6 +9,7 @@ import type { InputProps } from "./Input.types";
 
 import styles from "./Input.module.scss";
 
+/** Componente React `Input` que renderiza a interface responsável por esta parte da tela. */
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   (
     {

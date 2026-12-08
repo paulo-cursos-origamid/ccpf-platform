@@ -1,3 +1,4 @@
+/* Estilos locais de account details no módulo accounts, incluindo sua composição visual e estados próprios. */
 .container {
   width: 100%;
 }
@@ -277,6 +278,7 @@
   color: var(--text-error);
   font-size: var(--font-sm);
 }
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 768px) {
   .header {
     align-items: flex-start;
@@ -357,6 +359,7 @@
   cursor: not-allowed;
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 768px) {
   .memberInfo {
     align-items: flex-start;

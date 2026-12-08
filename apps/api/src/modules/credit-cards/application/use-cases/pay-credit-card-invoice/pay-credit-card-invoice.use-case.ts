@@ -4,6 +4,7 @@ import { FinancialPaymentMethod } from "../../../../accounts-payable-receivable/
 import { FinancialObligationRepository } from "../../../../accounts-payable-receivable/domain/repositories/financial-obligation.repository";
 import { SettleFinancialObligationUseCase } from "../../../../accounts-payable-receivable/application/use-cases/settle-financial-obligation/settle-financial-obligation.use-case";
 
+/** Dados recebidos pela operação Pay Credit Card Invoice. */
 export interface PayCreditCardInvoiceInput {
   paymentMethod: FinancialPaymentMethod;
   invoiceId: string;
@@ -18,6 +19,7 @@ export interface PayCreditCardInvoiceInput {
   description?: string;
 }
 
+/** Implementa o caso de uso Pay Credit Card Invoice, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class PayCreditCardInvoiceUseCase {
   constructor(
@@ -25,6 +27,7 @@ export class PayCreditCardInvoiceUseCase {
     private readonly settleObligation: SettleFinancialObligationUseCase,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: PayCreditCardInvoiceInput) {
     const obligation = await this.obligationRepository.findBySource(
       input.tenantId,

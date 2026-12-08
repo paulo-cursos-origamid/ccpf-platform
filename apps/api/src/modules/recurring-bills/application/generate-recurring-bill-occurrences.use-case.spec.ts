@@ -5,6 +5,7 @@ import { FinancialObligationRepository } from '../../accounts-payable-receivable
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 import { GenerateRecurringBillOccurrencesUseCase } from './generate-recurring-bill-occurrences.use-case';
 
+// Cenários de teste para GenerateRecurringBillOccurrencesUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('GenerateRecurringBillOccurrencesUseCase', () => {
   const tenantId = 'tenant-1';
   const userId = 'user-1';

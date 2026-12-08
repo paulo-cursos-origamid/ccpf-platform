@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: encapsula a lógica reutilizável de estado e integração desta área.
+ */
 import { useCallback, useEffect, useState } from "react";
 
 import { userService } from "../../services/user.service";
@@ -7,12 +10,14 @@ import type {
   ListUsersResponse,
 } from "../../types/user-list";
 
+/** Define o contrato de dados usado por `UseUsersState`. */
 interface UseUsersState {
   data: ListUsersResponse | null;
   loading: boolean;
   error: unknown;
 }
 
+/** Hook React `useUsers` que encapsula estado, efeitos ou consultas relacionadas à sua responsabilidade. */
 export function useUsers(query: ListUsersQuery = {}) {
   const [state, setState] = useState<UseUsersState>({
     data: null,

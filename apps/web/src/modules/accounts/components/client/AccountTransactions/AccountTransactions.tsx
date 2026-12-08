@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -13,6 +16,7 @@ import {
 
 import styles from "./AccountTransactions.module.scss";
 
+/** Define o tipo de dados usado por `MovementFilter`. */
 type MovementFilter = "ALL" | "INCOME" | "EXPENSE" | "TRANSFER";
 
 const PAGE_SIZE = 10;
@@ -22,20 +26,24 @@ const MONEY = new Intl.NumberFormat("pt-BR", {
   currency: "BRL",
 });
 
+/** Implementa o comportamento exportado `formatDate` neste módulo. */
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("pt-BR").format(new Date(value));
 }
 
+/** Implementa o comportamento exportado `formatAmount` neste módulo. */
 function formatAmount(value: number | string) {
   return MONEY.format(Number(value));
 }
 
+/** Implementa o comportamento exportado `getMovementLabel` neste módulo. */
 function getMovementLabel(item: FinancialHistoryItem) {
   if (item.operationType === "TRANSFER") return "Transferência";
   if (item.operationType === "CREDIT_CARD_INVOICE_PAYMENT") return "Pagamento de fatura";
   return item.direction === "INCOME" ? "Entrada" : "Saída";
 }
 
+/** Implementa o comportamento exportado `getAccountLabel` neste módulo. */
 function getAccountLabel(item: FinancialHistoryItem) {
   if (item.operationType === "TRANSFER") {
     return `${item.fromAccountName ?? "—"} → ${item.toAccountName ?? "—"}`;
@@ -44,10 +52,12 @@ function getAccountLabel(item: FinancialHistoryItem) {
   return item.accountName ?? "—";
 }
 
+/** Define o contrato de dados usado por `AccountTransactionsProps`. */
 interface AccountTransactionsProps {
   accounts: Account[];
 }
 
+/** Componente React `AccountTransactions` que renderiza a interface responsável por esta parte da tela. */
 export function AccountTransactions({ accounts }: AccountTransactionsProps) {
   const activeTenantId = useTenantStore((state) => state.activeTenantId);
 

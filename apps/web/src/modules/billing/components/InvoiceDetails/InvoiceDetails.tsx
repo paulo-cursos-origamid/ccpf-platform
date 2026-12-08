@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 "use client";
 
 import Link from "next/link";
@@ -18,6 +21,7 @@ import type { InvoiceStatus, Payment } from "../../types";
 
 import styles from "./InvoiceDetails.module.scss";
 
+/** Define o contrato de dados usado por `InvoiceDetailsProps`. */
 interface InvoiceDetailsProps {
   /**
    * Identificador da invoice exibida na página de detalhes.

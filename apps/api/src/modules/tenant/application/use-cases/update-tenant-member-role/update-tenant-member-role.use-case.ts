@@ -9,6 +9,7 @@ import { TenantMemberStatus } from '../../../domain/enums/tenant-member-status.e
 import { TenantRole } from '../../../domain/enums/tenant-role.enum';
 import { TenantMemberRepository } from '../../../domain/repositories/tenant-member.repository';
 
+/** Dados recebidos pela operação Update Tenant Member Role. */
 export interface UpdateTenantMemberRoleInput {
   tenantId: string;
   userId: string;
@@ -33,6 +34,7 @@ export class UpdateTenantMemberRoleUseCase {
     private readonly tenantMemberRepository: TenantMemberRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: UpdateTenantMemberRoleInput): Promise<void> {
     const currentMember = await this.tenantMemberRepository.findByTenantAndUser(
       input.tenantId,

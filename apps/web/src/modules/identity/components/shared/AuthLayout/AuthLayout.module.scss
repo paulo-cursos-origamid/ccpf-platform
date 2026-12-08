@@ -37,6 +37,7 @@
   justify-content: center;
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 600px) {
   .container {
     align-items: flex-start;

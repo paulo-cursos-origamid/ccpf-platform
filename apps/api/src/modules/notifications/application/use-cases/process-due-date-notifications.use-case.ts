@@ -5,6 +5,7 @@ import { NotificationSeverity } from '../../domain/enums/notification-severity.e
 import { NotificationType } from '../../domain/enums/notification-type.enum';
 import { CreateNotificationUseCase } from './create-notification.use-case';
 
+/** Implementa o caso de uso Process Due Date Notifications, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class ProcessDueDateNotificationsUseCase {
   private readonly logger = new Logger(ProcessDueDateNotificationsUseCase.name);
@@ -14,6 +15,7 @@ export class ProcessDueDateNotificationsUseCase {
     private readonly createNotification: CreateNotificationUseCase,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(): Promise<void> {
     const todayKey = this.dateKeyInTimeZone(new Date(), 'America/Sao_Paulo');
     const tomorrow = new Date(`${todayKey}T00:00:00.000Z`);

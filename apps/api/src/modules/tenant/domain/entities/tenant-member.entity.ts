@@ -5,6 +5,7 @@ import { TenantRole } from '../enums/tenant-role.enum';
 
 import { TenantMemberOrigin } from '../enums/tenant-member-origin.enum';
 
+/** Estrutura tipada usada pela aplicação para tenant Member Props. */
 export interface TenantMemberProps {
   id?: string;
   tenantId: string;

@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 "use client";
 
 import type { ChangeEvent } from "react";
@@ -30,6 +33,7 @@ export function TenantSelector() {
     (state) => state.setActiveTenantId,
   );
 
+  /** Atualiza o tenant ativo quando o usuário escolhe outra opção. */
   function handleChange(event: ChangeEvent<HTMLSelectElement>) {
     setActiveTenantId(event.target.value);
   }

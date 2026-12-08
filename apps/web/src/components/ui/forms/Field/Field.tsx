@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import { cn } from "@/lib/utils";
 
 import { Label } from "../Label";
@@ -6,6 +9,7 @@ import type { FieldProps } from "./Field.types";
 
 import styles from "./Field.module.scss";
 
+/** Componente React `Field` que renderiza a interface responsável por esta parte da tela. */
 export function Field({
   label,
   htmlFor,

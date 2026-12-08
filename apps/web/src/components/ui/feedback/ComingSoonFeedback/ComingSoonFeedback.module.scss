@@ -1,3 +1,4 @@
+/* Estilos locais de coming soon feedback, componente reutilizável da interface web. */
 .feedback {
   position: fixed;
   right: var(--spacing-lg);
@@ -92,6 +93,7 @@
   outline-offset: 2px;
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes comingSoonEnter {
   from {
     opacity: 0;
@@ -104,6 +106,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 600px) {
   .feedback {
     right: var(--spacing-md);

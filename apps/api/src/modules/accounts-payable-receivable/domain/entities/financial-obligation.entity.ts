@@ -206,6 +206,7 @@ export class FinancialObligationEntity {
     };
   }
 
+  /** Atualiza details preservando as regras da entidade. */
   updateDetails(props: {
     accountId: string | null;
     categoryId: string | null;
@@ -237,6 +238,7 @@ export class FinancialObligationEntity {
     this.touch();
   }
 
+  /** Executa a operação register Settlement sobre o contexto informado. */
   registerSettlement(settlement: FinancialObligationSettlementEntity): void {
     if (
       this._status !== FinancialObligationStatus.PENDING &&
@@ -271,12 +273,14 @@ export class FinancialObligationEntity {
     this.touch();
   }
 
+  /** Cancela a ocorrência, respeitando as regras de estado vigentes. */
   cancel(): void {
     this.ensurePending();
     this._status = FinancialObligationStatus.CANCELED;
     this.touch();
   }
 
+  /** Registra a liquidação da obrigação e atualiza seu estado. */
   settle(settledAt: Date): void {
     this.ensurePending();
     this._status = FinancialObligationStatus.SETTLED;
@@ -287,6 +291,7 @@ export class FinancialObligationEntity {
     this.touch();
   }
 
+  /** Executa a operação link Transaction sobre o contexto informado. */
   linkTransaction(transactionId: string): void {
     if (
       this._status !== FinancialObligationStatus.SETTLED ||

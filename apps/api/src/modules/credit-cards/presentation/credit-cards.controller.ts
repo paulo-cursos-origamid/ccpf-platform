@@ -37,6 +37,7 @@ import { GetCreditCardDashboardUseCase } from '../application/use-cases/get-cred
 import { GetCreditCardInvoiceUseCase } from '../application/use-cases/get-credit-card-invoice/get-credit-card-invoice.use-case';
 import { ListCreditCardInvoicesQueryDto } from './dto/list-credit-card-invoices-query.dto';
 
+/** Expõe os endpoints HTTP relacionados a Credit Cards e adapta requisições para os casos de uso. */
 @ApiTags('Credit Cards')
 @ApiBearerAuth('access-token')
 @ApiHeader({
@@ -61,6 +62,7 @@ export class CreditCardsController {
     private readonly getDashboard: GetCreditCardDashboardUseCase,
   ) {}
 
+  /** Cria a ocorrência a partir dos dados fornecidos e devolve a entidade resultante. */
   @Post()
   @ApiOperation({ summary: 'Cadastrar cartão de crédito' })
   create(
@@ -74,6 +76,7 @@ export class CreditCardsController {
     });
   }
 
+  /** Executa a operação list sobre o contexto informado. */
   @Get()
   @ApiOperation({ summary: 'Listar cartões de crédito do Espaço' })
   list(@CurrentTenant() tenant: TenantContext) {
@@ -83,6 +86,7 @@ export class CreditCardsController {
     });
   }
 
+  /** Obtém dashboard Data conforme o contexto informado. */
   @Get('dashboard')
   @ApiOperation({ summary: 'Consultar dashboard dos cartões de crédito' })
   getDashboardData(@CurrentTenant() tenant: TenantContext) {
@@ -91,6 +95,7 @@ export class CreditCardsController {
     });
   }
 
+  /** Lista invoices aplicando os filtros e critérios definidos. */
   @Get('invoices')
   @ApiOperation({ summary: 'Listar faturas e indicadores dos cartões' })
   listInvoices(
@@ -103,6 +108,7 @@ export class CreditCardsController {
     });
   }
 
+  /** Obtém invoice conforme o contexto informado. */
   @Get('invoices/:invoiceId')
   @ApiOperation({ summary: 'Consultar fatura, compras e parcelas' })
   getInvoice(
@@ -116,6 +122,7 @@ export class CreditCardsController {
     });
   }
 
+  /** Executa a operação get sobre o contexto informado. */
   @Get(':id')
   @ApiOperation({ summary: 'Consultar cartão de crédito' })
   get(@CurrentTenant() tenant: TenantContext, @Param('id') id: string) {
@@ -126,6 +133,7 @@ export class CreditCardsController {
     });
   }
 
+  /** Atualiza a ocorrência existente conforme os dados fornecidos. */
   @Patch(':id')
   @ApiOperation({ summary: 'Atualizar cartão de crédito' })
   update(
@@ -141,6 +149,7 @@ export class CreditCardsController {
     });
   }
 
+  /** Arquiva a ocorrência sem excluir seu histórico. */
   @Post(':id/archive')
   @ApiOperation({ summary: 'Arquivar cartão de crédito' })
   archive(@CurrentTenant() tenant: TenantContext, @Param('id') id: string) {
@@ -151,6 +160,7 @@ export class CreditCardsController {
     });
   }
 
+  /** Atualiza purchase Entry preservando as regras da entidade. */
   @Patch(':id/purchases/:purchaseId')
   @ApiOperation({
     summary: 'Corrigir valor e quantidade de parcelas de uma compra',
@@ -170,6 +180,7 @@ export class CreditCardsController {
     });
   }
 
+  /** Cria purchase Entry após validar os dados recebidos. */
   @Post(':id/purchases')
   @ApiOperation({ summary: 'Registrar compra no cartão de crédito' })
   createPurchaseEntry(
@@ -185,6 +196,7 @@ export class CreditCardsController {
     });
   }
 
+  /** Executa o pagamento e propaga os efeitos financeiros da operação. */
   @Post('invoices/:invoiceId/pay')
   @ApiOperation({ summary: 'Pagar fatura do cartão de crédito' })
   pay(

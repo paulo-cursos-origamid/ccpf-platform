@@ -14,10 +14,12 @@ import { NotificationRecipientRepository } from '../../domain/repositories/notif
 
 type PrismaNotification = Prisma.NotificationGetPayload<Record<string, never>>;
 
+/** Implementa o acesso persistente relacionado a Prisma Notification, encapsulando consultas e comandos. */
 @Injectable()
 export class PrismaNotificationRepository implements NotificationRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Cria a ocorrência a partir dos dados fornecidos e devolve a entidade resultante. */
   async create(notification: NotificationEntity): Promise<NotificationEntity> {
     const data = this.toCreateInput(notification);
 
@@ -39,6 +41,7 @@ export class PrismaNotificationRepository implements NotificationRepository {
     return this.toDomain(record);
   }
 
+  /** Executa a operação find Many By User Id sobre o contexto informado. */
   async findManyByUserId(
     userId: string,
     options: ListNotificationsOptions,
@@ -75,6 +78,7 @@ export class PrismaNotificationRepository implements NotificationRepository {
     };
   }
 
+  /** Executa a operação count Unread By User Id sobre o contexto informado. */
   async countUnreadByUserId(userId: string): Promise<number> {
     return this.prisma.notification.count({
       where: {
@@ -84,6 +88,7 @@ export class PrismaNotificationRepository implements NotificationRepository {
     });
   }
 
+  /** Executa a operação find By Id And User Id sobre o contexto informado. */
   async findByIdAndUserId(
     id: string,
     userId: string,
@@ -98,6 +103,7 @@ export class PrismaNotificationRepository implements NotificationRepository {
     return record ? this.toDomain(record) : null;
   }
 
+  /** Executa a operação save sobre o contexto informado. */
   async save(
     notification: NotificationEntity,
     userId: string,
@@ -131,6 +137,7 @@ export class PrismaNotificationRepository implements NotificationRepository {
     return this.toDomain(record);
   }
 
+  /** Executa a operação mark All As Read sobre o contexto informado. */
   async markAllAsRead(userId: string, readAt: Date): Promise<number> {
     const result = await this.prisma.notification.updateMany({
       where: {
@@ -146,6 +153,7 @@ export class PrismaNotificationRepository implements NotificationRepository {
     return result.count;
   }
 
+  /** Remove many By Ids And User Id conforme as regras de autorização e estado. */
   async deleteManyByIdsAndUserId(
     ids: string[],
     userId: string,
@@ -211,6 +219,7 @@ export class PrismaNotificationRepository implements NotificationRepository {
 export class PrismaNotificationRecipientRepository implements NotificationRecipientRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Executa a operação find User Ids By Permission sobre o contexto informado. */
   async findUserIdsByPermission(permissionCode: string): Promise<string[]> {
     const rows = await this.prisma.userPlatformRole.findMany({
       where: {

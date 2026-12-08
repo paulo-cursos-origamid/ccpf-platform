@@ -1,6 +1,7 @@
 import { PaymentMethod } from '../enums/payment-method.enum';
 import { PaymentStatus } from '../enums/payment-status.enum';
 
+/** Representa Payment no domínio e concentra suas validações e alterações de estado. */
 export class PaymentEntity {
   constructor(
     public readonly id: string,
@@ -32,17 +33,20 @@ export class PaymentEntity {
     return this.status === PaymentStatus.PAID;
   }
 
+  /** Executa a operação mark As Paid sobre o contexto informado. */
   markAsPaid(paidAt: Date = new Date()): void {
     this.status = PaymentStatus.PAID;
     this.paidAt = paidAt;
     this.updatedAt = paidAt;
   }
 
+  /** Executa a operação mark As Failed sobre o contexto informado. */
   markAsFailed(updatedAt: Date = new Date()): void {
     this.status = PaymentStatus.FAILED;
     this.updatedAt = updatedAt;
   }
 
+  /** Cancela a ocorrência, respeitando as regras de estado vigentes. */
   cancel(reason: string, updatedAt: Date = new Date()): void {
     const normalizedReason = reason.trim();
 

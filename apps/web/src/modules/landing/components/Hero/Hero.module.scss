@@ -1,3 +1,4 @@
+/* Estilos locais de hero no módulo landing, incluindo sua composição visual e estados próprios. */
 .hero {
   /* CCPF HERO THEME TOKENS */
   --hero-bg: var(--ccpf-color-background, #020617);
@@ -1060,6 +1061,7 @@
   .content h1 { font-size: clamp(2.8rem, 3.8vw, 4rem); }
   .benefits { gap: 15px; }
 }
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 1100px) {
   .hero { min-height: auto; }
   .container {
@@ -1076,6 +1078,7 @@
   .previewGlow { width: 100%; left: 0; }
   .preview::after { bottom: 0; left: 5%; width: 90%; }
 }
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 700px) {
   .container {
     width: calc(100% - 32px);
@@ -1099,11 +1102,13 @@
     margin-bottom: -320px;
   }
 }
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 480px) {
   .dashboard { transform: scale(0.39); margin-bottom: -425px; }
   .preview { min-height: 300px; }
   .socialProof { align-items: flex-start; flex-direction: column; }
 }
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (prefers-reduced-motion: reduce) {
   .primaryAction, .secondaryAction { transition: none; }
 }
@@ -1190,6 +1195,7 @@
   transform-origin: center center;
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (min-width: 1201px) {
   .hero,
   .container {
@@ -1201,6 +1207,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 1200px) and (min-width: 701px) {
   .hero,
   .container {
@@ -1219,6 +1226,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 700px) {
   .hero {
     min-height: 0;
@@ -1251,6 +1259,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 480px) {
   .dashboard {
     transform: scale(0.39);

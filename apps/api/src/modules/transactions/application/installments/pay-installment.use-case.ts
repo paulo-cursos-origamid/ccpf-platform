@@ -15,6 +15,7 @@ import { FinancialPaymentMethod } from "../../../accounts-payable-receivable/dom
 import { FinancialObligationRepository } from "../../../accounts-payable-receivable/domain/repositories/financial-obligation.repository";
 import { SettleFinancialObligationUseCase } from "../../../accounts-payable-receivable/application/use-cases/settle-financial-obligation/settle-financial-obligation.use-case";
 
+/** Dados recebidos pela operação Pay Installment. */
 export interface PayInstallmentInput {
   tenantId: string;
   userId: string;
@@ -30,6 +31,7 @@ export interface PayInstallmentInput {
   description?: string;
 }
 
+/** Implementa o caso de uso Pay Installment, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class PayInstallmentUseCase {
   constructor(
@@ -38,6 +40,7 @@ export class PayInstallmentUseCase {
     private readonly settleObligation: SettleFinancialObligationUseCase,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: PayInstallmentInput) {
     if (!input.paymentMethod) {
       throw new BadRequestException("Selecione uma forma de pagamento.");

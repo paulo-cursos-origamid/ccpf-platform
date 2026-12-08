@@ -92,6 +92,7 @@
   line-height: 1.6;
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 640px) {
   .heading {
     flex-direction: column;

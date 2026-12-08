@@ -1,6 +1,7 @@
 import { FinancialGoalEntity } from './financial-goal.entity';
 import { FinancialGoalStatus } from '../enums/financial-goal-status.enum';
 
+// Cenários de teste para FinancialGoalEntity; cobre comportamentos e exceções relevantes da unidade.
 describe('FinancialGoalEntity', () => {
   const createGoal = (
     overrides: Partial<

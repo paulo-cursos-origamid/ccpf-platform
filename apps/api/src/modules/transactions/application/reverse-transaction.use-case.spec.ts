@@ -2,6 +2,7 @@ import { ConflictException, NotFoundException } from '@nestjs/common';
 import { LedgerEntryType, LedgerReferenceType, Prisma } from '@prisma/client';
 import { ReverseTransactionUseCase } from './reverse-transaction.use-case';
 
+// Cenários de teste para ReverseTransactionUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('ReverseTransactionUseCase', () => {
   const input = { id: 'transaction-1', tenantId: 'tenant-1', userId: 'user-1' };
   const transaction = {

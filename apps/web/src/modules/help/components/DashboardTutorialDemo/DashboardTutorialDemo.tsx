@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 "use client";
 
 import { useState } from "react";
@@ -37,6 +40,7 @@ const cardExpenses = [
   { month: "Dez", total: 1540 },
 ];
 
+/** Implementa o comportamento exportado `currentMonth` neste módulo. */
 function currentMonth(): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Sao_Paulo",
@@ -50,6 +54,7 @@ function currentMonth(): string {
   return `${year}-${month}`;
 }
 
+/** Implementa o comportamento exportado `shiftMonth` neste módulo. */
 function shiftMonth(month: string, offset: number): string {
   const [year, monthNumber] = month.split("-").map(Number);
   const date = new Date(Date.UTC(year, monthNumber - 1 + offset, 1));
@@ -57,6 +62,7 @@ function shiftMonth(month: string, offset: number): string {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
+/** Implementa o comportamento exportado `monthLabel` neste módulo. */
 function monthLabel(month: string): string {
   const [year, monthNumber] = month.split("-").map(Number);
 
@@ -67,6 +73,7 @@ function monthLabel(month: string): string {
   }).format(new Date(Date.UTC(year, monthNumber - 1, 1)));
 }
 
+/** Implementa o comportamento exportado `buildFinancialData` neste módulo. */
 function buildFinancialData(selectedMonth: string): DashboardFinancial {
   const monthNumber = Number(selectedMonth.slice(5, 7));
   const variation = 0.92 + (monthNumber % 5) * 0.04;
@@ -102,6 +109,7 @@ function buildFinancialData(selectedMonth: string): DashboardFinancial {
   };
 }
 
+/** Implementa o comportamento exportado `formatCurrency` neste módulo. */
 function formatCurrency(value: number): string {
   return new Intl.NumberFormat("pt-BR", {
     style: "currency",

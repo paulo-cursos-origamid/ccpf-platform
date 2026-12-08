@@ -11,6 +11,7 @@ import type { TenantContext } from '../../tenant/presentation';
 import { SubscriptionAccessGuard } from '../../billing/presentation/guards/subscription-access.guard';
 import { GetFinancialProjectionUseCase } from '../application/get-financial-projection.use-case';
 
+/** Expõe os endpoints HTTP relacionados a Financial Projection e adapta requisições para os casos de uso. */
 @ApiTags('Financial Projection')
 @ApiBearerAuth('access-token')
 @ApiHeader({
@@ -23,6 +24,7 @@ import { GetFinancialProjectionUseCase } from '../application/get-financial-proj
 export class FinancialProjectionController {
   constructor(private readonly projection: GetFinancialProjectionUseCase) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   @Get()
   @ApiOperation({
     summary: 'Consultar projeção financeira dos próximos 12 meses',

@@ -7,6 +7,7 @@ import { PaymentStatus } from '../../domain/enums/payment-status.enum';
 import { PaymentRepository } from '../../domain/repositories/payment.repository';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service';
 
+/** Implementa o acesso persistente relacionado a Prisma Payment, encapsulando consultas e comandos. */
 @Injectable()
 export class PrismaPaymentRepository implements PaymentRepository {
   constructor(
@@ -14,6 +15,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
     private readonly prisma: PrismaService | Prisma.TransactionClient,
   ) {}
 
+  /** Cria a ocorrência a partir dos dados fornecidos e devolve a entidade resultante. */
   async create(payment: PaymentEntity): Promise<PaymentEntity> {
     const created = await this.prisma.payment.create({
       data: {
@@ -43,6 +45,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
     return this.toDomain(created);
   }
 
+  /** Executa a operação find By Id sobre o contexto informado. */
   async findById(id: string): Promise<PaymentEntity | null> {
     const payment = await this.prisma.payment.findUnique({
       where: { id },
@@ -51,6 +54,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
     return payment ? this.toDomain(payment) : null;
   }
 
+  /** Executa a operação find By Reference sobre o contexto informado. */
   async findByReference(reference: string): Promise<PaymentEntity | null> {
     const payment = await this.prisma.payment.findUnique({
       where: { reference },
@@ -59,6 +63,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
     return payment ? this.toDomain(payment) : null;
   }
 
+  /** Executa a operação find By Installment sobre o contexto informado. */
   async findByInstallment(installmentId: string): Promise<PaymentEntity[]> {
     const payments = await this.prisma.payment.findMany({
       where: { installmentId },
@@ -68,6 +73,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
     return payments.map((payment) => this.toDomain(payment));
   }
 
+  /** Atualiza a ocorrência existente conforme os dados fornecidos. */
   async update(payment: PaymentEntity): Promise<PaymentEntity> {
     const updated = await this.prisma.payment.update({
       where: { id: payment.id },

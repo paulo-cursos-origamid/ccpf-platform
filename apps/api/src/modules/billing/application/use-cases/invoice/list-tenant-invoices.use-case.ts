@@ -14,6 +14,7 @@ import { InvoiceRepository } from '../../../domain/repositories/invoice.reposito
 export class ListTenantInvoicesUseCase {
   constructor(private readonly invoiceRepository: InvoiceRepository) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(tenantId: string): Promise<InvoiceEntity[]> {
     return this.invoiceRepository.findByTenant(tenantId);
   }

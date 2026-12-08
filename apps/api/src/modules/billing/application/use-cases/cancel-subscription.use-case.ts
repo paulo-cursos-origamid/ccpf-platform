@@ -34,6 +34,7 @@ export class CancelSubscriptionUseCase {
     private readonly billingUnitOfWork: BillingUnitOfWork,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: CancelSubscriptionInput): Promise<SubscriptionEntity> {
     const currentMember = await this.tenantMemberRepository.findByTenantAndUser(
       input.tenantId,

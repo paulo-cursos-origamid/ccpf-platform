@@ -28,6 +28,7 @@ export class PlanEntity {
     return this.isPublic && this.isActive;
   }
 
+  /** Avalia a condição relacionada a feature. */
   hasFeature(feature: PlanFeatureCode): boolean {
     return this.features.includes(feature);
   }

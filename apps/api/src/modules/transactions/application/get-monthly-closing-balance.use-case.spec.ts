@@ -2,6 +2,7 @@ import { LedgerEntryType, Prisma } from '@prisma/client';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 import { GetMonthlyClosingBalanceUseCase } from './get-monthly-closing-balance.use-case';
 
+// Cenários de teste para GetMonthlyClosingBalanceUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('GetMonthlyClosingBalanceUseCase', () => {
   let useCase: GetMonthlyClosingBalanceUseCase;
   let groupBy: jest.Mock;

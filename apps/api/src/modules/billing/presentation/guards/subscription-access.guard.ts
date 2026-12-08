@@ -30,6 +30,7 @@ export class SubscriptionAccessGuard implements CanActivate {
     private readonly subscriptionLifecycleService: SubscriptionLifecycleService,
   ) {}
 
+  /** Avalia a condição relacionada a activate. */
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<TenantRequest>();
 

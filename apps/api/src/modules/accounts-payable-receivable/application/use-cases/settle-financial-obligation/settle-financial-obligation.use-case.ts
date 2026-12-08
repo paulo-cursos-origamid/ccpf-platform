@@ -6,6 +6,7 @@ import { FinancialPaymentMethod } from '../../../domain/enums/financial-payment-
 import { FinancialObligationRepository } from '../../../domain/repositories/financial-obligation.repository';
 import { FinancialObligationsApplicationService } from '../../financial-obligations-application.service';
 
+/** Dados recebidos pela operação Settle Financial Obligation. */
 export interface SettleFinancialObligationInput {
   id: string;
   tenantId: string;
@@ -21,6 +22,7 @@ export interface SettleFinancialObligationInput {
   description?: string;
 }
 
+/** Implementa o caso de uso Settle Financial Obligation, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class SettleFinancialObligationUseCase {
   constructor(
@@ -28,6 +30,7 @@ export class SettleFinancialObligationUseCase {
     private readonly obligations: FinancialObligationsApplicationService,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: SettleFinancialObligationInput) {
     if (!input.paymentMethod) {
       throw new BadRequestException('Selecione uma forma de pagamento.');

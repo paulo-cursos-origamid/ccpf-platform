@@ -1,7 +1,11 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import styles from "../ChartBackground.module.scss";
 
 import { CHART_POINTS } from "../chart.points";
 
+/** Componente React `ChartPoints` que renderiza a interface responsável por esta parte da tela. */
 export function ChartPoints() {
   return (
     <>
