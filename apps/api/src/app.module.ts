@@ -17,6 +17,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { FinancialGoalsModule } from './modules/financial-goals/financial-goals.module';
 import { AccountsPayableReceivableModule } from './modules/accounts-payable-receivable/accounts-payable-receivable.module';
 import { CreditCardsModule } from './modules/credit-cards/credit-cards.module';
+import { VehiclesModule } from './modules/vehicles/vehicles.module';
 import { HealthController } from './presentation/health.controller';
 
 /** Registra e conecta os componentes Nest associados ao módulo App. */
@@ -40,6 +41,7 @@ import { HealthController } from './presentation/health.controller';
     FinancialGoalsModule,
     AccountsPayableReceivableModule,
     CreditCardsModule,
+    VehiclesModule,
   ],
   controllers: [HealthController],
   providers: [],

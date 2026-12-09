@@ -1,0 +1,195 @@
+/**
+ * Contratos do domínio Veículos.
+ *
+ * Os enums espelham o Prisma para manter os valores enviados à API consistentes.
+ * Valores monetários e decimais aceitam string porque o Prisma serializa Decimal
+ * como texto nas respostas JSON.
+ */
+
+export type VehicleType =
+  | "CAR" | "MOTORCYCLE" | "UTILITY" | "TRUCK" | "BUS" | "OTHER";
+
+export type VehicleFuelType =
+  | "GASOLINE" | "ETHANOL" | "FLEX" | "DIESEL"
+  | "GNV" | "ELECTRIC" | "HYBRID" | "OTHER";
+
+export type VehicleTransmission =
+  | "MANUAL" | "AUTOMATIC" | "CVT" | "SEMI_AUTOMATIC" | "OTHER";
+
+export type VehicleOperationType =
+  | "FUELING" | "MAINTENANCE" | "EXPENSE" | "OTHER";
+
+export type VehicleMaintenanceType =
+  | "MECHANICAL" | "ELECTRICAL" | "TIRE_SHOP" | "BODYWORK_PAINT"
+  | "OIL_CHANGE" | "ALIGNMENT_BALANCING" | "BRAKES" | "SUSPENSION"
+  | "ENGINE" | "AIR_CONDITIONING" | "PREVENTIVE_INSPECTION"
+  | "GLASS_ACCESSORIES" | "CLEANING" | "DOCUMENTATION" | "OTHER";
+
+export type VehicleExpenseCategory =
+  | "IPVA" | "LICENSING" | "INSURANCE" | "PARKING"
+  | "TOLL" | "WASHING" | "FINE" | "OTHER";
+
+export type VehicleOperationStatus =
+  | "SCHEDULED" | "IN_PROGRESS" | "COMPLETED" | "CANCELED";
+
+export type VehicleFinancialStatus =
+  | "NOT_APPLICABLE" | "PENDING" | "PAID" | "REVERSED";
+
+export type DecimalValue = string | number;
+
+export interface Vehicle {
+  id: string;
+  tenantId: string;
+  name: string;
+  plate: string;
+  brand: string;
+  model: string;
+  version: string | null;
+  manufactureYear: number | null;
+  modelYear: number | null;
+  color: string | null;
+  type: VehicleType;
+  fuelType: VehicleFuelType;
+  transmission: VehicleTransmission | null;
+  renavam: string | null;
+  chassis: string | null;
+  currentOdometer: number;
+  acquisitionDate: string | null;
+  acquisitionValue: DecimalValue | null;
+  ipvaDueDate: string | null;
+  licensingDueDate: string | null;
+  insuranceDueDate: string | null;
+  responsible: string | null;
+  notes: string | null;
+  active: boolean;
+  deletedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface VehicleOperation {
+  id: string;
+  tenantId: string;
+  vehicleId: string;
+  userId: string;
+  type: VehicleOperationType;
+  status: VehicleOperationStatus;
+  financialStatus: VehicleFinancialStatus;
+  date: string;
+  dueDate?: string | null;
+  odometer: number | null;
+  title: string;
+  description: string | null;
+  amount: DecimalValue | null;
+  liters: DecimalValue | null;
+  pricePerLiter: DecimalValue | null;
+  fullTank: boolean | null;
+  station: string | null;
+  maintenanceType: VehicleMaintenanceType | null;
+  workshop: string | null;
+  partsCost: DecimalValue | null;
+  laborCost: DecimalValue | null;
+  nextMaintenanceDate: string | null;
+  nextMaintenanceOdometer: number | null;
+  warrantyUntil: string | null;
+  expenseCategory: VehicleExpenseCategory | null;
+  transactionId: string | null;
+  transaction?: {
+    id: string;
+    accountId: string | null;
+    categoryId: string | null;
+    amount: DecimalValue;
+    paymentMethod: string;
+    date: string;
+  } | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface VehicleWithOperations extends Vehicle {
+  operations: VehicleOperation[];
+}
+
+export interface VehicleDashboard {
+  referenceMonth: string;
+  summary: {
+    activeVehicles: number;
+    totalVehicles: number;
+    monthlyPaidTotal: DecimalValue;
+    monthlyFuelingTotal: DecimalValue;
+    monthlyMaintenanceTotal: DecimalValue;
+    monthlyOtherTotal: DecimalValue;
+    monthlyPendingAmount: DecimalValue;
+    monthlyPaidOperationCount: number;
+    monthlyFuelingLiters: DecimalValue;
+    averageConsumption: DecimalValue | null;
+  };
+  monthlyExpenses: Array<{
+    referenceMonth: string;
+    totalAmount: DecimalValue;
+    fuelingAmount: DecimalValue;
+    maintenanceAmount: DecimalValue;
+    otherAmount: DecimalValue;
+  }>;
+  recentOperations: Array<{
+    id: string;
+    vehicle: { id: string; name: string; plate: string };
+    type: VehicleOperationType;
+    status: VehicleOperationStatus;
+    financialStatus: VehicleFinancialStatus;
+    date: string;
+    title: string;
+    amount: DecimalValue | null;
+  }>;
+}
+
+export interface CreateVehicleInput {
+  name: string;
+  plate: string;
+  brand: string;
+  model: string;
+  version?: string;
+  manufactureYear?: number;
+  modelYear?: number;
+  color?: string;
+  type?: VehicleType;
+  fuelType?: VehicleFuelType;
+  transmission?: VehicleTransmission;
+  renavam?: string;
+  chassis?: string;
+  currentOdometer?: number;
+  acquisitionValue?: number;
+  acquisitionDate?: string;
+  responsible?: string;
+  notes?: string;
+}
+
+export type UpdateVehicleInput = Partial<CreateVehicleInput>;
+
+export interface CreateVehicleOperationInput {
+  vehicleId: string;
+  type: VehicleOperationType;
+  title: string;
+  date: string;
+  dueDate?: string;
+  status?: VehicleOperationStatus;
+  odometer?: number;
+  description?: string;
+  amount?: number;
+  liters?: number;
+  pricePerLiter?: number;
+  fullTank?: boolean;
+  station?: string;
+  maintenanceType?: VehicleMaintenanceType;
+  workshop?: string;
+  partsCost?: number;
+  laborCost?: number;
+  nextMaintenanceDate?: string;
+  nextMaintenanceOdometer?: number;
+  warrantyUntil?: string;
+  expenseCategory?: VehicleExpenseCategory;
+  accountId?: string;
+  categoryId?: string;
+  subCategoryId?: string;
+  paymentMethod?: "CASH" | "PIX" | "BANK_SLIP" | "DEBIT_CARD";
+}

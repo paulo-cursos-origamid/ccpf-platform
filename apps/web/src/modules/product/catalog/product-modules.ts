@@ -229,7 +229,7 @@ export const productModules: ProductModule[] = [
     icon: Car,
     href: "/dashboard/vehicles",
     feature: "VEHICLES",
-    implemented: false,
+    implemented: true,
     tenantRequired: true,
   },
 

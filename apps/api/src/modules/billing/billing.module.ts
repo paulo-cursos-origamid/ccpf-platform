@@ -27,6 +27,7 @@ import { AssignSystemOwnerPlanUseCase } from './application/use-cases/assign-sys
 
 import { BillingController } from './presentation/controllers/billing.controller';
 import { SubscriptionAccessGuard } from './presentation/guards/subscription-access.guard';
+import { PlanFeatureGuard } from './presentation/guards/plan-feature.guard';
 
 import { PlanRepository } from './domain/repositories/plan.repository';
 import { PlanPriceRepository } from './domain/repositories/plan-price.repository';
@@ -82,6 +83,7 @@ import { PrismaSubscriptionRepository } from './infrastructure/persistence/prism
     BillingDateService,
     ManualPaymentInstrumentService,
     SubscriptionAccessGuard,
+    PlanFeatureGuard,
 
     {
       provide: PlanRepository,
@@ -144,6 +146,7 @@ import { PrismaSubscriptionRepository } from './infrastructure/persistence/prism
     SubscriptionLifecycleService,
     SubscriptionLifecycleApplicationService,
     SubscriptionAccessGuard,
+    PlanFeatureGuard,
   ],
 })
 export class BillingModule {}

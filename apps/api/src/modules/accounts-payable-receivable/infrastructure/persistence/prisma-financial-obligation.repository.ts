@@ -130,6 +130,8 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
               in: [
                 PrismaFinancialObligationSourceType.CREDIT_CARD_INVOICE,
                 PrismaFinancialObligationSourceType.RECURRING_BILL_OCCURRENCE,
+                PrismaFinancialObligationSourceType.INSTALLMENT,
+                PrismaFinancialObligationSourceType.VEHICLE_OPERATION,
               ],
             },
             tenant: {
@@ -155,7 +157,8 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
     const accessFilter =
       sourceType === FinancialObligationSourceType.CREDIT_CARD_INVOICE ||
       sourceType === FinancialObligationSourceType.RECURRING_BILL_OCCURRENCE ||
-      sourceType === FinancialObligationSourceType.INSTALLMENT
+      sourceType === FinancialObligationSourceType.INSTALLMENT ||
+      sourceType === FinancialObligationSourceType.VEHICLE_OPERATION
         ? {
             tenant: {
               members: {
@@ -206,6 +209,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
                 PrismaFinancialObligationSourceType.CREDIT_CARD_INVOICE,
                 PrismaFinancialObligationSourceType.RECURRING_BILL_OCCURRENCE,
                 PrismaFinancialObligationSourceType.INSTALLMENT,
+                PrismaFinancialObligationSourceType.VEHICLE_OPERATION,
               ],
             },
             tenant: {
@@ -261,6 +265,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
                 PrismaFinancialObligationSourceType.CREDIT_CARD_INVOICE,
                 PrismaFinancialObligationSourceType.RECURRING_BILL_OCCURRENCE,
                 PrismaFinancialObligationSourceType.INSTALLMENT,
+                PrismaFinancialObligationSourceType.VEHICLE_OPERATION,
               ],
             },
           tenant: {
@@ -524,8 +529,14 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
           }
 
           const isCardInvoice = current.sourceType === 'CREDIT_CARD_INVOICE';
+          const isVehicleOperation =
+            current.sourceType === 'VEHICLE_OPERATION';
+
+          // Operações de veículos não possuem conta de referência obrigatória;
+          // a conta é escolhida no momento em que a obrigação é liquidada.
           const allowsAlternativeAccount =
             isCardInvoice ||
+            isVehicleOperation ||
             current.sourceType === 'RECURRING_BILL_OCCURRENCE' ||
             current.sourceType === 'INSTALLMENT';
 
@@ -807,6 +818,36 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
             throw new ConflictException(
               'O compromisso foi alterado durante a liquidação. Tente novamente.',
             );
+          }
+
+          // O veículo só é marcado como pago quando a obrigação inteira
+          // estiver liquidada. Pagamentos parciais mantêm o status PENDING.
+          if (
+            isVehicleOperation &&
+            currentObligation.status === PrismaFinancialObligationStatus.SETTLED
+          ) {
+            if (!current.sourceId) {
+              throw new ConflictException(
+                'A obrigação não possui uma operação de veículo associada.',
+              );
+            }
+
+            const updatedVehicleOperation = await tx.vehicleOperation.updateMany({
+              where: {
+                id: current.sourceId,
+                tenantId: current.tenantId,
+                financialStatus: 'PENDING',
+              },
+              data: {
+                financialStatus: 'PAID',
+              },
+            });
+
+            if (updatedVehicleOperation.count !== 1) {
+              throw new ConflictException(
+                'Não foi possível atualizar o status financeiro da operação do veículo.',
+              );
+            }
           }
 
           if (

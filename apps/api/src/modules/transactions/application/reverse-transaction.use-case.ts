@@ -129,6 +129,135 @@ export class ReverseTransactionUseCase {
           throw new ConflictException('A transação já foi alterada.');
         }
 
+        // Mantém o histórico do veículo sincronizado com o estorno financeiro.
+        await tx.vehicleOperation.updateMany({
+          where: {
+            tenantId: input.tenantId,
+            transactionId: transaction.id,
+            financialStatus: 'PAID',
+          },
+          data: { financialStatus: 'REVERSED' },
+        });
+
+        // Recalcula a obrigação de veículo quando uma de suas liquidações é estornada.
+        // O histórico da liquidação permanece preservado, mas deixa de compor o total pago.
+        const vehicleSettlement =
+          await tx.financialObligationSettlement.findFirst({
+            where: {
+              tenantId: input.tenantId,
+              transactionId: transaction.id,
+              reversedAt: null,
+              obligation: {
+                sourceType: 'VEHICLE_OPERATION',
+              },
+            },
+            select: {
+              id: true,
+              obligation: {
+                select: {
+                  id: true,
+                  amount: true,
+                  sourceId: true,
+                },
+              },
+            },
+          });
+
+        if (vehicleSettlement) {
+          const reversedSettlement =
+            await tx.financialObligationSettlement.updateMany({
+              where: {
+                id: vehicleSettlement.id,
+                tenantId: input.tenantId,
+                reversedAt: null,
+              },
+              data: { reversedAt: new Date() },
+            });
+
+          if (reversedSettlement.count !== 1) {
+            throw new ConflictException(
+              'Não foi possível reverter a liquidação da operação do veículo.',
+            );
+          }
+
+          const activeSettlements =
+            await tx.financialObligationSettlement.findMany({
+              where: {
+                tenantId: input.tenantId,
+                obligationId: vehicleSettlement.obligation.id,
+                reversedAt: null,
+              },
+              select: {
+                principalAmount: true,
+                settledAt: true,
+              },
+              orderBy: { settledAt: 'desc' },
+            });
+
+          const settledPrincipal = activeSettlements.reduce(
+            (total, item) => total.plus(item.principalAmount),
+            new Prisma.Decimal(0),
+          );
+          const obligationAmount = new Prisma.Decimal(
+            vehicleSettlement.obligation.amount,
+          );
+
+          const nextStatus = settledPrincipal.isZero()
+            ? 'PENDING'
+            : settledPrincipal.greaterThanOrEqualTo(obligationAmount)
+              ? 'SETTLED'
+              : 'PARTIALLY_SETTLED';
+
+          const updatedObligation =
+            await tx.financialObligation.updateMany({
+              where: {
+                id: vehicleSettlement.obligation.id,
+                tenantId: input.tenantId,
+              },
+              data: {
+                status: nextStatus,
+                settledAt:
+                  nextStatus === 'SETTLED'
+                    ? activeSettlements[0]?.settledAt ?? null
+                    : null,
+              },
+            });
+
+          if (updatedObligation.count !== 1) {
+            throw new ConflictException(
+              'Não foi possível atualizar a obrigação da operação do veículo.',
+            );
+          }
+
+          if (!vehicleSettlement.obligation.sourceId) {
+            throw new ConflictException(
+              'A obrigação não possui uma operação de veículo associada.',
+            );
+          }
+
+          // A operação só permanece PAID se ainda houver liquidações suficientes
+          // para quitar integralmente a obrigação após o estorno.
+          const updatedVehicleOperation =
+            await tx.vehicleOperation.updateMany({
+              where: {
+                id: vehicleSettlement.obligation.sourceId,
+                tenantId: input.tenantId,
+                financialStatus: {
+                  in: ['PENDING', 'PAID'],
+                },
+              },
+              data: {
+                financialStatus:
+                  nextStatus === 'SETTLED' ? 'PAID' : 'PENDING',
+              },
+            });
+
+          if (updatedVehicleOperation.count !== 1) {
+            throw new ConflictException(
+              'Não foi possível sincronizar o status financeiro da operação do veículo.',
+            );
+          }
+        }
 
         // Reabre o vencimento recorrente vinculado à transação.
         const recurringOccurrence =

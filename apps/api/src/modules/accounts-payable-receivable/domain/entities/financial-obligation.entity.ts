@@ -312,13 +312,23 @@ export class FinancialObligationEntity {
     const isRecurringOccurrence =
       this._sourceType === FinancialObligationSourceType.RECURRING_BILL_OCCURRENCE;
 
-    if (!isCardInvoice && !isRecurringOccurrence && !accountId) {
+    const isVehicleOperation =
+      this._sourceType === FinancialObligationSourceType.VEHICLE_OPERATION;
+
+    // A conta de pagamento é escolhida na liquidação de obrigações
+    // recorrentes, de cartões e de veículos, não na criação da obrigação.
+    if (
+      !isCardInvoice &&
+      !isRecurringOccurrence &&
+      !isVehicleOperation &&
+      !accountId
+    ) {
       throw new Error('Financial obligation account is required');
     }
 
-    if (isCardInvoice && accountId) {
+    if ((isCardInvoice || isVehicleOperation) && accountId) {
       throw new Error(
-        'Credit card invoice obligations cannot reference a bank account',
+        'This financial obligation source cannot reference a bank account',
       );
     }
   }

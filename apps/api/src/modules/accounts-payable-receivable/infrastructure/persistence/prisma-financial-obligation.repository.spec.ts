@@ -190,7 +190,7 @@ describe('PrismaFinancialObligationRepository', () => {
           },
           {
             sourceType: {
-              in: ['CREDIT_CARD_INVOICE', 'RECURRING_BILL_OCCURRENCE'],
+              in: ['CREDIT_CARD_INVOICE', 'RECURRING_BILL_OCCURRENCE', 'INSTALLMENT', 'VEHICLE_OPERATION'],
             },
             tenant: {
               members: {
@@ -224,7 +224,7 @@ describe('PrismaFinancialObligationRepository', () => {
           OR: expect.arrayContaining([
             expect.objectContaining({
               sourceType: {
-                in: ['CREDIT_CARD_INVOICE', 'RECURRING_BILL_OCCURRENCE', 'INSTALLMENT'],
+                in: ['CREDIT_CARD_INVOICE', 'RECURRING_BILL_OCCURRENCE', 'INSTALLMENT', 'VEHICLE_OPERATION'],
               },
               tenant: {
                 members: {
@@ -287,6 +287,38 @@ describe('PrismaFinancialObligationRepository', () => {
         tenantId: 'tenant-1',
         sourceType: 'INSTALLMENT',
         sourceId: 'installment-1',
+        tenant: {
+          members: {
+            some: { userId: 'user-1', status: 'ACTIVE' },
+          },
+        },
+      },
+      include: { settlements: true },
+    });
+  });
+
+  it('finds a vehicle operation obligation using active Tenant membership', async () => {
+    prisma.financialObligation.findFirst.mockResolvedValue(
+      rawObligation({
+        accountId: null,
+        sourceType: 'VEHICLE_OPERATION',
+        sourceId: 'vehicle-operation-1',
+      }),
+    );
+
+    const result = await repository.findBySource(
+      'tenant-1',
+      'user-1',
+      FinancialObligationSourceType.VEHICLE_OPERATION,
+      'vehicle-operation-1',
+    );
+
+    expect(result?.sourceId).toBe('vehicle-operation-1');
+    expect(prisma.financialObligation.findFirst).toHaveBeenCalledWith({
+      where: {
+        tenantId: 'tenant-1',
+        sourceType: 'VEHICLE_OPERATION',
+        sourceId: 'vehicle-operation-1',
         tenant: {
           members: {
             some: { userId: 'user-1', status: 'ACTIVE' },
@@ -862,7 +894,7 @@ describe('PrismaFinancialObligationRepository', () => {
           OR: expect.arrayContaining([
             expect.objectContaining({
               sourceType: {
-                in: ["CREDIT_CARD_INVOICE", "RECURRING_BILL_OCCURRENCE", "INSTALLMENT"],
+                in: ["CREDIT_CARD_INVOICE", "RECURRING_BILL_OCCURRENCE", "INSTALLMENT", "VEHICLE_OPERATION"],
               },
               tenant: {
                 members: {

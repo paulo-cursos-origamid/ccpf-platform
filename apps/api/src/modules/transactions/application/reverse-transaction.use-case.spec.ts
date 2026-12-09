@@ -45,8 +45,12 @@ describe('ReverseTransactionUseCase', () => {
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
       },
       financialObligationSettlement: {
+        findFirst: jest.fn().mockResolvedValue(null),
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
         findMany: jest.fn().mockResolvedValue([]),
+      },
+      vehicleOperation: {
+        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
       },
       installment: {
         findFirst: jest.fn().mockResolvedValue(null),
@@ -262,6 +266,116 @@ describe('ReverseTransactionUseCase', () => {
         status: 'PARTIALLY_SETTLED',
         settledAt: null,
       },
+    });
+  });
+
+  it('reabre a obrigação de veículo quando a última liquidação é estornada', async () => {
+    tx.financialObligationSettlement.findFirst.mockResolvedValue({
+      id: 'vehicle-settlement-1',
+      obligation: {
+        id: 'vehicle-obligation-1',
+        amount: new Prisma.Decimal('125.50'),
+        sourceId: 'vehicle-operation-1',
+      },
+    });
+
+    await useCase.execute(input);
+
+    expect(tx.financialObligationSettlement.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'vehicle-settlement-1',
+        tenantId: input.tenantId,
+        reversedAt: null,
+      },
+      data: { reversedAt: expect.any(Date) },
+    });
+    expect(tx.financialObligationSettlement.findMany).toHaveBeenCalledWith({
+      where: {
+        tenantId: input.tenantId,
+        obligationId: 'vehicle-obligation-1',
+        reversedAt: null,
+      },
+      select: { principalAmount: true, settledAt: true },
+      orderBy: { settledAt: 'desc' },
+    });
+    expect(tx.financialObligation.updateMany).toHaveBeenCalledWith({
+      where: { id: 'vehicle-obligation-1', tenantId: input.tenantId },
+      data: { status: 'PENDING', settledAt: null },
+    });
+    expect(tx.vehicleOperation.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'vehicle-operation-1',
+        tenantId: input.tenantId,
+        financialStatus: { in: ['PENDING', 'PAID'] },
+      },
+      data: { financialStatus: 'PENDING' },
+    });
+  });
+
+  it('mantém a operação de veículo pendente quando ainda há liquidação parcial', async () => {
+    tx.financialObligationSettlement.findFirst.mockResolvedValue({
+      id: 'vehicle-settlement-1',
+      obligation: {
+        id: 'vehicle-obligation-1',
+        amount: new Prisma.Decimal('125.50'),
+        sourceId: 'vehicle-operation-1',
+      },
+    });
+    tx.financialObligationSettlement.findMany.mockResolvedValue([
+      {
+        principalAmount: new Prisma.Decimal('50.00'),
+        settledAt: new Date('2026-12-01T12:00:00.000Z'),
+      },
+    ]);
+
+    await useCase.execute(input);
+
+    expect(tx.financialObligation.updateMany).toHaveBeenCalledWith({
+      where: { id: 'vehicle-obligation-1', tenantId: input.tenantId },
+      data: { status: 'PARTIALLY_SETTLED', settledAt: null },
+    });
+    expect(tx.vehicleOperation.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'vehicle-operation-1',
+        tenantId: input.tenantId,
+        financialStatus: { in: ['PENDING', 'PAID'] },
+      },
+      data: { financialStatus: 'PENDING' },
+    });
+  });
+
+  it('mantém a operação de veículo paga quando o principal restante quita a obrigação', async () => {
+    tx.financialObligationSettlement.findFirst.mockResolvedValue({
+      id: 'vehicle-settlement-1',
+      obligation: {
+        id: 'vehicle-obligation-1',
+        amount: new Prisma.Decimal('125.50'),
+        sourceId: 'vehicle-operation-1',
+      },
+    });
+    tx.financialObligationSettlement.findMany.mockResolvedValue([
+      {
+        principalAmount: new Prisma.Decimal('125.50'),
+        settledAt: new Date('2026-12-02T12:00:00.000Z'),
+      },
+    ]);
+
+    await useCase.execute(input);
+
+    expect(tx.financialObligation.updateMany).toHaveBeenCalledWith({
+      where: { id: 'vehicle-obligation-1', tenantId: input.tenantId },
+      data: {
+        status: 'SETTLED',
+        settledAt: new Date('2026-12-02T12:00:00.000Z'),
+      },
+    });
+    expect(tx.vehicleOperation.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'vehicle-operation-1',
+        tenantId: input.tenantId,
+        financialStatus: { in: ['PENDING', 'PAID'] },
+      },
+      data: { financialStatus: 'PAID' },
     });
   });
 
