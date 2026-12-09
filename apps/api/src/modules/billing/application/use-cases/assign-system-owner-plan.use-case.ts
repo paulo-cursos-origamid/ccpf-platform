@@ -21,6 +21,7 @@ import { PrismaService } from '../../../../infrastructure/database/prisma.servic
 export class AssignSystemOwnerPlanUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(tenantId: string) {
     if (!tenantId) {
       throw new BadRequestException('Tenant não informado.');

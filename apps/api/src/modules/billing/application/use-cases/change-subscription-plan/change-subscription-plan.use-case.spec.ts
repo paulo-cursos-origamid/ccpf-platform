@@ -21,6 +21,7 @@ import { BillingDateService } from '../../../domain/services/billing-date.servic
 import { CreateNotificationsForPermissionUseCase } from '../../../../notifications/application/use-cases/create-notifications-for-permission.use-case';
 import { ChangeSubscriptionPlanUseCase } from './change-subscription-plan.use-case';
 
+// Cenários de teste para ChangeSubscriptionPlanUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('ChangeSubscriptionPlanUseCase', () => {
   const tenantId = 'tenant-1';
   const userId = 'user-1';

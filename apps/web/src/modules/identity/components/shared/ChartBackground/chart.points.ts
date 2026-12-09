@@ -1,3 +1,7 @@
+/** Define o contrato de dados usado por `ChartPoint`. */
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 export interface ChartPoint {
   id: string;
 
@@ -6,6 +10,7 @@ export interface ChartPoint {
   y: number;
 }
 
+/** Implementa o comportamento exportado `CHART_POINTS` neste módulo. */
 export const CHART_POINTS: ChartPoint[] = [
   {
     id: "point-1",

@@ -1,13 +1,18 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import type { ReactNode } from "react";
 import { ArrowDownRight, ArrowUpRight, Minus } from "@/components/icons";
 import styles from "../TenantDashboard/TenantDashboard.module.scss";
 
+/** Define o contrato de dados usado por `MetricTrend`. */
 interface MetricTrend {
   current: number;
   previous: number;
   increaseIsPositive: boolean;
 }
 
+/** Define o contrato de dados usado por `DashboardMetricCardProps`. */
 interface DashboardMetricCardProps {
   icon: ReactNode;
   iconClassName: string;
@@ -19,6 +24,7 @@ interface DashboardMetricCardProps {
   valueTone?: "positive" | "negative";
 }
 
+/** Implementa o comportamento exportado `formatPercent` neste módulo. */
 function formatPercent(value: number): string {
   const formatted = new Intl.NumberFormat("pt-BR", {
     maximumFractionDigits: 1,
@@ -27,6 +33,7 @@ function formatPercent(value: number): string {
   return `${value > 0 ? "+" : value < 0 ? "-" : ""}${formatted}%`;
 }
 
+/** Componente React `DashboardMetricCard` que renderiza a interface responsável por esta parte da tela. */
 export function DashboardMetricCard({
   icon,
   iconClassName,

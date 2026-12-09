@@ -6,6 +6,7 @@ import {
 } from './create-notification.use-case';
 import { NotificationRecipientRepository } from '../../domain/repositories/notification-recipient.repository';
 
+/** Dados recebidos pela operação Create Notifications For Permission. */
 export interface CreateNotificationsForPermissionInput extends Omit<
   CreateNotificationInput,
   'userId'
@@ -31,6 +32,7 @@ export class CreateNotificationsForPermissionUseCase {
     private readonly createNotificationUseCase: CreateNotificationUseCase,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(
     input: CreateNotificationsForPermissionInput,
   ): Promise<{ recipients: number }> {

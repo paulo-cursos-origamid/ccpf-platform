@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import styles from "../TenantDashboard/TenantDashboard.module.scss";
 

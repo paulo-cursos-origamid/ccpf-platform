@@ -10,6 +10,7 @@ import { TenantMemberRepository } from '../../../../tenant/domain/repositories/t
 import { ensureTenantCardPurchaseAccess } from '../../policies/credit-card-access.policy';
 import { CreditCardInvoiceCycleService } from '../../../domain/services/credit-card-invoice-cycle.service';
 
+/** Dados recebidos pela operação Create Credit Card Purchase. */
 export interface CreateCreditCardPurchaseInput {
   tenantId: string;
   userId: string;
@@ -23,6 +24,7 @@ export interface CreateCreditCardPurchaseInput {
   description?: string;
 }
 
+/** Implementa o caso de uso Create Credit Card Purchase, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class CreateCreditCardPurchaseUseCase {
   constructor(
@@ -30,6 +32,7 @@ export class CreateCreditCardPurchaseUseCase {
     private readonly tenantMemberRepository: TenantMemberRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(
     input: CreateCreditCardPurchaseInput,
     afterCreate?: (

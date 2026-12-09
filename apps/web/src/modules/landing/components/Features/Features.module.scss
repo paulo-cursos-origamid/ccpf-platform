@@ -1,3 +1,4 @@
+/* Estilos locais de features no módulo landing, incluindo sua composição visual e estados próprios. */
 .section {
   padding: 110px 0;
 
@@ -91,12 +92,14 @@
   font-weight: 800;
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 900px) {
   .grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 600px) {
   .section {
     padding: 80px 0;

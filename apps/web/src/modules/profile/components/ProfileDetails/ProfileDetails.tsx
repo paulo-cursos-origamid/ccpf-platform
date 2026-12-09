@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 "use client";
 
 import { Button } from "@/components/ui/forms/Button";
@@ -6,11 +9,13 @@ import { useProfile } from "@/modules/profile/hooks/client";
 import styles from "./ProfileDetails.module.scss";
 import { LockKeyhole } from "@/components/icons";
 
+/** Define o contrato de dados usado por `ProfileDetailsProps`. */
 interface ProfileDetailsProps {
   onEdit: () => void;
   onChangePassword: () => void;
 }
 
+/** Componente React `ProfileDetails` que renderiza a interface responsável por esta parte da tela. */
 export function ProfileDetails({
   onEdit,
   onChangePassword,

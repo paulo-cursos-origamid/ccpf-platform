@@ -2,6 +2,7 @@ import { TransactionType } from '@prisma/client';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 import { ListTransactionsUseCase } from './list-transactions.use-case';
 
+// Cenários de teste para ListTransactionsUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('ListTransactionsUseCase', () => {
   let useCase: ListTransactionsUseCase;
   let findMany: jest.Mock;

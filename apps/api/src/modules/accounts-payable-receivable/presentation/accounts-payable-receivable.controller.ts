@@ -40,6 +40,7 @@ import {
   PaginatedFinancialObligationsQuery,
 } from './accounts-payable-receivable.dto';
 
+/** Expõe os endpoints HTTP relacionados a Accounts Payable Receivable e adapta requisições para os casos de uso. */
 @ApiTags('Accounts Payable/Receivable')
 @ApiBearerAuth('access-token')
 @ApiHeader({
@@ -59,6 +60,7 @@ export class AccountsPayableReceivableController {
     private readonly cancelObligation: CancelFinancialObligationUseCase,
   ) {}
 
+  /** Cria a ocorrência a partir dos dados fornecidos e devolve a entidade resultante. */
   @Post()
   @ApiOperation({
     summary: 'Cadastrar compromisso a pagar ou receber',
@@ -90,6 +92,7 @@ export class AccountsPayableReceivableController {
     });
   }
 
+  /** Executa a operação list sobre o contexto informado. */
   @Get()
   @ApiOperation({
     summary: 'Listar compromissos do Espaço ativo',
@@ -108,6 +111,7 @@ export class AccountsPayableReceivableController {
     });
   }
 
+  /** Lista paginated aplicando os filtros e critérios definidos. */
   @Get('paginated')
   @ApiOperation({
     summary: 'Listar compromissos do Espaço ativo',
@@ -130,6 +134,7 @@ export class AccountsPayableReceivableController {
     );
   }
 
+  /** Executa a operação get sobre o contexto informado. */
   @Get(':id')
   @ApiOperation({ summary: 'Consultar compromisso' })
   @ApiOkResponse({ type: FinancialObligationResponseDto })
@@ -140,6 +145,7 @@ export class AccountsPayableReceivableController {
     return this.getObligation.execute(id, tenant.tenantId, tenant.userId);
   }
 
+  /** Atualiza a ocorrência existente conforme os dados fornecidos. */
   @Patch(':id')
   @ApiOperation({
     summary: 'Atualizar compromisso pendente',
@@ -167,6 +173,7 @@ export class AccountsPayableReceivableController {
     });
   }
 
+  /** Registra a liquidação da obrigação e atualiza seu estado. */
   @Post(':id/settle')
   @ApiOperation({
     summary: 'Liquidar compromisso',
@@ -201,6 +208,7 @@ export class AccountsPayableReceivableController {
     });
   }
 
+  /** Cancela a ocorrência, respeitando as regras de estado vigentes. */
   @Post(':id/cancel')
   @ApiOperation({ summary: 'Cancelar compromisso pendente' })
   @ApiOkResponse({ type: FinancialObligationResponseDto })

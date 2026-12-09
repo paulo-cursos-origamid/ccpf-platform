@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 "use client";
 
 import Link from "next/link";
@@ -36,6 +39,7 @@ import { EditAccountModal } from "../EditAccountModal/EditAccountModal";
 
 import styles from "./AccountDetails.module.scss";
 
+/** Define o contrato de dados usado por `AccountDetailsProps`. */
 interface AccountDetailsProps {
   accountId: string;
 }
@@ -66,6 +70,7 @@ const ACCOUNT_MEMBER_STATUS_LABELS: Record<AccountMemberStatus, string> = {
   BLOCKED: "Bloqueado",
 };
 
+/** Implementa o comportamento exportado `formatCurrency` neste módulo. */
 function formatCurrency(value: number, currency: string) {
   return new Intl.NumberFormat("pt-BR", {
     style: "currency",

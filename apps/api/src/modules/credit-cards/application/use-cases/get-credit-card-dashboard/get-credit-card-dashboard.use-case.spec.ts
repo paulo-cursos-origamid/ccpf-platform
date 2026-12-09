@@ -1,6 +1,7 @@
 import { PrismaService } from '../../../../../infrastructure/database/prisma.service';
 import { GetCreditCardDashboardUseCase } from './get-credit-card-dashboard.use-case';
 
+// Cenários de teste para GetCreditCardDashboardUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('GetCreditCardDashboardUseCase', () => {
   let prisma: any;
   let useCase: GetCreditCardDashboardUseCase;

@@ -108,6 +108,7 @@ export class TenantController {
   }
 
 
+  /** Cria tenant após validar os dados recebidos. */
   @Post()
   @ApiOperation({
     summary: 'Criar Tenant',

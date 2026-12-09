@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import Link from "next/link";
 import type { UpcomingPayment } from "../TenantDashboard/dashboard.types";
 import styles from "../TenantDashboard/TenantDashboard.module.scss";

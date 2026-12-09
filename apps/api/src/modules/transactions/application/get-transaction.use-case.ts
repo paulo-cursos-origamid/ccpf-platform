@@ -1,10 +1,12 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 
+/** Implementa o caso de uso Get Transaction, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class GetTransactionUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(tenantId: string, userId: string, id: string) {
     const transaction = await this.prisma.transaction.findFirst({
       where: {

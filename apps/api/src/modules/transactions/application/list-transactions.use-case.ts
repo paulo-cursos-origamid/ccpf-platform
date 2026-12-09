@@ -2,10 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { TransactionType } from '@prisma/client';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 
+/** Implementa o caso de uso List Transactions, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class ListTransactionsUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   execute(
     tenantId: string,
     userId: string,

@@ -1,3 +1,4 @@
+/* Estilos locais da rota profile (private), separados do restante da interface. */
 .page {
   width: 100%;
   max-width: 960px;
@@ -38,6 +39,7 @@
   gap: var(--spacing-lg);
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 768px) {
   .page {
     padding: var(--spacing-lg);

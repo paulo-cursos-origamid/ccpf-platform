@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+/** Encapsula a responsabilidade de Admin Dashboard Users Dto dentro da aplicação. */
 class AdminDashboardUsersDto {
   @ApiProperty({ example: 125 })
   total!: number;
@@ -11,6 +12,7 @@ class AdminDashboardUsersDto {
   inactive!: number;
 }
 
+/** Encapsula a responsabilidade de Admin Dashboard Tenants Dto dentro da aplicação. */
 class AdminDashboardTenantsDto {
   @ApiProperty({ example: 32 })
   total!: number;
@@ -25,6 +27,7 @@ class AdminDashboardTenantsDto {
   cancelled!: number;
 }
 
+/** Encapsula a responsabilidade de Admin Dashboard Subscriptions Dto dentro da aplicação. */
 class AdminDashboardSubscriptionsDto {
   @ApiProperty({ example: 32 })
   total!: number;
@@ -51,6 +54,7 @@ class AdminDashboardSubscriptionsDto {
   expired!: number;
 }
 
+/** Encapsula a responsabilidade de Admin Dashboard Billing Metric Dto dentro da aplicação. */
 class AdminDashboardBillingMetricDto {
   @ApiProperty({ example: 18 })
   count!: number;
@@ -59,6 +63,7 @@ class AdminDashboardBillingMetricDto {
   amount!: number;
 }
 
+/** Encapsula a responsabilidade de Admin Dashboard Billing Dto dentro da aplicação. */
 class AdminDashboardBillingDto {
   @ApiProperty({
     type: AdminDashboardBillingMetricDto,
@@ -81,6 +86,7 @@ class AdminDashboardBillingDto {
   overdue!: AdminDashboardBillingMetricDto;
 }
 
+/** Encapsula a responsabilidade de Admin Dashboard Monthly Count Dto dentro da aplicação. */
 class AdminDashboardMonthlyCountDto {
   @ApiProperty({ example: 18 })
   current!: number;
@@ -89,6 +95,7 @@ class AdminDashboardMonthlyCountDto {
   previous!: number;
 }
 
+/** Encapsula a responsabilidade de Admin Dashboard Monthly Received Dto dentro da aplicação. */
 class AdminDashboardMonthlyReceivedDto {
   @ApiProperty({ type: AdminDashboardBillingMetricDto })
   current!: AdminDashboardBillingMetricDto;
@@ -97,6 +104,7 @@ class AdminDashboardMonthlyReceivedDto {
   previous!: AdminDashboardBillingMetricDto;
 }
 
+/** Encapsula a responsabilidade de Admin Dashboard Monthly Comparison Dto dentro da aplicação. */
 class AdminDashboardMonthlyComparisonDto {
   @ApiPropertyOptional({ type: AdminDashboardMonthlyCountDto })
   users?: AdminDashboardMonthlyCountDto;
@@ -111,6 +119,7 @@ class AdminDashboardMonthlyComparisonDto {
   received?: AdminDashboardMonthlyReceivedDto;
 }
 
+/** Encapsula a responsabilidade de Admin Dashboard Summary Dto dentro da aplicação. */
 export class AdminDashboardSummaryDto {
   @ApiPropertyOptional({
     type: AdminDashboardUsersDto,

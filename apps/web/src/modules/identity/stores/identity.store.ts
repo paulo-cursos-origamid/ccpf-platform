@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: gerencia o estado compartilhado desta área.
+ */
 import { create } from "zustand";
 import { useTenantStore } from "@/modules/tenant/stores";
 
@@ -6,6 +9,7 @@ import type { LoginDto } from "../types/login.dto";
 
 import { identityService } from "../services/identity.service";
 
+/** Define o contrato de dados usado por `IdentityState`. */
 interface IdentityState {
   user: User | null;
 
@@ -28,6 +32,7 @@ interface IdentityState {
   updateUserProfile: (data: Pick<User, "name" | "email">) => void;
 }
 
+/** Hook React `useIdentityStore` que encapsula estado, efeitos ou consultas relacionadas à sua responsabilidade. */
 export const useIdentityStore = create<IdentityState>()((set) => ({
   user: null,
 

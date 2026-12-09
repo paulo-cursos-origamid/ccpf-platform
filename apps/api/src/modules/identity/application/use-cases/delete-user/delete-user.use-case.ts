@@ -5,6 +5,7 @@ import { CreateNotificationsForPermissionUseCase } from '../../../../notificatio
 import { NotificationSeverity } from '../../../../notifications/domain/enums/notification-severity.enum';
 import { NotificationType } from '../../../../notifications/domain/enums/notification-type.enum';
 
+/** Implementa o caso de uso Delete User, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class DeleteUserUseCase {
   constructor(
@@ -12,6 +13,7 @@ export class DeleteUserUseCase {
     private readonly createNotificationsForPermissionUseCase: CreateNotificationsForPermissionUseCase,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(id: string): Promise<void> {
     const user = await this.userRepository.findById(id);
 

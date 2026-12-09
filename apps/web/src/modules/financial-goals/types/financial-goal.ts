@@ -1,5 +1,10 @@
+/** Define o tipo de dados usado por `FinancialGoalStatus`. */
+/**
+ * Responsabilidade deste módulo: define os tipos compartilhados desta área.
+ */
 export type FinancialGoalStatus = "ACTIVE" | "COMPLETED" | "ARCHIVED";
 
+/** Define o contrato de dados usado por `FinancialGoalProgress`. */
 export interface FinancialGoalProgress {
   contributionsAmount: number;
   transfersAmount: number;
@@ -8,6 +13,7 @@ export interface FinancialGoalProgress {
   percentage: number;
 }
 
+/** Define o contrato de dados usado por `FinancialGoal`. */
 export interface FinancialGoal {
   id: string;
   tenantId: string;
@@ -23,12 +29,14 @@ export interface FinancialGoal {
   deletedAt: string | null;
 }
 
+/** Define o contrato de dados usado por `FinancialGoalListItem`. */
 export interface FinancialGoalListItem {
   goal: FinancialGoal;
   progress: FinancialGoalProgress;
   effectiveStatus: FinancialGoalStatus;
 }
 
+/** Define o contrato de dados usado por `CreateFinancialGoalInput`. */
 export interface CreateFinancialGoalInput {
   name: string;
   description?: string;
@@ -37,6 +45,7 @@ export interface CreateFinancialGoalInput {
   linkedAccountId?: string;
 }
 
+/** Define o contrato de dados usado por `AddFinancialGoalContributionInput`. */
 export interface AddFinancialGoalContributionInput {
   amount: number;
   date?: string;

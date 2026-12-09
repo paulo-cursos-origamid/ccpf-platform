@@ -9,6 +9,7 @@ import { TenantMemberRepository } from '../../domain/repositories/tenant-member.
 import { TenantRepository } from '../../domain/repositories/tenant.repository';
 import { ConfirmTenantNameUseCase } from './confirm-tenant-name.use-case';
 
+// Cenários de teste para ConfirmTenantNameUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('ConfirmTenantNameUseCase', () => {
   let tenants: { findById: jest.Mock; update: jest.Mock };
   let members: { findByTenantAndUser: jest.Mock };

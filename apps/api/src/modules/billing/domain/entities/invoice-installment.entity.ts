@@ -36,17 +36,20 @@ export class InvoiceInstallmentEntity {
     return this.status === InvoiceInstallmentStatus.OVERDUE;
   }
 
+  /** Executa a operação mark As Paid sobre o contexto informado. */
   markAsPaid(paidAt: Date = new Date()): void {
     this.status = InvoiceInstallmentStatus.PAID;
     this.paidAt = paidAt;
     this.updatedAt = paidAt;
   }
 
+  /** Executa a operação mark As Overdue sobre o contexto informado. */
   markAsOverdue(updatedAt: Date = new Date()): void {
     this.status = InvoiceInstallmentStatus.OVERDUE;
     this.updatedAt = updatedAt;
   }
 
+  /** Cancela a ocorrência, respeitando as regras de estado vigentes. */
   cancel(updatedAt: Date = new Date()): void {
     this.status = InvoiceInstallmentStatus.CANCELLED;
     this.paidAt = null;

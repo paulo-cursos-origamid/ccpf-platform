@@ -1,3 +1,4 @@
+/* Estilos locais de categories reports tutorial demo no módulo help, incluindo sua composição visual e estados próprios. */
 .demo {
   display: flex;
   flex-direction: column;
@@ -387,6 +388,7 @@
   color: var(--status-success, #16a34a);
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 760px) {
   .contentGrid {
     grid-template-columns: minmax(0, 1fr);
@@ -402,6 +404,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 520px) {
   .demo {
     padding: 14px;

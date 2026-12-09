@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 "use client";
 
 import { useState } from "react";
@@ -19,6 +22,7 @@ import styles from "./LandingHeader.module.scss";
 export function LandingHeader() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
+  /** Fecha o menu móvel depois que o usuário escolhe uma navegação. */
   function closeMenu() {
     setIsMenuOpen(false);
   }

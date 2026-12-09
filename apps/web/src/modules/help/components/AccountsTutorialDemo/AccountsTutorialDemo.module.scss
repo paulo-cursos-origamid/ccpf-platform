@@ -1,3 +1,4 @@
+/* Estilos locais de accounts tutorial demo no módulo help, incluindo sua composição visual e estados próprios. */
 .demo {
   display: flex;
   flex-direction: column;
@@ -591,6 +592,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 900px) {
   .contentGrid {
     grid-template-columns: 1fr;
@@ -613,6 +615,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 600px) {
   .demo {
     padding: 14px;
@@ -729,12 +732,14 @@
   }
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes demoTypingCaret {
   to {
     visibility: hidden;
   }
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes demoTypingPulse {
   50% {
     opacity: 0.3;
@@ -742,6 +747,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (prefers-reduced-motion: reduce) {
   .animationPulse,
   .fieldTyping::after {

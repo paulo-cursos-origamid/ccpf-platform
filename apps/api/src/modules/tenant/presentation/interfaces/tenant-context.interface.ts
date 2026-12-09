@@ -13,6 +13,7 @@ import { TenantRole } from '../../domain/enums/tenant-role.enum';
  */
 import { TenantMemberOrigin } from '../../domain/enums/tenant-member-origin.enum';
 
+/** Estrutura tipada usada pela aplicação para tenant Context. */
 export interface TenantContext {
   tenantId: string;
   userId: string;

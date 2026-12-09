@@ -6,6 +6,7 @@ import { NotificationSeverity } from '../../domain/enums/notification-severity.e
 import { NotificationType } from '../../domain/enums/notification-type.enum';
 import { PrismaNotificationRepository } from './prisma-notification.repository';
 
+// Cenários de teste para PrismaNotificationRepository; cobre comportamentos e exceções relevantes da unidade.
 describe('PrismaNotificationRepository', () => {
   let repository: PrismaNotificationRepository;
   let prisma: {

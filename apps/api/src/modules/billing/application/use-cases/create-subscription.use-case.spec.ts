@@ -3,6 +3,7 @@ import { TenantRole } from '../../../tenant/domain/enums/tenant-role.enum';
 import { TenantMemberRepository } from '../../../tenant/domain/repositories/tenant-member.repository';
 import { CreateSubscriptionUseCase } from './create-subscription.use-case';
 
+// Cenários de teste para CreateSubscriptionUseCase - autorização multi-tenant; cobre comportamentos e exceções relevantes da unidade.
 describe('CreateSubscriptionUseCase - autorização multi-tenant', () => {
   const tenantId = 'tenant-a';
   const userId = 'user-a';

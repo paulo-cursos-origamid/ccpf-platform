@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: fornece utilitários auxiliares desta área.
+ */
 import { describe, expect, it } from "vitest";
 
 import { getNotificationNavigationPath } from "./notification-navigation";

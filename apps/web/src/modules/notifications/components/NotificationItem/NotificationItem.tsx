@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 "use client";
 
 import {
@@ -10,6 +13,7 @@ import {
 import type { Notification } from "../../types";
 import styles from "./NotificationItem.module.scss";
 
+/** Define o contrato de dados usado por `NotificationItemProps`. */
 interface NotificationItemProps {
   notification: Notification;
   onMarkAsRead: (notificationId: string) => Promise<void>;
@@ -20,6 +24,7 @@ interface NotificationItemProps {
   onSelectionChange?: (notificationId: string, selected: boolean) => void;
 }
 
+/** Implementa o comportamento exportado `formatDate` neste módulo. */
 function formatDate(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
@@ -30,6 +35,7 @@ function formatDate(value: string) {
   }).format(date);
 }
 
+/** Componente React `SeverityIcon` que renderiza a interface responsável por esta parte da tela. */
 function SeverityIcon({ severity }: { severity: Notification["severity"] }) {
   if (severity === "SUCCESS") return <CheckCircle />;
   if (severity === "WARNING") return <AlertTriangle />;
@@ -37,6 +43,7 @@ function SeverityIcon({ severity }: { severity: Notification["severity"] }) {
   return <Info />;
 }
 
+/** Componente React `NotificationItem` que renderiza a interface responsável por esta parte da tela. */
 export function NotificationItem({
   notification,
   onMarkAsRead,

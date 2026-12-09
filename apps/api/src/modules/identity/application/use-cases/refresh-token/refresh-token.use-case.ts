@@ -6,15 +6,18 @@ import { UserRepository } from '../../../domain/repositories/user.repository';
 
 import { TokenProviderContract } from '../../../domain/contracts/token-provider.contract';
 
+/** Dados recebidos pela operação Refresh Token. */
 export interface RefreshTokenInput {
   refreshToken: string;
 }
 
+/** Resultado retornado pela operação Refresh Token. */
 export interface RefreshTokenOutput {
   accessToken: string;
   refreshToken: string;
 }
 
+/** Implementa o caso de uso Refresh Token, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class RefreshTokenUseCase {
   constructor(
@@ -24,6 +27,7 @@ export class RefreshTokenUseCase {
     private readonly tokenProvider: TokenProviderContract,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: RefreshTokenInput): Promise<RefreshTokenOutput> {
     const payload = await this.tokenProvider.verifyRefreshToken(
       input.refreshToken,

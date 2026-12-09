@@ -1,3 +1,4 @@
+/* Estilos locais de payment methods summary no módulo dashboard, incluindo sua composição visual e estados próprios. */
 .panel {
   display: flex;
   flex-direction: column;
@@ -108,6 +109,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 520px) {
   .content {
     grid-template-columns: 1fr;

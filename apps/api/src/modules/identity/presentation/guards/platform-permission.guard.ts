@@ -32,6 +32,7 @@ export class PlatformPermissionGuard implements CanActivate {
     private readonly authorizationRepository: PlatformAuthorizationRepository,
   ) {}
 
+  /** Avalia a condição relacionada a activate. */
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const requiredPermission = this.reflector.getAllAndOverride<string>(
       PLATFORM_PERMISSION_KEY,

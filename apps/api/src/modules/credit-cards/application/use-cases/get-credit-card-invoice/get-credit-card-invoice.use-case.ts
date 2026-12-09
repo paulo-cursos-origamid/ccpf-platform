@@ -7,16 +7,19 @@ import {
   presentCreditCardInvoice,
 } from '../../presenters/credit-card-invoice.presenter';
 
+/** Dados recebidos pela operação Get Credit Card Invoice. */
 export interface GetCreditCardInvoiceInput {
   invoiceId: string;
   tenantId: string;
   userId: string;
 }
 
+/** Implementa o caso de uso Get Credit Card Invoice, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class GetCreditCardInvoiceUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: GetCreditCardInvoiceInput) {
     const invoice = await this.prisma.creditCardInvoice.findFirst({
       where: {

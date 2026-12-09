@@ -1,3 +1,4 @@
+/* Estilos locais de shared / auth header no módulo identity, incluindo sua composição visual e estados próprios. */
 .header {
   display: flex;
   flex-direction: column;
@@ -53,6 +54,7 @@
   line-height: var(--line-height-normal);
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 480px) {
   .header {
     margin-bottom: var(--spacing-lg);

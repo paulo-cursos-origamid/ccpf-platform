@@ -21,6 +21,7 @@ import { CreateCreditCardPurchaseUseCase } from '../src/modules/credit-cards/app
 import { GetCreditCardInvoiceUseCase } from '../src/modules/credit-cards/application/use-cases/get-credit-card-invoice/get-credit-card-invoice.use-case';
 import { ListCreditCardInvoicesUseCase } from '../src/modules/credit-cards/application/use-cases/list-credit-card-invoices/list-credit-card-invoices.use-case';
 import { PayCreditCardInvoiceUseCase } from '../src/modules/credit-cards/application/use-cases/pay-credit-card-invoice/pay-credit-card-invoice.use-case';
+// Cenários de teste para Credit Cards API (e2e); cobre comportamentos e exceções relevantes da unidade.
 describe('Credit Cards API (e2e)', () => {
   let app: INestApplication;
 

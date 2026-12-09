@@ -1,5 +1,9 @@
+/**
+ * Responsabilidade deste módulo: mantém a implementação deste módulo.
+ */
 import { InvoiceDetails } from "@/modules/billing/components/InvoiceDetails";
 
+/** Define o contrato de dados usado por `InvoiceDetailsPageProps`. */
 interface InvoiceDetailsPageProps {
   params: Promise<{
     id: string;

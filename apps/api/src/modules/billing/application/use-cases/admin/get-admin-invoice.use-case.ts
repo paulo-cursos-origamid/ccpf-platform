@@ -20,6 +20,7 @@ export interface GetAdminInvoiceInput {
 export class GetAdminInvoiceUseCase {
   constructor(private readonly invoiceRepository: InvoiceRepository) {}
 
+  /** Executa o caso de uso com os dados informados e aplica as regras da operação. */
   async execute(input: GetAdminInvoiceInput) {
     const invoice = await this.invoiceRepository.findAdminById(input.invoiceId);
 

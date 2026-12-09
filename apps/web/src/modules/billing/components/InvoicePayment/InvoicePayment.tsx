@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 "use client";
 
 import Image from "next/image";
@@ -15,10 +18,12 @@ import type {
 import styles from "./InvoicePayment.module.scss";
 
 import { Select } from "@/components/ui/forms/Select";
+/** Define o contrato de dados usado por `InvoicePaymentProps`. */
 interface InvoicePaymentProps {
   invoice: Invoice;
 }
 
+/** Componente React `InvoicePayment` que renderiza a interface responsável por esta parte da tela. */
 export function InvoicePayment({ invoice }: InvoicePaymentProps) {
   const { payment, loading, error, createPayment, clearPayment } =
     useCreateInvoicePayment();
@@ -59,6 +64,7 @@ export function InvoicePayment({ invoice }: InvoicePaymentProps) {
     }).format(new Date(value));
   }, []);
 
+  /** Cria uma tentativa de pagamento para a parcela selecionada. */
   const handleCreatePayment = async () => {
     setLocalError(null);
     setCopied(false);
@@ -108,6 +114,7 @@ export function InvoicePayment({ invoice }: InvoicePaymentProps) {
     }
   };
 
+  /** Copia o código Pix para a área de transferência do usuário. */
   const handleCopyPix = async () => {
     const value = payment?.pixCopyPaste;
 
@@ -125,6 +132,7 @@ export function InvoicePayment({ invoice }: InvoicePaymentProps) {
     }
   };
 
+  /** Limpa a tentativa atual para permitir iniciar outra forma de pagamento. */
   const handleNewPaymentAttempt = () => {
     clearPayment();
     setQrCode(null);
@@ -272,6 +280,7 @@ export function InvoicePayment({ invoice }: InvoicePaymentProps) {
   );
 }
 
+/** Define o contrato de dados usado por `PaymentCreatedProps`. */
 interface PaymentCreatedProps {
   payment: Payment;
   qrCode: string | null;

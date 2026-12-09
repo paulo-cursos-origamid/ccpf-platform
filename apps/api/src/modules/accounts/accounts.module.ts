@@ -23,6 +23,7 @@ import { UpdateAccountMemberRoleUseCase } from './application/use-cases/update-a
 import { BlockAccountMemberUseCase } from './application/use-cases/block-account-member/block-account-member.use-case';
 import { UnblockAccountMemberUseCase } from './application/use-cases/unblock-account-member/unblock-account-member.use-case';
 
+/** Registra e conecta os componentes Nest associados ao módulo Accounts. */
 @Module({
   imports: [IdentityModule, TenantModule, BillingModule],
   controllers: [AccountsController],

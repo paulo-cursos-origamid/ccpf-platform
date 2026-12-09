@@ -25,6 +25,7 @@ export interface UpdateCreditCardPurchaseInput {
   installmentCount: number;
 }
 
+/** Implementa o caso de uso Update Credit Card Purchase, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class UpdateCreditCardPurchaseUseCase {
   constructor(
@@ -32,6 +33,7 @@ export class UpdateCreditCardPurchaseUseCase {
     private readonly tenantMemberRepository: TenantMemberRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: UpdateCreditCardPurchaseInput) {
     await ensureTenantCardPurchaseAccess(
       this.tenantMemberRepository,

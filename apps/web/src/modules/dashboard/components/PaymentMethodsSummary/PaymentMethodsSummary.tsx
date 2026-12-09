@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import type { PaymentMethodsSummary as PaymentMethodsSummaryType } from "@/modules/transactions/types/payment-method-summary";
 import styles from "./PaymentMethodsSummary.module.scss";
@@ -12,6 +15,7 @@ const PAYMENT_METHODS: Record<string, { label: string; color: string }> = {
 
 const UNKNOWN_METHOD = { label: "Não informado", color: "#94a3b8" };
 
+/** Implementa o comportamento exportado `formatCurrency` neste módulo. */
 function formatCurrency(value: number | string) {
   return Number(value).toLocaleString("pt-BR", {
     style: "currency",

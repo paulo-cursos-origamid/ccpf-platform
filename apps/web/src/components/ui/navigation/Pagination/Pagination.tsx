@@ -1,5 +1,9 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import styles from "./Pagination.module.scss";
 
+/** Define o contrato de dados usado por `PaginationProps`. */
 interface PaginationProps {
   page: number;
   totalPages: number;

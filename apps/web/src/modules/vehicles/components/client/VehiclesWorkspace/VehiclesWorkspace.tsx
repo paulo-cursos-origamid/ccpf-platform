@@ -1,0 +1,672 @@
+"use client";
+
+/**
+ * Tela funcional do domínio Veículos.
+ *
+ * Os dados são carregados pelos serviços do módulo e respeitam o Espaço ativo.
+ * Operações financeiras são encaminhadas ao backend, que utiliza o ledger e
+ * as contas centrais do CCPF em vez de manter saldos paralelos neste domínio.
+ */
+import { useMemo, useState, type FormEvent } from "react";
+import { ArrowRight, ArrowUpRight, Car, Plus } from "@/components/icons";
+import { CurrencyInput, Field, Input, Select } from "@/components/ui/forms";
+
+import { useAccounts } from "@/modules/accounts/hooks";
+import { useCategories } from "@/modules/categories/hooks";
+
+import { useVehicles } from "../../../hooks";
+import type {
+  CreateVehicleInput,
+  CreateVehicleOperationInput,
+  Vehicle,
+  VehicleOperation,
+  VehicleOperationType,
+} from "../../../types";
+
+import styles from "../VehiclesPreview/VehiclesPreview.module.scss";
+
+type TabId = "overview" | "vehicles" | "operations" | "history";
+type FormMode = "vehicle" | "operation" | null;
+
+const tabs: { id: TabId; label: string }[] = [
+  { id: "overview", label: "Visão geral" },
+  { id: "vehicles", label: "Gerenciamento" },
+  { id: "operations", label: "Operações" },
+  { id: "history", label: "Histórico" },
+];
+
+const currency = (value: string | number | null | undefined) =>
+  new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  }).format(Number(value ?? 0));
+
+const dateLabel = (value: string) =>
+  new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium" }).format(new Date(value));
+
+const localDateInput = () => {
+  const now = new Date();
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 10);
+};
+
+const operationLabels: Record<VehicleOperationType, string> = {
+  FUELING: "Abastecimento",
+  MAINTENANCE: "Manutenção",
+  EXPENSE: "Despesa",
+  OTHER: "Outra operação",
+};
+
+const financialLabels: Record<string, string> = {
+  NOT_APPLICABLE: "Sem movimentação financeira",
+  PENDING: "Pendente",
+  PAID: "Pago",
+  REVERSED: "Estornado",
+};
+
+function errorMessage(error: unknown) {
+  if (error instanceof Error) return error.message;
+  return "Não foi possível concluir a operação. Verifique os dados e tente novamente.";
+}
+
+
+/**
+ * Aplica a máscara dos padrões brasileiros antigo e Mercosul durante a digitação.
+ * A pontuação é removida no envio para manter o formato esperado pela API.
+ */
+function formatVehiclePlate(value: string): string {
+  const normalized = value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 7);
+  const isMercosul = /^[A-Z]{3}[0-9][A-Z]/.test(normalized);
+
+  if (isMercosul || normalized.length <= 3) return normalized;
+  return `${normalized.slice(0, 3)}-${normalized.slice(3)}`;
+}
+
+/** Aceita números decimais digitados com vírgula ou ponto. */
+function parseLocalizedNumber(value: FormDataEntryValue | string | null): number {
+  const normalized = String(value ?? "").trim().replace(",", ".");
+  if (!normalized) return 0;
+  const parsed = Number(normalized);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+/** Limita casas decimais nos valores calculados automaticamente. */
+function formatCalculatedNumber(value: number, decimals: number): string {
+  return Number(value.toFixed(decimals)).toString().replace(".", ",");
+}
+
+function VehicleForm({
+  vehicle,
+  saving,
+  onCancel,
+  onSave,
+}: {
+  vehicle: Vehicle | null;
+  saving: boolean;
+  onCancel: () => void;
+  onSave: (data: CreateVehicleInput) => Promise<void>;
+}) {
+  const [plate, setPlate] = useState(formatVehiclePlate(vehicle?.plate ?? ""));
+  const [acquisitionValue, setAcquisitionValue] = useState<number | null>(
+    vehicle?.acquisitionValue ? Number(vehicle.acquisitionValue) : null,
+  );
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+
+    await onSave({
+      name: String(data.get("name") ?? "").trim(),
+      plate: String(data.get("plate") ?? "").replace(/[^A-Z0-9]/gi, "").toUpperCase(),
+      brand: String(data.get("brand") ?? "").trim(),
+      model: String(data.get("model") ?? "").trim(),
+      version: String(data.get("version") ?? "").trim() || undefined,
+      manufactureYear: Number(data.get("manufactureYear")) || undefined,
+      modelYear: Number(data.get("modelYear")) || undefined,
+      color: String(data.get("color") ?? "").trim() || undefined,
+      type: String(data.get("type") || "CAR") as CreateVehicleInput["type"],
+      fuelType: String(data.get("fuelType") || "FLEX") as CreateVehicleInput["fuelType"],
+      transmission: String(data.get("transmission") || "") as CreateVehicleInput["transmission"],
+      currentOdometer: Number(data.get("currentOdometer")) || 0,
+      acquisitionValue: acquisitionValue ?? undefined,
+      acquisitionDate: String(data.get("acquisitionDate") ?? "") || undefined,
+      responsible: String(data.get("responsible") ?? "").trim() || undefined,
+      notes: String(data.get("notes") ?? "").trim() || undefined,
+    });
+  }
+
+  return (
+    <section className={styles.formPanel}>
+      <div className={styles.panelHeader}>
+        <div>
+          <h2>{vehicle ? "Editar veículo" : "Cadastrar veículo"}</h2>
+          <p>Os dados serão vinculados ao Espaço atualmente selecionado.</p>
+        </div>
+        <button type="button" className={styles.formClose} onClick={onCancel}>Fechar</button>
+      </div>
+
+      <form className={styles.dataForm} onSubmit={submit}>
+        <label>Nome de identificação<input name="name" required defaultValue={vehicle?.name ?? ""} placeholder="Ex.: Carro da família" /></label>
+        <label>Placa<input name="plate" required value={plate} onChange={(event) => setPlate(formatVehiclePlate(event.target.value))} placeholder="ABC1D23 ou ABC-1234" maxLength={8} autoCapitalize="characters" /></label>
+        <label>Marca<input name="brand" required defaultValue={vehicle?.brand ?? ""} /></label>
+        <label>Modelo<input name="model" required defaultValue={vehicle?.model ?? ""} /></label>
+        <label>Versão<input name="version" defaultValue={vehicle?.version ?? ""} /></label>
+        <label>Ano de fabricação<input name="manufactureYear" type="number" min="1900" max="2100" defaultValue={vehicle?.manufactureYear ?? ""} /></label>
+        <label>Ano do modelo<input name="modelYear" type="number" min="1900" max="2100" defaultValue={vehicle?.modelYear ?? ""} /></label>
+        <label>Cor<input name="color" defaultValue={vehicle?.color ?? ""} /></label>
+        <label>Tipo
+          <Select name="type" defaultValue={vehicle?.type ?? "CAR"}>
+            <option value="CAR">Carro</option><option value="MOTORCYCLE">Motocicleta</option>
+            <option value="UTILITY">Utilitário</option><option value="TRUCK">Caminhão</option>
+            <option value="BUS">Ônibus</option><option value="OTHER">Outro</option>
+          </Select>
+        </label>
+        <label>Combustível
+          <Select name="fuelType" defaultValue={vehicle?.fuelType ?? "FLEX"}>
+            <option value="FLEX">Flex</option><option value="GASOLINE">Gasolina</option>
+            <option value="ETHANOL">Etanol</option><option value="DIESEL">Diesel</option>
+            <option value="GNV">GNV</option><option value="ELECTRIC">Elétrico</option>
+            <option value="HYBRID">Híbrido</option><option value="OTHER">Outro</option>
+          </Select>
+        </label>
+        <label>Transmissão
+          <Select name="transmission" defaultValue={vehicle?.transmission ?? ""}>
+            <option value="">Não informado</option><option value="MANUAL">Manual</option>
+            <option value="AUTOMATIC">Automática</option><option value="CVT">CVT</option>
+            <option value="SEMI_AUTOMATIC">Semiautomática</option><option value="OTHER">Outra</option>
+          </Select>
+        </label>
+        <label>Quilometragem atual<input name="currentOdometer" type="number" min="0" defaultValue={vehicle?.currentOdometer ?? 0} /></label>
+        <Field label="Valor de aquisição (R$)" htmlFor="vehicle-acquisition-value">
+          <CurrencyInput
+            id="vehicle-acquisition-value"
+            name="acquisitionValue"
+            value={acquisitionValue}
+            onChange={setAcquisitionValue}
+            currency="BRL"
+            placeholder="R$ 0,00"
+          />
+        </Field>
+        <label>Data de aquisição<input name="acquisitionDate" type="date" defaultValue={vehicle?.acquisitionDate?.slice(0, 10) ?? ""} /></label>
+        <label>Responsável<input name="responsible" defaultValue={vehicle?.responsible ?? ""} /></label>
+        <label className={styles.formWide}>Observações<textarea name="notes" rows={3} defaultValue={vehicle?.notes ?? ""} /></label>
+        <div className={styles.formActions}>
+          <button type="button" className={styles.secondaryButton} onClick={onCancel}>Cancelar</button>
+          <button type="submit" className={styles.primaryButton} disabled={saving}>{saving ? "Salvando..." : "Salvar veículo"}</button>
+        </div>
+      </form>
+    </section>
+  );
+}
+
+function OperationForm({
+  vehicles,
+  accounts,
+  categories,
+  saving,
+  onCancel,
+  onSave,
+}: {
+  vehicles: Vehicle[];
+  accounts: Array<{ id: string; name: string; archivedAt: string | null }>;
+  categories: Array<{ id: string; name: string; isVehicleCategory: boolean; domains?: Array<{ domain: string }> }>;
+  saving: boolean;
+  onCancel: () => void;
+  onSave: (data: CreateVehicleOperationInput) => Promise<void>;
+}) {
+  const [type, setType] = useState<VehicleOperationType>("FUELING");
+  const [financialMode, setFinancialMode] = useState<"PAID" | "PENDING" | "NONE">("PAID");
+
+  // Calcula o terceiro valor a partir dos outros dois, preservando o campo editado.
+  const [liters, setLiters] = useState("");
+  const [pricePerLiter, setPricePerLiter] = useState<number | null>(null);
+  const [amount, setAmount] = useState<number | null>(null);
+  const [partsCost, setPartsCost] = useState<number | null>(null);
+  const [laborCost, setLaborCost] = useState<number | null>(null);
+
+  // Mantém litros como entrada decimal e sincroniza os valores monetários numéricos.
+  function handleLitersChange(value: string) {
+    setLiters(value);
+    const l = parseLocalizedNumber(value);
+    const p = pricePerLiter ?? 0;
+    const total = amount ?? 0;
+
+    if (l > 0 && p > 0) setAmount(Number((l * p).toFixed(2)));
+    else if (l > 0 && total > 0) setPricePerLiter(Number((total / l).toFixed(2)));
+  }
+
+  function handlePricePerLiterChange(value: number | null) {
+    setPricePerLiter(value);
+    const p = value ?? 0;
+    const l = parseLocalizedNumber(liters);
+    const total = amount ?? 0;
+
+    if (p > 0 && l > 0) setAmount(Number((l * p).toFixed(2)));
+    else if (p > 0 && total > 0) setLiters(formatCalculatedNumber(total / p, 3));
+  }
+
+  function handleAmountChange(value: number | null) {
+    setAmount(value);
+    const total = value ?? 0;
+    const p = pricePerLiter ?? 0;
+    const l = parseLocalizedNumber(liters);
+
+    if (total > 0 && p > 0) setLiters(formatCalculatedNumber(total / p, 3));
+    else if (total > 0 && l > 0) setPricePerLiter(Number((total / l).toFixed(2)));
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const totalAmount = amount ?? undefined;
+    const hasFinancialValue = Boolean(totalAmount);
+
+    const input: CreateVehicleOperationInput = {
+      vehicleId: String(data.get("vehicleId")),
+      type,
+      title: String(data.get("title") ?? "").trim(),
+      date: String(data.get("date")),
+      status: "COMPLETED",
+      odometer: Number(data.get("odometer")) || undefined,
+      description: String(data.get("description") ?? "").trim() || undefined,
+      amount: hasFinancialValue ? totalAmount : undefined,
+    };
+
+    if (type === "FUELING") {
+      input.liters = parseLocalizedNumber(data.get("liters")) || undefined;
+      input.pricePerLiter = pricePerLiter ?? undefined;
+      input.fullTank = data.get("fullTank") === "on";
+      input.station = String(data.get("station") ?? "").trim() || undefined;
+    }
+
+    if (type === "MAINTENANCE") {
+      input.maintenanceType = String(data.get("maintenanceType") || "OTHER") as CreateVehicleOperationInput["maintenanceType"];
+      input.workshop = String(data.get("workshop") ?? "").trim() || undefined;
+      input.partsCost = partsCost ?? undefined;
+      input.laborCost = laborCost ?? undefined;
+    }
+
+    if (type === "EXPENSE") {
+      input.expenseCategory = String(data.get("expenseCategory") || "OTHER") as CreateVehicleOperationInput["expenseCategory"];
+    }
+
+    if (hasFinancialValue && financialMode === "PAID") {
+      input.accountId = String(data.get("accountId"));
+      input.categoryId = String(data.get("categoryId"));
+      input.paymentMethod = String(data.get("paymentMethod")) as CreateVehicleOperationInput["paymentMethod"];
+    } else if (hasFinancialValue && financialMode === "PENDING") {
+      input.dueDate = String(data.get("dueDate") || input.date);
+      input.categoryId = String(data.get("categoryId"));
+    }
+
+    await onSave(input);
+  }
+
+  const activeAccounts = accounts.filter((account) => !account.archivedAt);
+
+  return (
+    <section className={styles.formPanel}>
+      <div className={styles.panelHeader}>
+        <div><h2>Registrar operação</h2><p>O lançamento financeiro será integrado ao CCPF.</p></div>
+        <button type="button" className={styles.formClose} onClick={onCancel}>Fechar</button>
+      </div>
+
+      <form className={styles.dataForm} onSubmit={submit}>
+        <label>Veículo
+          <Select name="vehicleId" required defaultValue="">
+            <option value="" disabled>Selecione</option>
+            {vehicles.filter((vehicle) => vehicle.active).map((vehicle) => (
+              <option key={vehicle.id} value={vehicle.id}>{vehicle.name} · {vehicle.plate}</option>
+            ))}
+          </Select>
+        </label>
+        <label>Tipo de operação
+          <Select value={type} onChange={(event) => setType(event.target.value as VehicleOperationType)}>
+            <option value="FUELING">Abastecimento</option><option value="MAINTENANCE">Manutenção</option>
+            <option value="EXPENSE">Despesa</option><option value="OTHER">Outra</option>
+          </Select>
+        </label>
+        <label className={styles.formWide}>Título<input name="title" required placeholder="Ex.: Abastecimento completo" /></label>
+        <label>Data<input name="date" type="date" required defaultValue={localDateInput()} /></label>
+        <label>Quilometragem<input name="odometer" type="number" min="0" /></label>
+
+        {type === "FUELING" ? <>
+          <Field label="Litros" htmlFor="vehicle-operation-liters">
+            <Input
+              id="vehicle-operation-liters"
+              name="liters"
+              inputMode="decimal"
+              placeholder="Ex.: 35,5"
+              value={liters}
+              onChange={(event) => handleLitersChange(event.target.value)}
+            />
+          </Field>
+          <Field label="Preço por litro (R$)" htmlFor="vehicle-operation-price-per-liter">
+            <CurrencyInput
+              id="vehicle-operation-price-per-liter"
+              name="pricePerLiter"
+              value={pricePerLiter}
+              onChange={handlePricePerLiterChange}
+              currency="BRL"
+              placeholder="R$ 0,00"
+            />
+          </Field>
+          <label>Posto<input name="station" /></label>
+          <label className={styles.checkboxField}><input name="fullTank" type="checkbox" /> Tanque cheio</label>
+        </> : null}
+
+        {type === "MAINTENANCE" ? <>
+          <label>Tipo de manutenção
+            <Select name="maintenanceType" required>
+              <option value="OIL_CHANGE">Troca de óleo</option><option value="MECHANICAL">Mecânica</option>
+              <option value="ELECTRICAL">Elétrica</option><option value="TIRE_SHOP">Pneus</option>
+              <option value="BRAKES">Freios</option><option value="PREVENTIVE_INSPECTION">Revisão preventiva</option>
+              <option value="OTHER">Outra</option>
+            </Select>
+          </label>
+          <label>Oficina<input name="workshop" /></label>
+          <Field label="Custo de peças (R$)" htmlFor="vehicle-operation-parts-cost">
+            <CurrencyInput
+              id="vehicle-operation-parts-cost"
+              name="partsCost"
+              value={partsCost}
+              onChange={setPartsCost}
+              currency="BRL"
+              placeholder="R$ 0,00"
+            />
+          </Field>
+          <Field label="Mão de obra (R$)" htmlFor="vehicle-operation-labor-cost">
+            <CurrencyInput
+              id="vehicle-operation-labor-cost"
+              name="laborCost"
+              value={laborCost}
+              onChange={setLaborCost}
+              currency="BRL"
+              placeholder="R$ 0,00"
+            />
+          </Field>
+        </> : null}
+
+        {type === "EXPENSE" ? <label>Categoria da despesa
+          <Select name="expenseCategory">
+            <option value="IPVA">IPVA</option><option value="LICENSING">Licenciamento</option>
+            <option value="INSURANCE">Seguro</option><option value="PARKING">Estacionamento</option>
+            <option value="TOLL">Pedágio</option><option value="WASHING">Lavagem</option>
+            <option value="FINE">Multa</option><option value="OTHER">Outra</option>
+          </Select>
+        </label> : null}
+
+        <Field label="Valor total (R$)" htmlFor="vehicle-operation-amount">
+          <CurrencyInput
+            id="vehicle-operation-amount"
+            name="amount"
+            value={amount}
+            onChange={handleAmountChange}
+            currency="BRL"
+            placeholder="R$ 0,00"
+          />
+        </Field>
+        <label className={styles.formWide}>Descrição<textarea name="description" rows={2} /></label>
+
+        <div className={styles.formWide}>
+          <span className={styles.fieldHeading}>Situação financeira</span>
+          <div className={styles.choiceRow}>
+            <label><input type="radio" checked={financialMode === "PAID"} onChange={() => setFinancialMode("PAID")} /> Pago agora</label>
+            <label><input type="radio" checked={financialMode === "PENDING"} onChange={() => setFinancialMode("PENDING")} /> Pendente</label>
+            <label><input type="radio" checked={financialMode === "NONE"} onChange={() => setFinancialMode("NONE")} /> Sem lançamento</label>
+          </div>
+        </div>
+
+        {financialMode !== "NONE" ? <>
+          <label>Categoria financeira
+            <Select name="categoryId" required defaultValue="">
+              <option value="" disabled>Selecione a categoria</option>
+              {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+            </Select>
+          </label>
+          {financialMode === "PAID" ? <>
+            <label>Conta de saída
+              <Select name="accountId" required>
+                <option value="" disabled>Selecione a conta</option>
+                {activeAccounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}
+              </Select>
+            </label>
+            <label>Forma de pagamento
+              <Select name="paymentMethod" required>
+                <option value="PIX">PIX</option><option value="CASH">Dinheiro</option>
+                <option value="BANK_SLIP">Boleto</option><option value="DEBIT_CARD">Cartão de débito</option>
+              </Select>
+            </label>
+          </> : <label>Vencimento<input name="dueDate" type="date" defaultValue={localDateInput()} /></label>}
+        </> : null}
+
+        <div className={styles.formActions}>
+          <button type="button" className={styles.secondaryButton} onClick={onCancel}>Cancelar</button>
+          <button type="submit" className={styles.primaryButton} disabled={saving || vehicles.filter((vehicle) => vehicle.active).length === 0}>
+            {saving ? "Registrando..." : "Registrar operação"}
+          </button>
+        </div>
+      </form>
+    </section>
+  );
+}
+
+export function VehiclesWorkspace() {
+  const [activeTab, setActiveTab] = useState<TabId>("overview");
+  const [formMode, setFormMode] = useState<FormMode>(null);
+  const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [failure, setFailure] = useState("");
+
+  const {
+    vehicles, dashboard, operations, loading, error,
+    createVehicle, updateVehicle, archiveVehicle, createOperation,
+  } = useVehicles();
+  const { accounts } = useAccounts();
+  const { categories } = useCategories("EXPENSE");
+
+  const vehicleNames = useMemo(
+    () => new Map(vehicles.map((vehicle) => [vehicle.id, vehicle.name])),
+    [vehicles],
+  );
+
+  const expenseCategories = categories.filter((category) =>
+    category.isVehicleCategory ||
+    category.domains?.some((domain) => domain.domain === "VEHICLES"),
+  );
+
+  async function saveVehicle(data: CreateVehicleInput) {
+    setSaving(true);
+    setFailure("");
+    try {
+      if (editingVehicle) {
+        await updateVehicle(editingVehicle.id, data);
+        setNotice("Veículo atualizado com sucesso.");
+      } else {
+        await createVehicle(data);
+        setNotice("Veículo cadastrado com sucesso.");
+      }
+      setFormMode(null);
+      setEditingVehicle(null);
+    } catch (saveError) {
+      setFailure(errorMessage(saveError));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function saveOperation(data: CreateVehicleOperationInput) {
+    setSaving(true);
+    setFailure("");
+    try {
+      await createOperation(data);
+      setNotice("Operação registrada com sucesso.");
+      setFormMode(null);
+    } catch (saveError) {
+      setFailure(errorMessage(saveError));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleArchive(vehicle: Vehicle) {
+    if (!window.confirm(`Arquivar o veículo ${vehicle.name}? O histórico será preservado.`)) return;
+    setFailure("");
+    try {
+      await archiveVehicle(vehicle.id);
+      setNotice("Veículo arquivado. O histórico foi preservado.");
+    } catch (archiveError) {
+      setFailure(errorMessage(archiveError));
+    }
+  }
+
+  function openNewVehicle() {
+    setEditingVehicle(null);
+    setFormMode("vehicle");
+    setNotice("");
+    setFailure("");
+  }
+
+  function openEditVehicle(vehicle: Vehicle) {
+    setEditingVehicle(vehicle);
+    setFormMode("vehicle");
+    setNotice("");
+    setFailure("");
+  }
+
+  function openOperationForm() {
+    setFormMode("operation");
+    setNotice("");
+    setFailure("");
+  }
+
+  const summary = dashboard?.summary;
+
+  return (
+    <main className={styles.page}>
+      <header className={styles.header}>
+        <div className={styles.heading}>
+          <div className={styles.titleLine}>
+            <span className={styles.titleIcon}><Car size={23} strokeWidth={1.8} aria-hidden="true" /></span>
+            <div><span className={styles.eyebrow}>DOMÍNIO · VEÍCULOS</span><h1>Gestão de veículos</h1></div>
+          </div>
+          <p>Acompanhe sua frota, controle despesas e mantenha tudo em movimento.</p>
+        </div>
+        <div className={styles.headerActions}>
+          <button type="button" className={styles.secondaryButton} onClick={openOperationForm}>
+            <Plus size={17} /> Nova operação
+          </button>
+          <button type="button" className={styles.primaryButton} onClick={openNewVehicle}>
+            <Plus size={18} /> Novo veículo
+          </button>
+        </div>
+      </header>
+
+      {notice ? <div className={styles.notice} role="status">{notice}<button type="button" onClick={() => setNotice("")}>Fechar</button></div> : null}
+      {failure ? <div className={styles.errorNotice} role="alert">{failure}</div> : null}
+      {error ? <div className={styles.errorNotice} role="alert">Não foi possível carregar os dados dos veículos: {errorMessage(error)}</div> : null}
+
+      {formMode === "vehicle" ? (
+        <VehicleForm
+          key={editingVehicle?.id ?? "new-vehicle"}
+          vehicle={editingVehicle}
+          saving={saving}
+          onCancel={() => { setFormMode(null); setEditingVehicle(null); }}
+          onSave={saveVehicle}
+        />
+      ) : null}
+
+      {formMode === "operation" ? (
+        <OperationForm
+          vehicles={vehicles}
+          accounts={accounts}
+          categories={expenseCategories}
+          saving={saving}
+          onCancel={() => setFormMode(null)}
+          onSave={saveOperation}
+        />
+      ) : null}
+
+      <nav className={styles.tabs} aria-label="Seções de veículos">
+        {tabs.map((tab) => (
+          <button type="button" key={tab.id} className={activeTab === tab.id ? styles.activeTab : ""}
+            aria-current={activeTab === tab.id ? "page" : undefined} onClick={() => setActiveTab(tab.id)}>
+            {tab.label}
+          </button>
+        ))}
+      </nav>
+
+      {loading ? <section className={styles.panel}><p>Carregando informações do Espaço...</p></section> : null}
+
+      {!loading && activeTab === "overview" ? <>
+        <section className={styles.metrics} aria-label="Indicadores da frota">
+          <article className={styles.metricCard}><span className={styles.metricLabel}>Veículos ativos</span><strong>{summary?.activeVehicles ?? 0}</strong><small>{summary?.totalVehicles ?? 0} cadastrados</small><span className={styles.metricIcon}><Car size={19} /></span></article>
+          <article className={styles.metricCard}><span className={styles.metricLabel}>Despesas pagas no mês</span><strong>{currency(summary?.monthlyPaidTotal)}</strong><small>Somente operações efetivamente pagas</small><span className={styles.metricIcon}>R$</span></article>
+          <article className={styles.metricCard}><span className={styles.metricLabel}>Abastecimentos no mês</span><strong>{currency(summary?.monthlyFuelingTotal)}</strong><small>{Number(summary?.monthlyFuelingLiters ?? 0).toLocaleString("pt-BR")} litros registrados</small><span className={styles.metricIcon}>⛽</span></article>
+          <article className={styles.metricCard}><span className={styles.metricLabel}>Despesas pendentes</span><strong>{currency(summary?.monthlyPendingAmount)}</strong><small>{summary?.monthlyPaidOperationCount ?? 0} operações pagas no período</small><span className={styles.metricIcon}>!</span></article>
+        </section>
+
+        <section className={styles.overviewGrid}>
+          <div className={styles.panel}>
+            <div className={styles.panelHeader}><div><h2>Minha frota</h2><p>Veículos cadastrados neste Espaço</p></div><button type="button" className={styles.textAction} onClick={() => setActiveTab("vehicles")}>Ver todos <ArrowRight size={15} /></button></div>
+            {vehicles.filter((vehicle) => vehicle.active).length === 0 ? <p className={styles.emptyState}>Nenhum veículo cadastrado. Use “Novo veículo” para começar.</p> : (
+              <div className={styles.vehicleList}>
+                {vehicles.filter((vehicle) => vehicle.active).slice(0, 5).map((vehicle) => (
+                  <article className={styles.vehicleRow} key={vehicle.id}>
+                    <div className={styles.vehicleAvatar}><Car size={23} /></div>
+                    <div className={styles.vehicleInfo}><strong>{vehicle.name}</strong><span>{vehicle.brand} {vehicle.model}</span><small>{vehicle.plate} · {vehicle.currentOdometer.toLocaleString("pt-BR")} km</small></div>
+                    <div className={styles.vehicleMeta}><span className={styles.statusActive}>Ativo</span><small>{vehicle.modelYear ?? vehicle.manufactureYear ?? "Ano não informado"}</small></div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className={styles.panel}>
+            <div className={styles.panelHeader}><div><h2>Despesas por categoria</h2><p>Valores pagos no mês de referência</p></div></div>
+            <div className={styles.expenseTotal}><strong>{currency(summary?.monthlyPaidTotal)}</strong><span>Total pago no período</span></div>
+            {[
+              ["Combustível", summary?.monthlyFuelingTotal],
+              ["Manutenção", summary?.monthlyMaintenanceTotal],
+              ["Outras despesas", summary?.monthlyOtherTotal],
+            ].map(([label, amount]) => {
+              const total = Number(summary?.monthlyPaidTotal ?? 0);
+              const value = Number(amount ?? 0);
+              const percentage = total > 0 ? Math.min(100, (value / total) * 100) : 0;
+              return <div className={styles.expenseItem} key={String(label)}><div className={styles.expenseItemHeader}><span>{label}</span><strong>{currency(value)}</strong></div><div className={styles.progressTrack}><span style={{ width: `${percentage}%` }} /></div></div>;
+            })}
+            <p className={styles.helperText}>Os totais seguem o status financeiro das operações no CCPF.</p>
+          </div>
+        </section>
+
+        <section className={styles.panel}>
+          <div className={styles.panelHeader}><div><h2>Movimentações recentes</h2><p>Últimas operações registradas</p></div><button type="button" className={styles.textAction} onClick={() => setActiveTab("operations")}>Ver operações <ArrowRight size={15} /></button></div>
+          {dashboard?.recentOperations.length ? <div className={styles.operationList}>{dashboard.recentOperations.slice(0, 5).map((operation) => <div className={styles.operationRow} key={operation.id}><div className={styles.operationIcon}><Car size={18} /></div><div className={styles.operationInfo}><strong>{operation.title}</strong><span>{operation.vehicle.name} · {dateLabel(operation.date)}</span></div><div className={styles.operationRight}><strong className={styles.operationAmount}>{currency(operation.amount)}</strong><small>{financialLabels[operation.financialStatus] ?? operation.financialStatus}</small></div></div>)}</div> : <p className={styles.emptyState}>Ainda não há movimentações registradas.</p>}
+        </section>
+      </> : null}
+
+      {!loading && activeTab === "vehicles" ? <section className={styles.panel}>
+        <div className={styles.panelHeader}><div><h2>Veículos cadastrados</h2><p>Informações e situação de cada veículo</p></div><span className={styles.countBadge}>{vehicles.length} veículos</span></div>
+        {vehicles.length === 0 ? <p className={styles.emptyState}>Nenhum veículo cadastrado.</p> : <div className={styles.vehicleGrid}>
+          {vehicles.map((vehicle) => <article className={styles.vehicleCard} key={vehicle.id}>
+            <div className={styles.vehicleCardTop}><div className={styles.vehicleAvatarLarge}><Car size={30} /></div><span className={vehicle.active ? styles.statusActive : styles.statusWarning}>{vehicle.active ? "Ativo" : "Arquivado"}</span></div>
+            <h3>{vehicle.name}</h3><p>{vehicle.brand} {vehicle.model} · {vehicle.modelYear ?? vehicle.manufactureYear ?? "Ano não informado"}</p>
+            <div className={styles.vehicleDetails}><span>Placa <strong>{vehicle.plate}</strong></span><span>Quilometragem <strong>{vehicle.currentOdometer.toLocaleString("pt-BR")} km</strong></span><span>Combustível <strong>{vehicle.fuelType}</strong></span></div>
+            <div className={styles.vehicleActions}><button type="button" className={styles.secondaryButton} onClick={() => openEditVehicle(vehicle)}>Editar</button>{vehicle.active ? <button type="button" className={styles.archiveButton} onClick={() => void handleArchive(vehicle)}>Arquivar</button> : null}</div>
+          </article>)}
+        </div>}
+      </section> : null}
+
+      {!loading && (activeTab === "operations" || activeTab === "history") ? <section className={styles.panel}>
+        <div className={styles.panelHeader}><div><h2>{activeTab === "history" ? "Histórico de atividades" : "Operações da frota"}</h2><p>{activeTab === "history" ? "Linha do tempo de todos os veículos" : "Abastecimentos, manutenções e despesas"}</p></div><span className={styles.countBadge}>{operations.length} registros</span></div>
+        {operations.length === 0 ? <p className={styles.emptyState}>Nenhuma operação registrada até o momento.</p> : <div className={styles.tableWrap}>
+          <table className={styles.table}><thead><tr><th>Operação</th><th>Veículo</th><th>Data</th><th>Valor</th><th>Situação financeira</th></tr></thead>
+            <tbody>{operations.map((operation: VehicleOperation) => <tr key={operation.id}><td><strong>{operation.title}</strong><small>{operationLabels[operation.type]}{operation.description ? ` · ${operation.description}` : ""}</small></td><td>{vehicleNames.get(operation.vehicleId) ?? "Veículo"}</td><td>{dateLabel(operation.date)}</td><td className={styles.operationAmount}>{currency(operation.amount)}</td><td><span className={operation.financialStatus === "PAID" ? styles.statusActive : styles.statusWarning}>{financialLabels[operation.financialStatus] ?? operation.financialStatus}</span></td></tr>)}</tbody>
+          </table>
+        </div>}
+      </section> : null}
+
+      <footer className={styles.footerNote}><span>Dados carregados do domínio Veículos.</span><span>Movimentações financeiras integradas ao CCPF.</span></footer>
+    </main>
+  );
+}

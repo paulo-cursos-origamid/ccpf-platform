@@ -206,6 +206,7 @@ export class FinancialObligationEntity {
     };
   }
 
+  /** Atualiza details preservando as regras da entidade. */
   updateDetails(props: {
     accountId: string | null;
     categoryId: string | null;
@@ -237,6 +238,7 @@ export class FinancialObligationEntity {
     this.touch();
   }
 
+  /** Executa a operação register Settlement sobre o contexto informado. */
   registerSettlement(settlement: FinancialObligationSettlementEntity): void {
     if (
       this._status !== FinancialObligationStatus.PENDING &&
@@ -271,12 +273,14 @@ export class FinancialObligationEntity {
     this.touch();
   }
 
+  /** Cancela a ocorrência, respeitando as regras de estado vigentes. */
   cancel(): void {
     this.ensurePending();
     this._status = FinancialObligationStatus.CANCELED;
     this.touch();
   }
 
+  /** Registra a liquidação da obrigação e atualiza seu estado. */
   settle(settledAt: Date): void {
     this.ensurePending();
     this._status = FinancialObligationStatus.SETTLED;
@@ -287,6 +291,7 @@ export class FinancialObligationEntity {
     this.touch();
   }
 
+  /** Executa a operação link Transaction sobre o contexto informado. */
   linkTransaction(transactionId: string): void {
     if (
       this._status !== FinancialObligationStatus.SETTLED ||
@@ -307,13 +312,23 @@ export class FinancialObligationEntity {
     const isRecurringOccurrence =
       this._sourceType === FinancialObligationSourceType.RECURRING_BILL_OCCURRENCE;
 
-    if (!isCardInvoice && !isRecurringOccurrence && !accountId) {
+    const isVehicleOperation =
+      this._sourceType === FinancialObligationSourceType.VEHICLE_OPERATION;
+
+    // A conta de pagamento é escolhida na liquidação de obrigações
+    // recorrentes, de cartões e de veículos, não na criação da obrigação.
+    if (
+      !isCardInvoice &&
+      !isRecurringOccurrence &&
+      !isVehicleOperation &&
+      !accountId
+    ) {
       throw new Error('Financial obligation account is required');
     }
 
-    if (isCardInvoice && accountId) {
+    if ((isCardInvoice || isVehicleOperation) && accountId) {
       throw new Error(
-        'Credit card invoice obligations cannot reference a bank account',
+        'This financial obligation source cannot reference a bank account',
       );
     }
   }

@@ -1,3 +1,4 @@
+/* Estilos locais de dashboard tutorial demo no módulo help, incluindo sua composição visual e estados próprios. */
 .demo {
   display: flex;
   flex-direction: column;
@@ -68,6 +69,7 @@
   line-height: 1.5;
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 600px) {
   .demo {
     padding: var(--spacing-3);

@@ -8,6 +8,7 @@ import { FinancialPaymentMethod } from '../../../domain/enums/financial-payment-
 import { FinancialObligationsApplicationService } from '../../financial-obligations-application.service';
 import { SettleFinancialObligationUseCase } from './settle-financial-obligation.use-case';
 
+// Cenários de teste para SettleFinancialObligationUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('SettleFinancialObligationUseCase', () => {
   const settledAt = new Date('2026-11-06T12:00:00.000Z');
 
@@ -145,6 +146,70 @@ describe('SettleFinancialObligationUseCase', () => {
     const [, options] = repository.settle.mock.calls[0];
     expect(options.settlement.accountId).toBe('account-2');
     expect(options.settlement.paymentMethod).toBe(FinancialPaymentMethod.PIX);
+  });
+
+  // Operações de veículos criam obrigações sem conta fixa; a conta é escolhida ao liquidar.
+  it('settles a vehicle operation using the selected account', async () => {
+    obligation = createObligation({
+      accountId: null,
+      sourceType: FinancialObligationSourceType.VEHICLE_OPERATION,
+      sourceId: 'vehicle-operation-1',
+    });
+    obligations.findObligation.mockResolvedValue(obligation);
+
+    await useCase.execute({
+      id: obligation.id,
+      tenantId: obligation.tenantId,
+      userId: obligation.userId,
+      paymentMethod: FinancialPaymentMethod.PIX,
+      accountId: 'account-2',
+      settledAt,
+    });
+
+    expect(obligations.assertTenantWriteAccess).toHaveBeenCalledWith(
+      'tenant-1',
+      'user-1',
+    );
+    expect(obligations.assertAccountAccess).toHaveBeenCalledWith(
+      'account-2',
+      'tenant-1',
+      'user-1',
+    );
+    expect(obligations.validateReferences).toHaveBeenCalledWith({
+      accountId: 'account-2',
+      categoryId: 'category-1',
+      subCategoryId: null,
+      type: FinancialObligationType.PAYABLE,
+      tenantId: 'tenant-1',
+      userId: 'user-1',
+    });
+
+    const [settledObligation, options] = repository.settle.mock.calls[0];
+    expect(settledObligation.status).toBe(FinancialObligationStatus.SETTLED);
+    expect(options.settlement.accountId).toBe('account-2');
+    expect(options.settlement.paymentMethod).toBe(FinancialPaymentMethod.PIX);
+  });
+
+  it('requires an explicitly selected account to settle a vehicle operation', async () => {
+    obligation = createObligation({
+      accountId: null,
+      sourceType: FinancialObligationSourceType.VEHICLE_OPERATION,
+      sourceId: 'vehicle-operation-1',
+    });
+    obligations.findObligation.mockResolvedValue(obligation);
+
+    await expect(
+      useCase.execute({
+        id: obligation.id,
+        tenantId: obligation.tenantId,
+        userId: obligation.userId,
+        paymentMethod: FinancialPaymentMethod.PIX,
+        settledAt,
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+
+    expect(obligations.assertAccountAccess).not.toHaveBeenCalled();
+    expect(repository.settle).not.toHaveBeenCalled();
   });
 
   it('rejects credit card as a payment method in the generic settlement flow', async () => {

@@ -10,6 +10,7 @@ import { PasswordHasherContract } from '../../../../identity/domain/contracts/pa
 import { TenantPlanLimitsRepository } from '../../../domain/repositories/tenant-plan-limits.repository';
 import { CreateTenantMemberUserUseCase } from './create-tenant-member-user.use-case';
 
+// Cenários de teste para CreateTenantMemberUserUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('CreateTenantMemberUserUseCase', () => {
   const createdUser = {
     id: 'user-123',

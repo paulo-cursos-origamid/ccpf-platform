@@ -16,6 +16,7 @@ import { FinancialObligationRepository } from '../../accounts-payable-receivable
 import { SettleFinancialObligationUseCase } from '../../accounts-payable-receivable/application/use-cases/settle-financial-obligation/settle-financial-obligation.use-case';
 import { PayRecurringBillUseCase } from './pay-recurring-bill.use-case';
 
+// Cenários de teste para PayRecurringBillUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('PayRecurringBillUseCase', () => {
   const paidAt = new Date('2026-10-25T12:00:00.000Z');
   const input = {

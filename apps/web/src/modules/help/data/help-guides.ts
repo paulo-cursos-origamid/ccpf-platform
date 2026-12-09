@@ -14,6 +14,7 @@ export interface HelpGuideSection {
   attention?: string;
 }
 
+/** Imagem opcional usada para ilustrar uma etapa do guia. */
 export interface HelpGuideImage {
   id: string;
   src: string;
@@ -21,6 +22,7 @@ export interface HelpGuideImage {
   caption: string;
 }
 
+/** Conteúdo e metadados de um guia apresentado na central de ajuda. */
 export interface HelpGuide {
 
   id: string;
@@ -31,6 +33,7 @@ export interface HelpGuide {
   images?: HelpGuideImage[];
 }
 
+/** Implementa o comportamento exportado `helpGuides` neste módulo. */
 export const helpGuides: HelpGuide[] = [
   {
     id: "primeiros-passos",

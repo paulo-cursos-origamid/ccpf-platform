@@ -6,6 +6,7 @@ import { AccountMemberStatus } from '../../../../accounts/domain/enums/account-m
 import { AccountMemberRepository } from '../../../../accounts/domain/repositories/account-member.repository';
 import { AccountRepository } from '../../../../accounts/domain/repositories/account.repository';
 
+/** Dados recebidos pela operação Update Financial Goal. */
 export interface UpdateFinancialGoalInput {
   id: string;
   tenantId: string;
@@ -17,6 +18,7 @@ export interface UpdateFinancialGoalInput {
   targetDate?: Date | null;
 }
 
+/** Implementa o caso de uso Update Financial Goal, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class UpdateFinancialGoalUseCase {
   constructor(
@@ -25,6 +27,7 @@ export class UpdateFinancialGoalUseCase {
     private readonly accountMemberRepository: AccountMemberRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: UpdateFinancialGoalInput): Promise<FinancialGoalEntity> {
     const goal = await this.financialGoalRepository.findById(
       input.id,

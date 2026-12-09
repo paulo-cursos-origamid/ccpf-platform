@@ -16,6 +16,7 @@ import { TenantMemberRepository } from '../../tenant/domain/repositories/tenant-
 import { TenantMemberStatus } from '../../tenant/domain/enums/tenant-member-status.enum';
 import { TenantRole } from '../../tenant/domain/enums/tenant-role.enum';
 
+/** Dados recebidos pela operação Financial Obligation Reference. */
 export interface FinancialObligationReferenceInput {
   tenantId: string;
   userId: string;
@@ -25,6 +26,7 @@ export interface FinancialObligationReferenceInput {
   subCategoryId?: string | null;
 }
 
+/** Encapsula a lógica de aplicação relacionada a Financial Obligations Application e coordena seus efeitos. */
 @Injectable()
 export class FinancialObligationsApplicationService {
   constructor(
@@ -35,6 +37,7 @@ export class FinancialObligationsApplicationService {
     private readonly tenantMemberRepository: TenantMemberRepository,
   ) {}
 
+  /** Executa a operação find Obligation sobre o contexto informado. */
   async findObligation(
     id: string,
     tenantId: string,
@@ -51,6 +54,7 @@ export class FinancialObligationsApplicationService {
     return obligation;
   }
 
+  /** Executa a operação validate References sobre o contexto informado. */
   async validateReferences(
     input: FinancialObligationReferenceInput,
   ): Promise<void> {
@@ -83,6 +87,7 @@ export class FinancialObligationsApplicationService {
     }
   }
 
+  /** Executa a operação assert Account Access sobre o contexto informado. */
   async assertAccountAccess(
     accountId: string,
     tenantId: string,
@@ -112,6 +117,7 @@ export class FinancialObligationsApplicationService {
     }
   }
 
+  /** Executa a operação assert Tenant Write Access sobre o contexto informado. */
   async assertTenantWriteAccess(
     tenantId: string,
     userId: string,
@@ -137,6 +143,7 @@ export class FinancialObligationsApplicationService {
     }
   }
 
+  /** Executa a operação from Domain sobre o contexto informado. */
   fromDomain<T>(operation: () => T): T {
     try {
       return operation();
@@ -148,6 +155,7 @@ export class FinancialObligationsApplicationService {
     }
   }
 
+  /** Executa a operação parse Date sobre o contexto informado. */
   parseDate(value: Date, message: string): Date {
     if (Number.isNaN(value.getTime())) {
       throw new BadRequestException(message);

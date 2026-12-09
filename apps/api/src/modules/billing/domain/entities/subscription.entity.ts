@@ -1,6 +1,7 @@
 import { SubscriptionPlanChangeType } from '../enums/subscription-plan-change-type.enum';
 import { SubscriptionStatus } from '../enums/subscription-status.enum';
 
+/** Representa Subscription no domínio e concentra suas validações e alterações de estado. */
 export class SubscriptionEntity {
   constructor(
     public readonly id: string,
@@ -47,6 +48,7 @@ export class SubscriptionEntity {
       : this.nextBillingDate === null && this.billingDay === null;
   }
 
+  /** Avalia a condição relacionada a trial Expired. */
   hasTrialExpired(referenceDate: Date = new Date()): boolean {
     return (
       this.isTrial &&
@@ -69,6 +71,7 @@ export class SubscriptionEntity {
     ].includes(this.status);
   }
 
+  /** Executa a operação change Plan sobre o contexto informado. */
   changePlan(
     planId: string,
     planPriceId: string | null,
@@ -79,6 +82,7 @@ export class SubscriptionEntity {
     this.updatedAt = updatedAt;
   }
 
+  /** Executa a operação schedule Upgrade sobre o contexto informado. */
   scheduleUpgrade(
     planId: string,
     planPriceId: string | null,
@@ -96,6 +100,7 @@ export class SubscriptionEntity {
     this.updatedAt = updatedAt;
   }
 
+  /** Executa a operação schedule Downgrade sobre o contexto informado. */
   scheduleDowngrade(
     planId: string,
     planPriceId: string | null,
@@ -112,6 +117,7 @@ export class SubscriptionEntity {
     this.updatedAt = updatedAt;
   }
 
+  /** Executa a operação apply Pending Plan sobre o contexto informado. */
   applyPendingPlan(
     billingDay: number | null,
     nextBillingDate: Date | null,
@@ -132,6 +138,7 @@ export class SubscriptionEntity {
     this.clearPendingPlanChange(updatedAt);
   }
 
+  /** Executa a operação clear Pending Plan Change sobre o contexto informado. */
   clearPendingPlanChange(updatedAt: Date = new Date()): void {
     this.pendingPlanId = null;
     this.pendingPlanPriceId = null;
@@ -142,6 +149,7 @@ export class SubscriptionEntity {
     this.updatedAt = updatedAt;
   }
 
+  /** Executa a operação mark As Pending sobre o contexto informado. */
   markAsPending(updatedAt: Date = new Date()): void {
     this.status = SubscriptionStatus.PENDING;
     this.cancelledAt = null;
@@ -149,28 +157,33 @@ export class SubscriptionEntity {
     this.updatedAt = updatedAt;
   }
 
+  /** Cancela a ocorrência, respeitando as regras de estado vigentes. */
   cancel(cancelledAt: Date = new Date()): void {
     this.status = SubscriptionStatus.CANCELLED;
     this.cancelledAt = cancelledAt;
     this.updatedAt = cancelledAt;
   }
 
+  /** Ativa a ocorrência e aplica as regras necessárias à transição. */
   activate(updatedAt: Date = new Date()): void {
     this.status = SubscriptionStatus.ACTIVE;
     this.cancelledAt = null;
     this.updatedAt = updatedAt;
   }
 
+  /** Executa a operação mark As Past Due sobre o contexto informado. */
   markAsPastDue(updatedAt: Date = new Date()): void {
     this.status = SubscriptionStatus.PAST_DUE;
     this.updatedAt = updatedAt;
   }
 
+  /** Executa a operação suspend sobre o contexto informado. */
   suspend(updatedAt: Date = new Date()): void {
     this.status = SubscriptionStatus.SUSPENDED;
     this.updatedAt = updatedAt;
   }
 
+  /** Executa a operação expire sobre o contexto informado. */
   expire(updatedAt: Date = new Date()): void {
     this.status = SubscriptionStatus.EXPIRED;
     this.updatedAt = updatedAt;

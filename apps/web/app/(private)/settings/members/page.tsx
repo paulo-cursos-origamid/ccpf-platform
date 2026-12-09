@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: mantém a implementação deste módulo.
+ */
 import { TenantMembers } from "@/modules/tenant/components";
 
 /**

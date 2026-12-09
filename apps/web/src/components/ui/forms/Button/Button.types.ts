@@ -1,5 +1,9 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
+/** Define o tipo de dados usado por `ButtonProps`. */
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   children: ReactNode;
 

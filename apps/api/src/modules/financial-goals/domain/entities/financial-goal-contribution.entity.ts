@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 
+/** Estrutura tipada usada pela aplicação para financial Goal Contribution Props. */
 export interface FinancialGoalContributionProps {
   id?: string;
   tenantId: string;
@@ -13,6 +14,7 @@ export interface FinancialGoalContributionProps {
   deletedAt?: Date | null;
 }
 
+/** Representa Financial Goal Contribution no domínio e concentra suas validações e alterações de estado. */
 export class FinancialGoalContributionEntity {
   private readonly _id: string;
   private readonly _tenantId: string;

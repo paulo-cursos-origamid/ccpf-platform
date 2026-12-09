@@ -16,6 +16,7 @@ import type {
   ProductModuleAccess,
 } from "@/modules/product/catalog";
 
+/** Define o contrato de dados usado por `ResolveModuleAccessContext`. */
 export interface ResolveModuleAccessContext {
   /**
    * Estado comercial da assinatura do tenant ativo.

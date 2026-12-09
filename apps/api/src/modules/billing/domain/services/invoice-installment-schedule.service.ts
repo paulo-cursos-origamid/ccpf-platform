@@ -6,15 +6,18 @@ import { InvoiceEntity } from '../entities/invoice.entity';
 import { InvoiceInstallmentEntity } from '../entities/invoice-installment.entity';
 import { InvoiceInstallmentStatus } from '../enums/invoice-installment-status.enum';
 
+/** Encapsula a lógica de aplicação relacionada a Invoice Installment Schedule e coordena seus efeitos. */
 export class InvoiceInstallmentScheduleService {
   static readonly ALLOWED_INSTALLMENT_COUNTS = [1, 2, 3, 6, 12] as const;
 
+  /** Avalia a condição relacionada a allowed Installment Count. */
   static isAllowedInstallmentCount(installmentCount: number): boolean {
     return this.ALLOWED_INSTALLMENT_COUNTS.includes(
       installmentCount as (typeof this.ALLOWED_INSTALLMENT_COUNTS)[number],
     );
   }
 
+  /** Executa a operação validate Installment Count sobre o contexto informado. */
   static validateInstallmentCount(installmentCount: number): void {
     if (
       !Number.isInteger(installmentCount) ||
@@ -26,6 +29,7 @@ export class InvoiceInstallmentScheduleService {
     }
   }
 
+  /** Cria a ocorrência a partir dos dados fornecidos e devolve a entidade resultante. */
   static create(invoice: InvoiceEntity): InvoiceInstallmentEntity[] {
     const totalCount = invoice.installmentCount;
 

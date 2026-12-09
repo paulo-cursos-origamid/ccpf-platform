@@ -1,3 +1,7 @@
+/** Componente React `NotFound` que renderiza a interface responsável por esta parte da tela. */
+/**
+ * Responsabilidade deste módulo: mantém a implementação deste módulo.
+ */
 export default function NotFound() {
   return (
     <main>

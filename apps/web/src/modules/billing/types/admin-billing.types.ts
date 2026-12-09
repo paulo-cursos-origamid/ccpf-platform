@@ -14,12 +14,14 @@ import type {
   SubscriptionStatus,
 } from "./billing.types";
 
+/** Dados resumidos do tenant associado a uma fatura administrativa. */
 export interface AdminInvoiceTenant {
   id: string;
   name: string;
   slug: string;
 }
 
+/** Plano comercial associado à assinatura que originou a fatura. */
 export interface AdminInvoicePlan {
   id: string;
   name: string;
@@ -29,6 +31,7 @@ export interface AdminInvoicePlan {
   billingInterval: BillingInterval;
 }
 
+/** Define o contrato de dados usado por `AdminInvoiceSubscription`. */
 export interface AdminInvoiceSubscription {
   id: string;
   status: SubscriptionStatus;
@@ -38,6 +41,7 @@ export interface AdminInvoiceSubscription {
   plan: AdminInvoicePlan;
 }
 
+/** Define o contrato de dados usado por `AdminInvoicePayment`. */
 export interface AdminInvoicePayment {
   id: string;
   reference: string;
@@ -57,6 +61,7 @@ export interface AdminInvoicePayment {
   updatedAt: string;
 }
 
+/** Define o contrato de dados usado por `AdminInvoice`. */
 export interface AdminInvoice {
   id: string;
   tenantId: string;
@@ -74,11 +79,13 @@ export interface AdminInvoice {
   latestPayment: AdminInvoicePayment | null;
 }
 
+/** Define o contrato de dados usado por `AdminInvoiceDetail`. */
 export interface AdminInvoiceDetail
   extends Omit<AdminInvoice, "latestPayment"> {
   payments: AdminInvoicePayment[];
 }
 
+/** Define o contrato de dados usado por `AdminInvoiceListParams`. */
 export interface AdminInvoiceListParams {
   page?: number;
   limit?: number;
@@ -86,6 +93,7 @@ export interface AdminInvoiceListParams {
   status?: InvoiceStatus;
 }
 
+/** Define o contrato de dados usado por `AdminInvoicePagination`. */
 export interface AdminInvoicePagination {
   page: number;
   limit: number;
@@ -93,6 +101,7 @@ export interface AdminInvoicePagination {
   totalPages: number;
 }
 
+/** Define o contrato de dados usado por `AdminInvoiceListResponse`. */
 export interface AdminInvoiceListResponse {
   invoices: AdminInvoice[];
   pagination: AdminInvoicePagination;

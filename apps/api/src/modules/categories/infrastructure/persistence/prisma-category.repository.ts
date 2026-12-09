@@ -13,10 +13,12 @@ import {
 } from '../../domain/repositories/category.repository';
 import { Category, CategoryDomain, CategoryType, SubCategory } from '@prisma/client';
 
+/** Implementa o acesso persistente relacionado a Prisma Category, encapsulando consultas e comandos. */
 @Injectable()
 export class PrismaCategoryRepository implements CategoryRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Executa a operação list sobre o contexto informado. */
   async list(
     tenantId: string,
     type?: CategoryType,
@@ -40,6 +42,7 @@ export class PrismaCategoryRepository implements CategoryRepository {
     });
   }
 
+  /** Executa a operação find By Id sobre o contexto informado. */
   async findById(
     tenantId: string,
     id: string,
@@ -54,6 +57,7 @@ export class PrismaCategoryRepository implements CategoryRepository {
     });
   }
 
+  /** Cria a ocorrência a partir dos dados fornecidos e devolve a entidade resultante. */
   async create(tenantId: string, data: CategoryData): Promise<Category> {
     return this.prisma.category.create({
       data: {
@@ -84,6 +88,7 @@ export class PrismaCategoryRepository implements CategoryRepository {
     });
   }
 
+  /** Atualiza a ocorrência existente conforme os dados fornecidos. */
   async update(
     tenantId: string,
     id: string,
@@ -148,6 +153,7 @@ export class PrismaCategoryRepository implements CategoryRepository {
     return updated;
   }
 
+  /** Executa a operação soft Delete sobre o contexto informado. */
   async softDelete(tenantId: string, id: string): Promise<void> {
     const category = await this.findById(tenantId, id);
 
@@ -185,6 +191,7 @@ export class PrismaCategoryRepository implements CategoryRepository {
     });
   }
 
+  /** Lista sub Categories aplicando os filtros e critérios definidos. */
   async listSubCategories(
     tenantId: string,
     categoryId: string,
@@ -201,6 +208,7 @@ export class PrismaCategoryRepository implements CategoryRepository {
     });
   }
 
+  /** Executa a operação find Sub Category sobre o contexto informado. */
   async findSubCategory(
     tenantId: string,
     categoryId: string,
@@ -222,6 +230,7 @@ export class PrismaCategoryRepository implements CategoryRepository {
     });
   }
 
+  /** Cria sub Category após validar os dados recebidos. */
   async createSubCategory(
     tenantId: string,
     categoryId: string,
@@ -241,6 +250,7 @@ export class PrismaCategoryRepository implements CategoryRepository {
     });
   }
 
+  /** Atualiza sub Category preservando as regras da entidade. */
   async updateSubCategory(
     tenantId: string,
     categoryId: string,
@@ -291,6 +301,7 @@ export class PrismaCategoryRepository implements CategoryRepository {
     return updated;
   }
 
+  /** Executa a operação soft Delete Sub Category sobre o contexto informado. */
   async softDeleteSubCategory(
     tenantId: string,
     categoryId: string,

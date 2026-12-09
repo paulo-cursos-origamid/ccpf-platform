@@ -16,6 +16,7 @@ import { TenantPlanLimitsRepository } from '../../../domain/repositories/tenant-
 import { TenantMemberRepository } from '../../../domain/repositories/tenant-member.repository';
 import { TenantMemberStatus } from '../../../domain/enums/tenant-member-status.enum';
 
+/** Dados recebidos pela operação Create Tenant Member User. */
 export interface CreateTenantMemberUserInput {
   tenantId: string;
   userId: string;
@@ -25,6 +26,7 @@ export interface CreateTenantMemberUserInput {
   role: Exclude<TenantRole, 'OWNER'>;
 }
 
+/** Resultado retornado pela operação Create Tenant Member User. */
 export interface CreateTenantMemberUserOutput {
   id: string;
   name: string;
@@ -33,6 +35,7 @@ export interface CreateTenantMemberUserOutput {
   origin: 'TENANT_CREATED';
 }
 
+/** Implementa o caso de uso Create Tenant Member User, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class CreateTenantMemberUserUseCase {
   constructor(
@@ -45,6 +48,7 @@ export class CreateTenantMemberUserUseCase {
     private readonly emailVerificationNotifier: EmailVerificationNotifierContract,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(
     input: CreateTenantMemberUserInput,
   ): Promise<CreateTenantMemberUserOutput> {

@@ -6,6 +6,7 @@ import {
 import { Prisma } from '@prisma/client';
 import { CreateTransferUseCase } from './create-transfer.use-case';
 
+// Cenários de teste para CreateTransferUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('CreateTransferUseCase', () => {
   const input = {
     tenantId: 'tenant-1',

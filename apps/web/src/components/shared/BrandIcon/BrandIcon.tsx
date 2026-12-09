@@ -1,9 +1,14 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import type { CSSProperties, SVGProps } from "react";
 
+/** Define o tipo de dados usado por `BrandIconProps`. */
 type BrandIconProps = SVGProps<SVGSVGElement> & {
   size?: number;
 };
 
+/** Componente React `BrandIcon` que renderiza a interface responsável por esta parte da tela. */
 export function BrandIcon({ size = 48, style, ...props }: BrandIconProps) {
   return (
     <svg

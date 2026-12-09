@@ -1,5 +1,6 @@
 import { FinancialGoalContributionEntity } from './financial-goal-contribution.entity';
 
+// Cenários de teste para FinancialGoalContributionEntity; cobre comportamentos e exceções relevantes da unidade.
 describe('FinancialGoalContributionEntity', () => {
   const createContribution = (
     overrides: Partial<

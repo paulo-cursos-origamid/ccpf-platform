@@ -8,12 +8,14 @@ import {
 } from '../../dto/credit-card.output';
 import { ensureTenantCardManager } from '../../policies/credit-card-access.policy';
 
+/** Dados recebidos pela operação Archive Credit Card. */
 export interface ArchiveCreditCardInput {
   userId: string;
   tenantId: string;
   cardId: string;
 }
 
+/** Implementa o caso de uso Archive Credit Card, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class ArchiveCreditCardUseCase {
   constructor(
@@ -21,6 +23,7 @@ export class ArchiveCreditCardUseCase {
     private readonly tenantMemberRepository: TenantMemberRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: ArchiveCreditCardInput): Promise<CreditCardOutput> {
     await ensureTenantCardManager(
       this.tenantMemberRepository,

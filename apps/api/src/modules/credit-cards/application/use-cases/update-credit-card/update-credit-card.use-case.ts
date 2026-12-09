@@ -9,6 +9,7 @@ import {
 } from '../../dto/credit-card.output';
 import { ensureTenantCardManager } from '../../policies/credit-card-access.policy';
 
+/** Dados recebidos pela operação Update Credit Card. */
 export interface UpdateCreditCardInput {
   userId: string;
   tenantId: string;
@@ -21,6 +22,7 @@ export interface UpdateCreditCardInput {
   dueDay?: number;
 }
 
+/** Implementa o caso de uso Update Credit Card, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class UpdateCreditCardUseCase {
   constructor(
@@ -28,6 +30,7 @@ export class UpdateCreditCardUseCase {
     private readonly tenantMemberRepository: TenantMemberRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: UpdateCreditCardInput): Promise<CreditCardOutput> {
     await ensureTenantCardManager(
       this.tenantMemberRepository,

@@ -32,6 +32,7 @@ export class BlockAccountMemberUseCase {
     private readonly accountMemberRepository: AccountMemberRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: BlockAccountMemberInput): Promise<void> {
     // Localiza o usuário atual dentro da conta e do Tenant.
     const currentMember =

@@ -1,3 +1,4 @@
+/* Estilos locais de shared / login card no módulo identity, incluindo sua composição visual e estados próprios. */
 .wrapper {
   width: 100%;
 
@@ -29,6 +30,7 @@
     box-shadow var(--transition-normal);
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 600px) {
   .wrapper {
     padding: 16px;
@@ -40,6 +42,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 400px) {
   .wrapper {
     padding: 8px;

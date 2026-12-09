@@ -1,3 +1,4 @@
+/* Estilos locais da rota settings (private), separados do restante da interface. */
 .container {
 width: 100%;
 }
@@ -143,6 +144,7 @@ font-size: var(--font-sm);
 line-height: 1.5;
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 768px) {
 .header {
 margin-bottom: var(--spacing-lg);

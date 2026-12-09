@@ -116,6 +116,7 @@ export class PrismaTenantPlanLimitsRepository implements TenantPlanLimitsReposit
     return subscription?.plan.maxTenants ?? null;
   }
 
+  /** Executa a operação count Owned Tenants By User sobre o contexto informado. */
   async countOwnedTenantsByUser(userId: string): Promise<number> {
     return this.prisma.tenantMember.count({
       where: {

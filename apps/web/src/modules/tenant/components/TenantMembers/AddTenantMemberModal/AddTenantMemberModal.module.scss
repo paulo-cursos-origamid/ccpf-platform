@@ -72,6 +72,7 @@
   margin-top: var(--spacing-sm);
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 600px) {
   .actions {
     flex-direction: column-reverse;

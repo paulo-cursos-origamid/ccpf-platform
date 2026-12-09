@@ -9,6 +9,7 @@ import { AccountMemberRepository } from '../../../domain/repositories/account-me
 import { AccountRepository } from '../../../domain/repositories/account.repository';
 import { UpdateAccountUseCase } from './update-account.use-case';
 
+// Cenários de teste para UpdateAccountUseCase — isolamento e autorização; cobre comportamentos e exceções relevantes da unidade.
 describe('UpdateAccountUseCase — isolamento e autorização', () => {
   const accountMemberRepository = {
     findByAccountIdAndUserId: jest.fn(),

@@ -1,3 +1,4 @@
+/* Estilos locais de landing header no módulo landing, incluindo sua composição visual e estados próprios. */
 .header {
   position: sticky;
   top: 0;
@@ -113,6 +114,7 @@
   cursor: pointer;
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 900px) {
   .container {
     gap: 12px;
@@ -151,6 +153,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 600px) {
   .container {
     width: min(100% - 32px, 1200px);

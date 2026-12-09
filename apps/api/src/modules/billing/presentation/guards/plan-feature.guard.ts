@@ -33,6 +33,7 @@ export class PlanFeatureGuard implements CanActivate {
     private readonly subscriptionFeatureAccessService: SubscriptionFeatureAccessService,
   ) {}
 
+  /** Avalia a condição relacionada a activate. */
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const requiredFeature = this.reflector.getAllAndOverride<
       PlanFeatureCode | undefined

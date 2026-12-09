@@ -2,6 +2,7 @@ import { CreditCardEntity } from './credit-card.entity';
 import { CreditCardBrand } from '../enums/credit-card-brand.enum';
 import { CreditCardStatus } from '../enums/credit-card-status.enum';
 
+// Cenários de teste para CreditCardEntity; cobre comportamentos e exceções relevantes da unidade.
 describe('CreditCardEntity', () => {
   const createCard = (
     overrides: Partial<ConstructorParameters<typeof CreditCardEntity>[0]> = {},

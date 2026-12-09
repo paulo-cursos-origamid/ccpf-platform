@@ -6,6 +6,7 @@ import { FinancialObligationType } from '../../../domain/enums/financial-obligat
 import { FinancialObligationRepository } from '../../../domain/repositories/financial-obligation.repository';
 import { FinancialObligationsApplicationService } from '../../financial-obligations-application.service';
 
+/** Dados recebidos pela operação Update Financial Obligation. */
 export interface UpdateFinancialObligationInput {
   id: string;
   tenantId: string;
@@ -21,6 +22,7 @@ export interface UpdateFinancialObligationInput {
   description?: string | null;
 }
 
+/** Implementa o caso de uso Update Financial Obligation, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class UpdateFinancialObligationUseCase {
   constructor(
@@ -28,6 +30,7 @@ export class UpdateFinancialObligationUseCase {
     private readonly repository: FinancialObligationRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: UpdateFinancialObligationInput) {
     const obligation = await this.obligations.findObligation(
       input.id,

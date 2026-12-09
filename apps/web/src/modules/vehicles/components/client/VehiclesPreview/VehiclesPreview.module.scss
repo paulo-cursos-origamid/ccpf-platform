@@ -1,0 +1,929 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 28px;
+  color: var(--text-primary);
+}
+
+.header,
+.titleLine,
+.headerActions,
+.panelHeader,
+.vehicleRow,
+.operationRow,
+.operationInfo,
+.expenseItemHeader,
+.vehicleCardTop,
+.timelineContent {
+  display: flex;
+  align-items: center;
+}
+
+.header,
+.panelHeader {
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.heading {
+  min-width: 0;
+
+  > p {
+    margin: 10px 0 0;
+    color: var(--text-secondary);
+    font-size: 14px;
+  }
+}
+
+.titleLine {
+  gap: 13px;
+
+  h1 {
+    margin: 3px 0 0;
+    font-size: clamp(24px, 3vw, 30px);
+    font-weight: 750;
+    letter-spacing: -0.8px;
+  }
+}
+
+.titleIcon,
+.vehicleAvatar,
+.vehicleAvatarLarge,
+.operationIcon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--ccpf-blue-primary, #1266ff);
+  background: rgba(18, 102, 255, 0.09);
+  border-radius: 14px;
+}
+
+.titleIcon {
+  width: 48px;
+  height: 48px;
+}
+
+.eyebrow {
+  color: var(--ccpf-blue-primary, #1266ff);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.headerActions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.demoBadge,
+.countBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 11px;
+  border-radius: 999px;
+  color: var(--text-secondary);
+  background: var(--surface-tertiary);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.primaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  color: #fff;
+  background: var(--ccpf-blue-primary, #1266ff);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 160ms ease, transform 160ms ease;
+
+  &:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 15px;
+  border: 1px solid rgba(18, 102, 255, 0.16);
+  border-radius: 10px;
+  color: #31517e;
+  background: rgba(18, 102, 255, 0.06);
+  font-size: 13px;
+
+  button {
+    border: 0;
+    color: var(--ccpf-blue-primary, #1266ff);
+    background: transparent;
+    font-weight: 700;
+    cursor: pointer;
+  }
+}
+
+.tabs {
+  display: flex;
+  gap: 7px;
+  padding: 5px;
+  border: 1px solid var(--border-primary);
+  border-radius: 12px;
+  background: var(--surface-tertiary);
+  overflow-x: auto;
+
+  button {
+    flex: 0 0 auto;
+    padding: 10px 17px;
+    border: 0;
+    border-radius: 8px;
+    color: var(--text-secondary);
+    background: transparent;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: color 160ms ease, background 160ms ease;
+
+    &:hover {
+      color: var(--ccpf-blue-primary, #1266ff);
+    }
+  }
+
+  .activeTab {
+    color: var(--ccpf-blue-primary, #1266ff);
+    background: var(--surface-card);
+    box-shadow: 0 1px 4px rgba(20, 35, 65, 0.09);
+  }
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.metricCard,
+.panel,
+.vehicleCard {
+  border: 1px solid var(--border-primary);
+  border-radius: 15px;
+  background: var(--surface-card);
+  box-shadow: 0 3px 14px rgba(24, 39, 75, 0.035);
+}
+
+.metricCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 142px;
+  padding: 19px;
+
+  > strong {
+    margin-top: 13px;
+    font-size: clamp(20px, 2vw, 25px);
+    font-weight: 760;
+    letter-spacing: -0.7px;
+  }
+
+  > small {
+    margin-top: 7px;
+    color: var(--text-secondary);
+    font-size: 11px;
+  }
+}
+
+.metricLabel {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.metricIcon {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--ccpf-blue-primary, #1266ff);
+  background: rgba(18, 102, 255, 0.09);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.metricPositive {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--text-success) !important;
+}
+
+.overviewGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+  gap: 18px;
+}
+
+.panel {
+  min-width: 0;
+  padding: 21px;
+}
+
+.panelHeader {
+  margin-bottom: 17px;
+
+  h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 750;
+    letter-spacing: -0.2px;
+  }
+
+  p {
+    margin: 5px 0 0;
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+}
+
+.textAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 0 7px 8px;
+  border: 0;
+  color: var(--ccpf-blue-primary, #1266ff);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.vehicleList,
+.operationList,
+.expenseList {
+  display: flex;
+  flex-direction: column;
+}
+
+.vehicleRow {
+  gap: 13px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border-secondary);
+
+  &:first-child {
+    border-top: 0;
+  }
+}
+
+.vehicleAvatar {
+  width: 43px;
+  height: 43px;
+}
+
+.vehicleInfo,
+.vehicleMeta,
+.operationInfo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
+
+  strong {
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  span,
+  small {
+    color: var(--text-secondary);
+    font-size: 11px;
+  }
+}
+
+.vehicleMeta {
+  align-items: flex-end;
+  gap: 7px;
+  margin-left: auto;
+  text-align: right;
+
+  small {
+    max-width: 180px;
+  }
+}
+
+.statusActive,
+.statusWarning {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.statusActive {
+  color: var(--text-success);
+  background: var(--success-soft);
+}
+
+.statusWarning {
+  color: var(--text-warning);
+  background: var(--warning-soft);
+}
+
+.expenseTotal {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 3px 0 17px;
+
+  strong {
+    font-size: 25px;
+    letter-spacing: -0.6px;
+  }
+
+  span {
+    color: var(--text-secondary);
+    font-size: 11px;
+  }
+}
+
+.expenseList {
+  gap: 15px;
+}
+
+.expenseItemHeader {
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 11px;
+
+  span {
+    color: var(--text-secondary);
+  }
+
+  strong {
+    font-weight: 700;
+  }
+}
+
+.progressTrack {
+  height: 7px;
+  border-radius: 99px;
+  background: var(--surface-tertiary);
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--ccpf-gradient-brand, linear-gradient(110deg, #1266ff, #7138ff));
+  }
+}
+
+.operationRow {
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border-secondary);
+
+  &:first-child {
+    border-top: 0;
+  }
+}
+
+.operationIcon {
+  width: 38px;
+  height: 38px;
+}
+
+.operationAmount {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.vehicleGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.vehicleCard {
+  padding: 18px;
+
+  h3 {
+    margin: 15px 0 4px;
+    font-size: 16px;
+  }
+
+  > p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+}
+
+.vehicleCardTop {
+  justify-content: space-between;
+}
+
+.vehicleAvatarLarge {
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+}
+
+.vehicleDetails {
+  display: grid;
+  gap: 10px;
+  margin-top: 17px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border-secondary);
+
+  span {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--text-secondary);
+    font-size: 11px;
+  }
+
+  strong {
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+}
+
+.maintenanceNotice {
+  margin-top: 15px;
+  padding: 10px;
+  border-radius: 8px;
+  color: var(--text-warning);
+  background: var(--warning-soft);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+
+  th {
+    padding: 12px 14px;
+    color: var(--text-secondary);
+    background: var(--surface-tertiary);
+    font-size: 10px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 15px 14px;
+    border-bottom: 1px solid var(--border-secondary);
+    color: var(--text-secondary);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  td:first-child {
+    min-width: 190px;
+
+    strong,
+    small {
+      display: block;
+    }
+
+    strong {
+      color: var(--text-primary);
+      font-size: 12px;
+    }
+
+    small {
+      margin-top: 4px;
+      color: var(--text-secondary);
+      font-size: 10px;
+    }
+  }
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.timelineItem {
+  position: relative;
+  display: grid;
+  grid-template-columns: 65px 16px minmax(0, 1fr);
+  gap: 13px;
+  min-height: 83px;
+
+  &:not(:last-child)::after {
+    position: absolute;
+    top: 25px;
+    bottom: -3px;
+    left: 84px;
+    width: 1px;
+    background: var(--border-primary);
+    content: "";
+  }
+
+  time {
+    padding-top: 4px;
+    color: var(--text-secondary);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+  }
+}
+
+.timelineMarker {
+  z-index: 1;
+  width: 10px;
+  height: 10px;
+  margin-top: 5px;
+  border: 2px solid var(--ccpf-blue-primary, #1266ff);
+  border-radius: 50%;
+  background: var(--surface-card);
+}
+
+.timelineContent {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  padding-bottom: 19px;
+
+  strong {
+    font-size: 12px;
+  }
+
+  p {
+    margin: 5px 0 0;
+    color: var(--text-secondary);
+    font-size: 11px;
+  }
+
+  > strong {
+    white-space: nowrap;
+  }
+}
+
+.footerNote {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 2px;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+@media (max-width: 1100px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .overviewGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .vehicleGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .page {
+    gap: 16px;
+    padding: 17px 13px;
+  }
+
+  .header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .headerActions {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .metrics {
+    gap: 10px;
+  }
+
+  .metricCard {
+    min-height: 130px;
+    padding: 14px;
+
+    > strong {
+      font-size: 19px;
+    }
+  }
+
+  .metricIcon {
+    top: 12px;
+    right: 12px;
+    width: 29px;
+    height: 29px;
+  }
+
+  .panel {
+    padding: 15px;
+  }
+
+  .vehicleRow {
+    align-items: flex-start;
+  }
+
+  .vehicleMeta {
+    max-width: 112px;
+
+    small {
+      font-size: 9px;
+    }
+  }
+
+  .vehicleGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .footerNote {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 390px) {
+  .metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .vehicleAvatar {
+    width: 36px;
+    height: 36px;
+  }
+
+  .vehicleInfo strong {
+    font-size: 12px;
+  }
+}
+
+
+/* Acessibilidade: mantém o foco visível na navegação por teclado. */
+.primaryButton,
+.textAction,
+.notice button,
+.tabs button {
+  &:focus-visible {
+    outline: 2px solid var(--ccpf-blue-primary);
+    outline-offset: 3px;
+  }
+}
+
+/* Respeita a preferência do usuário por movimentos reduzidos. */
+@media (prefers-reduced-motion: reduce) {
+  .primaryButton,
+  .tabs button {
+    transition: none;
+  }
+
+  .primaryButton:hover {
+    transform: none;
+  }
+}
+
+
+/* Campos e ações da tela funcional. */
+.formPanel {
+  padding: 22px;
+  border: 1px solid var(--border-primary);
+  border-radius: 15px;
+  background: var(--surface-card);
+}
+
+.formClose,
+.secondaryButton,
+.archiveButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 13px;
+  border: 1px solid var(--border-primary);
+  border-radius: 9px;
+  color: var(--text-primary);
+  background: var(--surface-card);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.archiveButton {
+  color: var(--text-danger, #b42318);
+}
+
+.dataForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+
+  // Campos legados permanecem restritos aos controles diretamente envolvidos
+  // por label; Field, Input e Select mantêm integralmente seus estilos globais.
+  > label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 650;
+  }
+
+  > label > input,
+  > label > select,
+  > label > textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: var(--control-height-md);
+    padding: var(--control-padding-y) var(--control-padding-x);
+    border: 1px solid var(--control-border);
+    border-radius: var(--control-radius);
+    color: var(--text-primary);
+    background: var(--surface-primary);
+    font: inherit;
+    font-weight: 450;
+  }
+
+  > label > textarea {
+    resize: vertical;
+  }
+}
+
+.formWide {
+  grid-column: 1 / -1;
+}
+
+.formActions,
+.vehicleActions,
+.choiceRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.formActions {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  margin-top: 7px;
+}
+
+.formActions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.checkboxField,
+.choiceRow label {
+  display: inline-flex !important;
+  align-items: center;
+  flex-direction: row !important;
+  gap: 8px !important;
+}
+
+.checkboxField input,
+.choiceRow input {
+  width: 16px;
+  min-height: 16px;
+  accent-color: var(--ccpf-blue-primary, #1266ff);
+}
+
+.fieldHeading {
+  display: block;
+  margin-bottom: 9px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.choiceRow {
+  padding: 12px;
+  border: 1px solid var(--border-primary);
+  border-radius: 9px;
+
+  label {
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 600;
+  }
+}
+
+.errorNotice {
+  padding: 12px 15px;
+  border: 1px solid rgba(180, 35, 24, 0.2);
+  border-radius: 10px;
+  color: var(--text-danger, #b42318);
+  background: rgba(180, 35, 24, 0.06);
+  font-size: 13px;
+}
+
+.emptyState,
+.helperText {
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.vehicleActions {
+  margin-top: 15px;
+}
+
+.operationRight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  margin-left: auto;
+
+  small {
+    color: var(--text-secondary);
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 900px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .overviewGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 18px 14px;
+  }
+
+  .header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .headerActions {
+    justify-content: flex-start;
+  }
+
+  .dataForm {
+    grid-template-columns: 1fr;
+  }
+
+  .formWide {
+    grid-column: auto;
+  }
+
+  .metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .panel,
+  .formPanel {
+    padding: 16px;
+  }
+}

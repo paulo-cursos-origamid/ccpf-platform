@@ -8,10 +8,12 @@ import {
   UpdateProfileData,
 } from '../../domain/repositories/profile.repository';
 
+/** Implementa o acesso persistente relacionado a Prisma Profile, encapsulando consultas e comandos. */
 @Injectable()
 export class PrismaProfileRepository implements ProfileRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Executa a operação find By User Id sobre o contexto informado. */
   async findByUserId(userId: string): Promise<ProfileData | null> {
     const user = await this.prisma.user.findFirst({
       where: {
@@ -36,6 +38,7 @@ export class PrismaProfileRepository implements ProfileRepository {
     };
   }
 
+  /** Atualiza a ocorrência existente conforme os dados fornecidos. */
   async update(userId: string, data: UpdateProfileData): Promise<ProfileData> {
     const user = await this.prisma.user.update({
       where: {

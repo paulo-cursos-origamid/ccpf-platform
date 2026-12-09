@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import {
   Bar,
   BarChart,
@@ -14,6 +17,7 @@ import {
 import { useFinancialProjection } from '../../hooks/useFinancialProjection';
 import styles from './FinancialProjectionChart.module.scss';
 
+/** Implementa o comportamento exportado `formatCurrency` neste módulo. */
 function formatCurrency(value: number): string {
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
@@ -21,17 +25,20 @@ function formatCurrency(value: number): string {
   }).format(value);
 }
 
+/** Formata o valor e a série apresentados no tooltip do gráfico. */
 const currencyTooltip = (value: unknown, name: unknown) => [
   formatCurrency(Number(value ?? 0)),
   String(name ?? ''),
 ];
 
+/** Abrevia os valores monetários usados nos marcadores do eixo. */
 const currencyAxis = (value: number) =>
   new Intl.NumberFormat('pt-BR', {
     notation: 'compact',
     maximumFractionDigits: 1,
   }).format(Number(value));
 
+/** Componente React `FinancialProjectionChart` que renderiza a interface responsável por esta parte da tela. */
 export function FinancialProjectionChart() {
   const { data, loading, error } = useFinancialProjection();
 

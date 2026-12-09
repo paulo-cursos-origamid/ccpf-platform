@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import {
   ArrowLeftRight,
   ArrowRight,
@@ -98,6 +101,7 @@ const goals = [
 
 const months = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul"];
 
+/** Componente React `CashFlowChart` que renderiza a interface responsável por esta parte da tela. */
 function CashFlowChart() {
   return (
     <div className={styles.cashChart}>
@@ -143,6 +147,7 @@ function CashFlowChart() {
   );
 }
 
+/** Componente React `DashboardPreview` que renderiza a interface responsável por esta parte da tela. */
 function DashboardPreview() {
   return (
     <div className={styles.dashboard}>
@@ -317,6 +322,7 @@ function DashboardPreview() {
   );
 }
 
+/** Componente React `Hero` que renderiza a interface responsável por esta parte da tela. */
 export function Hero() {
   return (
     <section className={styles.hero}>

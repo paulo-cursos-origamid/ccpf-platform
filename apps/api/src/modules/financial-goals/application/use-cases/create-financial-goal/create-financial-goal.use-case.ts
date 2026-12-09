@@ -6,6 +6,7 @@ import { AccountMemberRepository } from '../../../../accounts/domain/repositorie
 import { AccountRepository } from '../../../../accounts/domain/repositories/account.repository';
 import { FinancialGoalRepository } from '../../../domain/repositories/financial-goal.repository';
 
+/** Dados recebidos pela operação Create Financial Goal. */
 export interface CreateFinancialGoalInput {
   tenantId: string;
   userId: string;
@@ -16,6 +17,7 @@ export interface CreateFinancialGoalInput {
   targetDate?: Date | null;
 }
 
+/** Implementa o caso de uso Create Financial Goal, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class CreateFinancialGoalUseCase {
   constructor(
@@ -24,6 +26,7 @@ export class CreateFinancialGoalUseCase {
     private readonly accountMemberRepository: AccountMemberRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: CreateFinancialGoalInput): Promise<FinancialGoalEntity> {
     if (input.linkedAccountId) {
       const [account, member] = await Promise.all([

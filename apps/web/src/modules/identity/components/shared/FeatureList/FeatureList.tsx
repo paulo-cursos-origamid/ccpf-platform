@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import styles from "./FeatureList.module.scss";
 
 const features = [
@@ -18,6 +21,7 @@ const features = [
   },
 ];
 
+/** Componente React `FeatureList` que renderiza a interface responsável por esta parte da tela. */
 export function FeatureList() {
   return (
     <ul className={styles.features}>

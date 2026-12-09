@@ -33,6 +33,7 @@ export class GetTenantInvoiceUseCase {
     private readonly paymentRepository: PaymentRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: GetTenantInvoiceInput): Promise<
     InvoiceEntity & {
       installments: Array<

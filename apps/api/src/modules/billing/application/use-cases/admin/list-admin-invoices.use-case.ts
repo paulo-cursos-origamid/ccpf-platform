@@ -27,6 +27,7 @@ export interface ListAdminInvoicesInput {
 export class ListAdminInvoicesUseCase {
   constructor(private readonly invoiceRepository: InvoiceRepository) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: ListAdminInvoicesInput) {
     const page = Math.max(input.page ?? 1, 1);
     const limit = Math.min(Math.max(input.limit ?? 20, 1), 100);

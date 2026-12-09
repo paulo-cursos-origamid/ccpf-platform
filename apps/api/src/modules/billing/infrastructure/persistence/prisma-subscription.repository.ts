@@ -25,6 +25,7 @@ export class PrismaSubscriptionRepository implements SubscriptionRepository {
     private readonly prisma: PrismaService | Prisma.TransactionClient,
   ) {}
 
+  /** Cria a ocorrência a partir dos dados fornecidos e devolve a entidade resultante. */
   async create(subscription: SubscriptionEntity): Promise<SubscriptionEntity> {
     const tenant = await this.prisma.tenant.findUnique({
       where: { id: subscription.tenantId },
@@ -60,6 +61,7 @@ export class PrismaSubscriptionRepository implements SubscriptionRepository {
     return this.toDomain(created);
   }
 
+  /** Executa a operação find By Id sobre o contexto informado. */
   async findById(id: string): Promise<SubscriptionEntity | null> {
     const subscription = await this.prisma.subscription.findUnique({
       where: { id },
@@ -68,6 +70,7 @@ export class PrismaSubscriptionRepository implements SubscriptionRepository {
     return subscription ? this.toDomain(subscription) : null;
   }
 
+  /** Executa a operação find Current By Tenant sobre o contexto informado. */
   async findCurrentByTenant(
     tenantId: string,
   ): Promise<SubscriptionEntity | null> {
@@ -106,6 +109,7 @@ export class PrismaSubscriptionRepository implements SubscriptionRepository {
     return subscription ? this.toDomain(subscription) : null;
   }
 
+  /** Executa a operação find By Tenant sobre o contexto informado. */
   async findByTenant(tenantId: string): Promise<SubscriptionEntity[]> {
     const subscriptions = await this.prisma.subscription.findMany({
       where: {
@@ -119,6 +123,7 @@ export class PrismaSubscriptionRepository implements SubscriptionRepository {
     return subscriptions.map((subscription) => this.toDomain(subscription));
   }
 
+  /** Atualiza a ocorrência existente conforme os dados fornecidos. */
   async update(subscription: SubscriptionEntity): Promise<SubscriptionEntity> {
     const updated = await this.prisma.subscription.update({
       where: {

@@ -7,16 +7,19 @@ import {
 
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 
+/** Dados recebidos pela operação Get Payment Methods Summary. */
 export interface GetPaymentMethodsSummaryInput {
   tenantId: string;
   userId: string;
   month?: string;
 }
 
+/** Implementa o caso de uso Get Payment Methods Summary, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class GetPaymentMethodsSummaryUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: GetPaymentMethodsSummaryInput) {
     const month = input.month ?? this.getCurrentMonth();
     const [year, monthNumber] = month.split('-').map(Number);

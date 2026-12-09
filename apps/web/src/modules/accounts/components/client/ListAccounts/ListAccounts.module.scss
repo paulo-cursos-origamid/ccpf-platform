@@ -1,3 +1,4 @@
+/* Estilos locais de list accounts no módulo accounts, incluindo sua composição visual e estados próprios. */
 .container {
   width: 100%;
 
@@ -332,6 +333,7 @@
   position: relative;
   z-index: 2;
 }
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 768px) {
   .header {
     flex-direction: column;

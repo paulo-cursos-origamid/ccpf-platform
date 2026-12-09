@@ -17,6 +17,7 @@ import { FinancialObligationRepository } from '../../../accounts-payable-receiva
 import { SettleFinancialObligationUseCase } from '../../../accounts-payable-receivable/application/use-cases/settle-financial-obligation/settle-financial-obligation.use-case';
 import { PayInstallmentUseCase } from './pay-installment.use-case';
 
+// Cenários de teste para PayInstallmentUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('PayInstallmentUseCase', () => {
   const paidAt = new Date('2026-10-25T12:00:00.000Z');
   const input = {

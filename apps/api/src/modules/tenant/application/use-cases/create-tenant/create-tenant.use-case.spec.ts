@@ -10,6 +10,7 @@ import { TenantRepository } from '../../../domain/repositories/tenant.repository
 import { TenantProvisioningRepository } from '../../../domain/repositories/tenant-provisioning.repository';
 import { CreateNotificationsForPermissionUseCase } from '../../../../notifications/application/use-cases/create-notifications-for-permission.use-case';
 
+// Cenários de teste para CreateTenantUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('CreateTenantUseCase', () => {
   let useCase: CreateTenantUseCase;
 

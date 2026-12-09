@@ -1,13 +1,18 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 "use client";
 
 import { RecurringBillsRows } from "./RecurringBillsRows";
 import styles from "@/modules/transactions/components/client/TransactionsPage.module.scss";
 
+/** Define o contrato de dados usado por `RecurringBillsSectionProps`. */
 interface RecurringBillsSectionProps {
   search?: string;
   onPayment?: () => void;
 }
 
+/** Componente React `RecurringBillsSection` que renderiza a interface responsável por esta parte da tela. */
 export function RecurringBillsSection({
   search = "",
   onPayment,

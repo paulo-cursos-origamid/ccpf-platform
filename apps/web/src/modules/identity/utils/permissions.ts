@@ -29,6 +29,7 @@ export const PLATFORM_PERMISSIONS = {
   DASHBOARD_READ: "DASHBOARD_READ",
 } as const;
 
+/** Define o tipo de dados usado por `PlatformPermission`. */
 export type PlatformPermission =
   (typeof PLATFORM_PERMISSIONS)[keyof typeof PLATFORM_PERMISSIONS];
 

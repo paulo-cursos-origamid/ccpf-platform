@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 "use client";
 
 import Link from "next/link";
@@ -6,6 +9,7 @@ import { useFinancialGoals } from "@/modules/financial-goals/hooks";
 
 import styles from "./FinancialGoalsOverview.module.scss";
 
+/** Implementa o comportamento exportado `formatCurrency` neste módulo. */
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("pt-BR", {
     style: "currency",
@@ -13,6 +17,7 @@ function formatCurrency(value: number) {
   }).format(Number.isFinite(value) ? value : 0);
 }
 
+/** Componente React `FinancialGoalsOverview` que renderiza a interface responsável por esta parte da tela. */
 export function FinancialGoalsOverview() {
   const { goals, loading, error, loadGoals } = useFinancialGoals();
 

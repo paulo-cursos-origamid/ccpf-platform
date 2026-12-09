@@ -1,3 +1,4 @@
+/** Encapsula a responsabilidade de Schedule  Mock dentro da aplicação. */
 jest.mock("@nestjs/schedule", () => { const nestCommon = jest.requireActual("@nestjs/common"); class ScheduleModuleMock {} nestCommon.Module({})(ScheduleModuleMock); return { Cron: () => () => undefined, ScheduleModule: { forRoot: () => ({ module: ScheduleModuleMock }) } }; });
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -6,6 +7,7 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/infrastructure/database/prisma.service';
 
+// Cenários de teste para Billing API (e2e); cobre comportamentos e exceções relevantes da unidade.
 describe('Billing API (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService | undefined;

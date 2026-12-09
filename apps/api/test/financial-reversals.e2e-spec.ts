@@ -10,6 +10,7 @@ import { PlatformAuthorizationRepository } from '../src/modules/identity/domain/
 import { ReverseTransactionUseCase } from '../src/modules/transactions/application/reverse-transaction.use-case';
 import { ReverseTransferUseCase } from '../src/modules/transactions/application/reverse-transfer.use-case';
 
+// Cenários de teste para Financial reversals API (e2e); cobre comportamentos e exceções relevantes da unidade.
 describe('Financial reversals API (e2e)', () => {
   let app: INestApplication;
 

@@ -16,6 +16,7 @@ import { CreateNotificationsForPermissionUseCase } from '../../../../notificatio
 import { NotificationSeverity } from '../../../../notifications/domain/enums/notification-severity.enum';
 import { NotificationType } from '../../../../notifications/domain/enums/notification-type.enum';
 
+/** Dados recebidos pela operação Confirm Payment. */
 export interface ConfirmPaymentInput {
   paymentId: string;
   paidAt?: Date;
@@ -40,6 +41,7 @@ export class ConfirmPaymentUseCase {
     private readonly createNotificationsForPermissionUseCase: CreateNotificationsForPermissionUseCase,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: ConfirmPaymentInput): Promise<PaymentEntity> {
     const payment = await this.billingUnitOfWork.execute(
       async ({

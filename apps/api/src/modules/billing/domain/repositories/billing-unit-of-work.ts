@@ -40,6 +40,7 @@ export interface BillingUnitOfWorkContext {
  * específica de transação.
  */
 export abstract class BillingUnitOfWork {
+  /** Executa o caso de uso com os dados informados e aplica as regras da operação. */
   abstract execute<T>(
     work: (context: BillingUnitOfWorkContext) => Promise<T>,
   ): Promise<T>;

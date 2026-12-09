@@ -9,6 +9,7 @@ import {
   MaxLength,
 } from 'class-validator';
 
+/** Encapsula a responsabilidade de Pay Recurring Bill Dto dentro da aplicação. */
 export class PayRecurringBillDto {
   @ApiProperty({
     example: '185.90',

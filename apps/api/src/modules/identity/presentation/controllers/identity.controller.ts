@@ -55,6 +55,7 @@ const authCookieOptions = {
   secure: process.env.NODE_ENV === 'production',
 };
 
+/** Estrutura dos dados transportados pela operação Refresh Request. */
 interface RefreshRequest extends Request {
   cookies: {
     refresh_token?: string;
@@ -75,6 +76,7 @@ interface RefreshRequest extends Request {
  */
 import { RequirePlatformPermission } from '../decorators/platform-permission.decorator';
 import { PlatformPermissionGuard } from '../guards/platform-permission.guard';
+/** Expõe os endpoints HTTP relacionados a Identity e adapta requisições para os casos de uso. */
 @ApiTags('Identity')
 @Controller('identity')
 export class IdentityController {

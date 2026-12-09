@@ -6,6 +6,7 @@ import { CreditCardBrand } from '../../domain/enums/credit-card-brand.enum';
 import { CreditCardStatus } from '../../domain/enums/credit-card-status.enum';
 import { PrismaCreditCardRepository } from './prisma-credit-card.repository';
 
+// Cenários de teste para PrismaCreditCardRepository; cobre comportamentos e exceções relevantes da unidade.
 describe('PrismaCreditCardRepository', () => {
   const createdAt = new Date('2026-11-06T12:00:00.000Z');
   const updatedAt = new Date('2026-11-06T13:00:00.000Z');
@@ -55,6 +56,7 @@ describe('PrismaCreditCardRepository', () => {
     repository = new PrismaCreditCardRepository(prisma as PrismaService);
   });
 
+  // Cenários de teste para create; cobre comportamentos e exceções relevantes da unidade.
   describe('create', () => {
     it('creates a card with tenant isolation and decimal precision', async () => {
       const result = await repository.create(card, 'tenant-1');
@@ -86,6 +88,7 @@ describe('PrismaCreditCardRepository', () => {
     });
   });
 
+  // Cenários de teste para findById; cobre comportamentos e exceções relevantes da unidade.
   describe('findById', () => {
     it('finds a card within the specified tenant', async () => {
       const result = await repository.findById('card-1', 'tenant-1');
@@ -106,6 +109,7 @@ describe('PrismaCreditCardRepository', () => {
     });
   });
 
+  // Cenários de teste para findMany; cobre comportamentos e exceções relevantes da unidade.
   describe('findMany', () => {
     it('lists cards restricted to the tenant and ordered by creation date', async () => {
       const result = await repository.findMany('tenant-1');
@@ -127,6 +131,7 @@ describe('PrismaCreditCardRepository', () => {
     });
   });
 
+  // Cenários de teste para update; cobre comportamentos e exceções relevantes da unidade.
   describe('update', () => {
     const updatedCard = () =>
       new CreditCardEntity({

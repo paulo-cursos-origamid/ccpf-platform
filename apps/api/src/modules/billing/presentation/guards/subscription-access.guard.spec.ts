@@ -18,6 +18,7 @@ function createExecutionContext(request: RequestMock): ExecutionContext {
   } as unknown as ExecutionContext;
 }
 
+// Cenários de teste para SubscriptionAccessGuard; cobre comportamentos e exceções relevantes da unidade.
 describe('SubscriptionAccessGuard', () => {
   const lifecycleService = {
     resolveCurrent: jest.fn(),

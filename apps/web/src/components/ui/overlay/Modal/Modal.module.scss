@@ -1,3 +1,4 @@
+/* Estilos locais de modal, componente reutilizável da interface web. */
 .overlay {
   position: fixed;
   inset: 0;
@@ -96,6 +97,7 @@
   overflow-y: auto;
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -106,6 +108,7 @@
   }
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes slideIn {
   from {
     opacity: 0;
@@ -118,6 +121,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 768px) {
   .overlay {
     align-items: flex-end;

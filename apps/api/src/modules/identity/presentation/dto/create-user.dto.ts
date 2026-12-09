@@ -9,6 +9,7 @@ import {
 
 import { UserRole } from '../../domain/entities/user.entity';
 
+/** Encapsula a responsabilidade de Create User Dto dentro da aplicação. */
 export class CreateUserDto {
   @ApiProperty({
     description: 'Nome do usuário.',

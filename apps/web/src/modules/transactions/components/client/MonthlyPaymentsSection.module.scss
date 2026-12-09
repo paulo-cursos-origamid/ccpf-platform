@@ -191,12 +191,14 @@
   font-size: var(--font-sm);
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 900px) {
   .summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 480px) {
   .section {
     padding: var(--spacing-md);
@@ -255,6 +257,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 480px) {
   .pagination {
     align-items: stretch;

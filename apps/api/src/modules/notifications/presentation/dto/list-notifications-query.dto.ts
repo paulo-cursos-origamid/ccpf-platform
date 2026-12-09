@@ -11,6 +11,7 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 
 import { NotificationType } from '../../domain/enums/notification-type.enum';
 
+/** Encapsula a responsabilidade de List Notifications Query Dto dentro da aplicação. */
 export class ListNotificationsQueryDto {
   @ApiPropertyOptional({
     description: 'Página atual.',

@@ -1,3 +1,4 @@
+/* Estilos locais de planning tutorial demo no módulo help, incluindo sua composição visual e estados próprios. */
 .demo {
   display: flex;
   flex-direction: column;
@@ -338,6 +339,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 760px) {
   .contentGrid {
     grid-template-columns: 1fr;
@@ -349,6 +351,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 560px) {
   .demo {
     padding: 15px;
@@ -380,6 +383,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (prefers-reduced-motion: reduce) {
   .progressTrack span {
     transition: none;

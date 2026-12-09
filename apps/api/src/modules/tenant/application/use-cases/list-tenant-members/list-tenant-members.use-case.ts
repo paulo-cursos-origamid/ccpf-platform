@@ -4,10 +4,12 @@ import { UserRepository } from '../../../../identity/domain/repositories/user.re
 
 import { TenantMemberRepository } from '../../../domain/repositories/tenant-member.repository';
 
+/** Dados recebidos pela operação List Tenant Members. */
 export interface ListTenantMembersInput {
   tenantId: string;
 }
 
+/** Resultado retornado pela operação Tenant Member. */
 export interface TenantMemberOutput {
   id: string;
   userId: string;
@@ -37,6 +39,7 @@ export class ListTenantMembersUseCase {
     private readonly userRepository: UserRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: ListTenantMembersInput): Promise<TenantMemberOutput[]> {
     const members = await this.tenantMemberRepository.findByTenant(
       input.tenantId,

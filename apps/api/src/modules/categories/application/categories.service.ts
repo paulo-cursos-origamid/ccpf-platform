@@ -14,6 +14,7 @@ import {
   SubCategoryData,
 } from '../domain/repositories/category.repository';
 
+/** Encapsula a lógica de aplicação relacionada a Categories e coordena seus efeitos. */
 @Injectable()
 export class CategoriesService {
   constructor(
@@ -21,10 +22,12 @@ export class CategoriesService {
     private readonly featureAccess: SubscriptionFeatureAccessService,
   ) {}
 
+  /** Executa a operação list sobre o contexto informado. */
   list(tenantId: string, type?: CategoryType) {
     return this.repository.list(tenantId, type);
   }
 
+  /** Executa a operação get sobre o contexto informado. */
   async get(tenantId: string, id: string) {
     const category = await this.repository.findById(tenantId, id);
 
@@ -35,6 +38,7 @@ export class CategoriesService {
     return category;
   }
 
+  /** Cria a ocorrência a partir dos dados fornecidos e devolve a entidade resultante. */
   async create(tenantId: string, input: CategoryInput) {
     const data = this.normalizeCategory(input, true);
     await this.assertDomainsAvailable(tenantId, data.domains);
@@ -58,6 +62,7 @@ export class CategoriesService {
     return this.repository.create(tenantId, data);
   }
 
+  /** Atualiza a ocorrência existente conforme os dados fornecidos. */
   async update(tenantId: string, id: string, input: Partial<CategoryInput>) {
     const current = await this.get(tenantId, id);
     const data = this.normalizeCategory(input, false);
@@ -184,15 +189,18 @@ export class CategoriesService {
     return this.repository.update(tenantId, id, data);
   }
 
+  /** Remove a ocorrência identificada pelo contexto informado. */
   async delete(tenantId: string, id: string) {
     await this.repository.softDelete(tenantId, id);
     return { message: 'Categoria excluída logicamente com sucesso.' };
   }
 
+  /** Lista sub Categories aplicando os filtros e critérios definidos. */
   async listSubCategories(tenantId: string, categoryId: string) {
     return this.repository.listSubCategories(tenantId, categoryId);
   }
 
+  /** Cria sub Category após validar os dados recebidos. */
   async createSubCategory(
     tenantId: string,
     categoryId: string,
@@ -205,6 +213,7 @@ export class CategoriesService {
     );
   }
 
+  /** Atualiza sub Category preservando as regras da entidade. */
   async updateSubCategory(
     tenantId: string,
     categoryId: string,
@@ -219,6 +228,7 @@ export class CategoriesService {
     );
   }
 
+  /** Remove sub Category conforme as regras de autorização e estado. */
   async deleteSubCategory(
     tenantId: string,
     categoryId: string,
@@ -403,6 +413,7 @@ export class CategoriesService {
   }
 }
 
+/** Dados recebidos pela operação Category. */
 export interface CategoryInput {
   name: string;
   slug?: string;
@@ -420,6 +431,7 @@ export interface CategoryInput {
   parentId?: string | null;
 }
 
+/** Dados recebidos pela operação Sub Category. */
 export interface SubCategoryInput {
   name: string;
   slug?: string;

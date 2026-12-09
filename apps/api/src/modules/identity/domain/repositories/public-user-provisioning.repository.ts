@@ -19,6 +19,7 @@ export interface PublicPlanPriceData {
   currency: string;
 }
 
+/** Estrutura tipada usada pela aplicação para public Plan Data. */
 export interface PublicPlanData {
   id: string;
   code: string;
@@ -37,8 +38,10 @@ export interface PublicPlanData {
  * A implementação concreta pertence à infraestrutura.
  */
 export abstract class PublicUserProvisioningRepository {
+  /** Executa a operação find Public Plan sobre o contexto informado. */
   abstract findPublicPlan(planCode: string): Promise<PublicPlanData | null>;
 
+  /** Cria a ocorrência a partir dos dados fornecidos e devolve a entidade resultante. */
   abstract create(
     user: UserEntity,
     tenant: TenantEntity,

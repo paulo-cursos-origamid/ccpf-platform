@@ -11,6 +11,7 @@ import {
   presentCreditCardInvoice,
 } from '../../presenters/credit-card-invoice.presenter';
 
+/** Dados recebidos pela operação List Credit Card Invoices. */
 export interface ListCreditCardInvoicesInput {
   tenantId: string;
   creditCardId?: string;
@@ -21,10 +22,12 @@ export interface ListCreditCardInvoicesInput {
   limit?: number;
 }
 
+/** Implementa o caso de uso List Credit Card Invoices, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class ListCreditCardInvoicesUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: ListCreditCardInvoicesInput) {
     const page = Math.max(1, input.page ?? 1);
     const limit = Math.min(100, Math.max(1, input.limit ?? 10));

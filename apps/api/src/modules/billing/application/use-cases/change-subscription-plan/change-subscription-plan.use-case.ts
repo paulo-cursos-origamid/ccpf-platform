@@ -21,6 +21,7 @@ import { CreateNotificationsForPermissionUseCase } from '../../../../notificatio
 import { NotificationSeverity } from '../../../../notifications/domain/enums/notification-severity.enum';
 import { NotificationType } from '../../../../notifications/domain/enums/notification-type.enum';
 
+/** Dados recebidos pela operação Change Subscription Plan. */
 export interface ChangeSubscriptionPlanInput {
   tenantId: string;
   userId: string;
@@ -29,6 +30,7 @@ export interface ChangeSubscriptionPlanInput {
   billingDay?: number;
 }
 
+/** Implementa o caso de uso Change Subscription Plan, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class ChangeSubscriptionPlanUseCase {
   constructor(
@@ -40,6 +42,7 @@ export class ChangeSubscriptionPlanUseCase {
     private readonly createNotificationsForPermissionUseCase: CreateNotificationsForPermissionUseCase,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(
     input: ChangeSubscriptionPlanInput,
   ): Promise<SubscriptionEntity> {
@@ -399,6 +402,7 @@ export class ChangeSubscriptionPlanUseCase {
     plan: PlanEntity,
     planPriceId: string,
     planPriceRepository: {
+      /** Busca a ocorrência pelo identificador informado. */
       findById(id: string): Promise<PlanPriceEntity | null>;
     },
   ): Promise<PlanPriceEntity> {
@@ -434,6 +438,7 @@ export class ChangeSubscriptionPlanUseCase {
   private async resolveCurrentPlanPrice(
     subscription: SubscriptionEntity,
     planPriceRepository: {
+      /** Busca a ocorrência pelo identificador informado. */
       findById(id: string): Promise<PlanPriceEntity | null>;
     },
   ): Promise<PlanPriceEntity> {

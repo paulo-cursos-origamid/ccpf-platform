@@ -13,6 +13,7 @@ import { UpdateMyProfileUseCase } from './application/use-cases/update-my-profil
 import { ChangeMyPasswordUseCase } from './application/use-cases/change-my-password/change-my-password.use-case';
 import { ProfileController } from './presentation/controllers/profile.controller';
 
+/** Registra e conecta os componentes Nest associados ao módulo Profile. */
 @Module({
   imports: [IdentityModule],
 

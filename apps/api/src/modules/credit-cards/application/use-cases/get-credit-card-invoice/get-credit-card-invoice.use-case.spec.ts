@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../../../../infrastructure/database/prisma.service';
 import { GetCreditCardInvoiceUseCase } from './get-credit-card-invoice.use-case';
 
+// Cenários de teste para GetCreditCardInvoiceUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('GetCreditCardInvoiceUseCase', () => {
   let prisma: any;
   let useCase: GetCreditCardInvoiceUseCase;

@@ -281,6 +281,7 @@
   font-size: var(--font-sm);
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 768px) {
   .header {
     flex-direction: column;
@@ -299,6 +300,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 480px) {
   .filters {
     flex-direction: column;
@@ -373,12 +375,14 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 900px) {
   .choiceGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 480px) {
   .choiceGrid {
     grid-template-columns: 1fr;
@@ -437,6 +441,7 @@
   margin: 4px 0 0;
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 640px) {
   .transferItem {
     align-items: flex-start;
@@ -627,6 +632,7 @@
   font-size: var(--font-sm);
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 640px) {
   .recurringPaymentActions {
     flex-direction: column-reverse;
@@ -686,6 +692,7 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 768px) {
   .contentSection {
     padding: var(--spacing-md);
@@ -780,6 +787,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 768px) {
   .commitmentTabs {
     width: 100%;
@@ -858,6 +866,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 480px) {
   .pagination {
     align-items: stretch;

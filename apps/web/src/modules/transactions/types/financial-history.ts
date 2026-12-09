@@ -1,7 +1,14 @@
+/** Define o tipo de dados usado por `FinancialHistoryStatus`. */
+/**
+ * Responsabilidade deste módulo: define os tipos compartilhados desta área.
+ */
 export type FinancialHistoryStatus = "COMPLETED" | "REVERSED";
+/** Define o tipo de dados usado por `FinancialHistoryOperationType`. */
 export type FinancialHistoryOperationType = "TRANSACTION" | "TRANSFER" | "CREDIT_CARD_INVOICE_PAYMENT";
+/** Define o tipo de dados usado por `FinancialHistoryDirection`. */
 export type FinancialHistoryDirection = "INCOME" | "EXPENSE" | "TRANSFER";
 
+/** Define o tipo de dados usado por `FinancialHistoryOrigin`. */
 export type FinancialHistoryOrigin =
   | "MANUAL"
   | "INSTALLMENT"
@@ -9,6 +16,7 @@ export type FinancialHistoryOrigin =
   | "TRANSFER"
   | "CREDIT_CARD_INVOICE";
 
+/** Define o contrato de dados usado por `FinancialHistoryItem`. */
 export interface FinancialHistoryItem {
   id: string;
   operationType: FinancialHistoryOperationType;

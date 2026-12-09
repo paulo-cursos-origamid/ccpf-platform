@@ -40,6 +40,7 @@ export class ListAccountsUseCase {
     private readonly accountRepository: AccountRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: ListAccountsInput): Promise<ListAccountsOutput[]> {
     // Busca os vínculos do usuário somente no Tenant atual.
     const members = await this.accountMemberRepository.findManyByUserId(

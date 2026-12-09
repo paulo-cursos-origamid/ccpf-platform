@@ -8,6 +8,7 @@ import { PrismaCategoryRepository } from './infrastructure/persistence/prisma-ca
 import { CategoriesService } from './application/categories.service';
 import { CategoriesController } from './presentation/controllers/categories.controller';
 
+/** Registra e conecta os componentes Nest associados ao módulo Categories. */
 @Module({
   imports: [TenantModule, BillingModule],
   controllers: [CategoriesController],

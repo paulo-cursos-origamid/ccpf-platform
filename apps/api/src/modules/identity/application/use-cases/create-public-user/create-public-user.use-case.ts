@@ -33,6 +33,7 @@ import { CreateNotificationsForPermissionUseCase } from '../../../../notificatio
 import { NotificationSeverity } from '../../../../notifications/domain/enums/notification-severity.enum';
 import { NotificationType } from '../../../../notifications/domain/enums/notification-type.enum';
 
+/** Dados recebidos pela operação Create Public User. */
 export interface CreatePublicUserInput {
   name: string;
   email: string;
@@ -43,12 +44,14 @@ export interface CreatePublicUserInput {
   installmentCount?: number;
 }
 
+/** Resultado retornado pela operação Create Public User. */
 export interface CreatePublicUserOutput {
   id: string;
   name: string;
   email: string;
 }
 
+/** Implementa o caso de uso Create Public User, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class CreatePublicUserUseCase {
   private readonly logger = new Logger(CreatePublicUserUseCase.name);
@@ -69,6 +72,7 @@ export class CreatePublicUserUseCase {
     private readonly createNotificationsForPermissionUseCase: CreateNotificationsForPermissionUseCase,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: CreatePublicUserInput): Promise<CreatePublicUserOutput> {
     const name = input.name.trim();
     const email = input.email.trim().toLowerCase();

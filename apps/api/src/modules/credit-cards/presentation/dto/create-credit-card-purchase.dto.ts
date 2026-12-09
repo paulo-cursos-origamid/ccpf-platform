@@ -11,6 +11,7 @@ import {
   MinLength,
 } from 'class-validator';
 
+/** Encapsula a responsabilidade de Create Credit Card Purchase Dto dentro da aplicação. */
 export class CreateCreditCardPurchaseDto {
   @IsString()
   @MinLength(2)

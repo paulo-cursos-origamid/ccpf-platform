@@ -5,10 +5,12 @@ import {
   TenantAvailableUserRepository,
 } from '../../../domain/repositories/tenant-available-user.repository';
 
+/** Dados recebidos pela operação List Available Tenant Users. */
 export interface ListAvailableTenantUsersInput {
   tenantId: string;
 }
 
+/** Define o tipo usado por list Available Tenant Users na aplicação. */
 export type ListAvailableTenantUsersOutput = AvailableTenantUser[];
 
 /**
@@ -24,6 +26,7 @@ export class ListAvailableTenantUsersUseCase {
     private readonly tenantAvailableUserRepository: TenantAvailableUserRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(
     input: ListAvailableTenantUsersInput,
   ): Promise<ListAvailableTenantUsersOutput> {

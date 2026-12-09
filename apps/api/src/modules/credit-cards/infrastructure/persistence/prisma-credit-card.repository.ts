@@ -12,10 +12,12 @@ import { CreditCardBrand } from '../../domain/enums/credit-card-brand.enum';
 import { CreditCardStatus } from '../../domain/enums/credit-card-status.enum';
 import { CreditCardRepository } from '../../domain/repositories/credit-card.repository';
 
+/** Implementa o acesso persistente relacionado a Prisma Credit Card, encapsulando consultas e comandos. */
 @Injectable()
 export class PrismaCreditCardRepository implements CreditCardRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Cria a ocorrência a partir dos dados fornecidos e devolve a entidade resultante. */
   async create(
     card: CreditCardEntity,
     tenantId: string,
@@ -40,6 +42,7 @@ export class PrismaCreditCardRepository implements CreditCardRepository {
     return this.toDomain(createdCard);
   }
 
+  /** Executa a operação find By Id sobre o contexto informado. */
   async findById(
     id: string,
     tenantId: string,
@@ -51,6 +54,7 @@ export class PrismaCreditCardRepository implements CreditCardRepository {
     return card ? this.toDomain(card) : null;
   }
 
+  /** Lista as ocorrências que satisfaçam os filtros informados. */
   async findMany(tenantId: string): Promise<CreditCardEntity[]> {
     const cards = await this.prisma.creditCard.findMany({
       where: { tenantId },
@@ -60,6 +64,7 @@ export class PrismaCreditCardRepository implements CreditCardRepository {
     return cards.map((card) => this.toDomain(card));
   }
 
+  /** Atualiza a ocorrência existente conforme os dados fornecidos. */
   async update(
     card: CreditCardEntity,
     tenantId: string,

@@ -11,10 +11,12 @@ import {
   FinancialGoalRepository,
 } from '../../domain/repositories/financial-goal.repository';
 
+/** Implementa o acesso persistente relacionado a Prisma Financial Goal, encapsulando consultas e comandos. */
 @Injectable()
 export class PrismaFinancialGoalRepository implements FinancialGoalRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Cria a ocorrência a partir dos dados fornecidos e devolve a entidade resultante. */
   async create(goal: FinancialGoalEntity): Promise<FinancialGoalEntity> {
     const created = await this.prisma.financialGoal.create({
       data: {
@@ -33,6 +35,7 @@ export class PrismaFinancialGoalRepository implements FinancialGoalRepository {
     return this.toGoalDomain(created);
   }
 
+  /** Executa a operação find By Id sobre o contexto informado. */
   async findById(
     id: string,
     tenantId: string,
@@ -48,6 +51,7 @@ export class PrismaFinancialGoalRepository implements FinancialGoalRepository {
     return goal ? this.toGoalDomain(goal) : null;
   }
 
+  /** Lista as ocorrências que satisfaçam os filtros informados. */
   async findMany(tenantId: string): Promise<FinancialGoalEntity[]> {
     const goals = await this.prisma.financialGoal.findMany({
       where: {
@@ -60,6 +64,7 @@ export class PrismaFinancialGoalRepository implements FinancialGoalRepository {
     return goals.map((goal) => this.toGoalDomain(goal));
   }
 
+  /** Atualiza a ocorrência existente conforme os dados fornecidos. */
   async update(
     goal: FinancialGoalEntity,
     tenantId: string,
@@ -100,6 +105,7 @@ export class PrismaFinancialGoalRepository implements FinancialGoalRepository {
     return this.toGoalDomain(persisted);
   }
 
+  /** Cria contribution após validar os dados recebidos. */
   async createContribution(
     contribution: FinancialGoalContributionEntity,
   ): Promise<FinancialGoalContributionEntity> {
@@ -118,6 +124,7 @@ export class PrismaFinancialGoalRepository implements FinancialGoalRepository {
     return this.toContributionDomain(created);
   }
 
+  /** Lista contributions aplicando os filtros e critérios definidos. */
   async listContributions(
     goalId: string,
     tenantId: string,
@@ -134,6 +141,7 @@ export class PrismaFinancialGoalRepository implements FinancialGoalRepository {
     return contributions.map((item) => this.toContributionDomain(item));
   }
 
+  /** Executa a operação soft Delete Contribution sobre o contexto informado. */
   async softDeleteContribution(
     contributionId: string,
     goalId: string,
@@ -154,6 +162,7 @@ export class PrismaFinancialGoalRepository implements FinancialGoalRepository {
     return result.count === 1;
   }
 
+  /** Obtém progress conforme o contexto informado. */
   async getProgress(
     goalId: string,
     tenantId: string,

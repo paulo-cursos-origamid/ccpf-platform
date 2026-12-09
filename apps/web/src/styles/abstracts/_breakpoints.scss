@@ -1,3 +1,6 @@
+/*
+ * Responsabilidade deste arquivo de estilos: define constantes e recursos reutilizáveis usados pelo sistema de estilos.
+ */
 $bp-xs: 480px;
 $bp-sm: 640px;
 $bp-md: 768px;
@@ -7,36 +10,42 @@ $bp-2xl: 1536px;
 
 /* Down */
 
+/* Centraliza um conjunto reutilizável de regras de estilo. */
 @mixin down-xs {
   @media (max-width: $bp-xs) {
     @content;
   }
 }
 
+/* Centraliza um conjunto reutilizável de regras de estilo. */
 @mixin down-sm {
   @media (max-width: $bp-sm) {
     @content;
   }
 }
 
+/* Centraliza um conjunto reutilizável de regras de estilo. */
 @mixin down-md {
   @media (max-width: $bp-md) {
     @content;
   }
 }
 
+/* Centraliza um conjunto reutilizável de regras de estilo. */
 @mixin down-lg {
   @media (max-width: $bp-lg) {
     @content;
   }
 }
 
+/* Centraliza um conjunto reutilizável de regras de estilo. */
 @mixin down-xl {
   @media (max-width: $bp-xl) {
     @content;
   }
 }
 
+/* Centraliza um conjunto reutilizável de regras de estilo. */
 @mixin down-2xl {
   @media (max-width: $bp-2xl) {
     @content;
@@ -45,36 +54,42 @@ $bp-2xl: 1536px;
 
 /* Up */
 
+/* Centraliza um conjunto reutilizável de regras de estilo. */
 @mixin up-xs {
   @media (min-width: $bp-xs) {
     @content;
   }
 }
 
+/* Centraliza um conjunto reutilizável de regras de estilo. */
 @mixin up-sm {
   @media (min-width: $bp-sm) {
     @content;
   }
 }
 
+/* Centraliza um conjunto reutilizável de regras de estilo. */
 @mixin up-md {
   @media (min-width: $bp-md) {
     @content;
   }
 }
 
+/* Centraliza um conjunto reutilizável de regras de estilo. */
 @mixin up-lg {
   @media (min-width: $bp-lg) {
     @content;
   }
 }
 
+/* Centraliza um conjunto reutilizável de regras de estilo. */
 @mixin up-xl {
   @media (min-width: $bp-xl) {
     @content;
   }
 }
 
+/* Centraliza um conjunto reutilizável de regras de estilo. */
 @mixin up-2xl {
   @media (min-width: $bp-2xl) {
     @content;
@@ -83,6 +98,7 @@ $bp-2xl: 1536px;
 
 /* Between */
 
+/* Centraliza um conjunto reutilizável de regras de estilo. */
 @mixin between($min, $max) {
   @media (min-width: $min) and (max-width: $max) {
     @content;

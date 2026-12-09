@@ -7,6 +7,7 @@ import {
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 
+/** Dados recebidos pela operação Update Recurring Bill. */
 interface UpdateRecurringBillInput {
   tenantId: string;
   userId: string;
@@ -21,10 +22,12 @@ function dateAtUtcDay(year: number, month: number, day: number): Date {
   return new Date(Date.UTC(year, month, Math.min(day, lastDay)));
 }
 
+/** Implementa o caso de uso Update Recurring Bill, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class UpdateRecurringBillUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: UpdateRecurringBillInput) {
     if (
       !Number.isInteger(input.dueDay) ||

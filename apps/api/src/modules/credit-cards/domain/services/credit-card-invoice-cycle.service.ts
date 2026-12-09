@@ -1,3 +1,4 @@
+/** Dados recebidos pela operação Credit Card Invoice Cycle. */
 export interface CreditCardInvoiceCycleInput {
   closingDay: number;
   dueDay: number;
@@ -5,13 +6,16 @@ export interface CreditCardInvoiceCycleInput {
   installmentNumber: number;
 }
 
+/** Estrutura tipada usada pela aplicação para credit Card Invoice Cycle. */
 export interface CreditCardInvoiceCycle {
   referenceMonth: Date;
   closingDate: Date;
   dueDate: Date;
 }
 
+/** Encapsula a lógica de aplicação relacionada a Credit Card Invoice Cycle e coordena seus efeitos. */
 export class CreditCardInvoiceCycleService {
+  /** Executa a operação calculate sobre o contexto informado. */
   static calculate(
     input: CreditCardInvoiceCycleInput,
   ): CreditCardInvoiceCycle {
@@ -54,6 +58,7 @@ export class CreditCardInvoiceCycleService {
     };
   }
 
+  /** Executa a operação split Amount sobre o contexto informado. */
   static splitAmount(
     totalAmount: string,
     installmentCount: number,

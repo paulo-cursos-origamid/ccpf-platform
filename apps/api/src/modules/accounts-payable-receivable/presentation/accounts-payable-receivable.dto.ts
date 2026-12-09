@@ -303,11 +303,13 @@ export class FinancialObligationResponseDto {
   updatedAt!: Date;
 }
 
+/** Encapsula a responsabilidade de List Financial Obligations Query dentro da aplicação. */
 export class ListFinancialObligationsQuery extends OmitType(
   PaginatedFinancialObligationsQuery,
   ['page', 'limit'] as const,
 ) {}
 
+/** Encapsula a responsabilidade de Financial Obligation Pagination Dto dentro da aplicação. */
 export class FinancialObligationPaginationDto {
   @ApiProperty({ example: 1 })
   page!: number;
@@ -322,6 +324,7 @@ export class FinancialObligationPaginationDto {
   totalPages!: number;
 }
 
+/** Encapsula a responsabilidade de Financial Obligation Installment Payment Status Dto dentro da aplicação. */
 export class FinancialObligationInstallmentPaymentStatusDto {
   @ApiProperty({ example: 3 })
   earlyCount!: number;
@@ -348,6 +351,7 @@ export class FinancialObligationInstallmentPaymentStatusDto {
   currentAmount!: string;
 }
 
+/** Encapsula a responsabilidade de Financial Obligation Summary Dto dentro da aplicação. */
 export class FinancialObligationSummaryDto {
   @ApiProperty({ example: 45 })
   totalCount!: number;
@@ -380,6 +384,7 @@ export class FinancialObligationSummaryDto {
   installmentPaymentStatus?: FinancialObligationInstallmentPaymentStatusDto;
 }
 
+/** Encapsula a responsabilidade de Paginated Financial Obligations Response Dto dentro da aplicação. */
 export class PaginatedFinancialObligationsResponseDto {
   @ApiProperty({ type: [FinancialObligationResponseDto] })
   data!: FinancialObligationResponseDto[];

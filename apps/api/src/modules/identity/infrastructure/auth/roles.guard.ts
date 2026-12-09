@@ -11,10 +11,12 @@ import { ROLES_KEY } from './roles.decorator';
 import { UserRole } from '../../domain/entities/user.entity';
 import type { AuthenticatedUser } from './authenticated-user.interface';
 
+/** Protege requisições e decide se o contexto atual pode acessar o recurso solicitado. */
 @Injectable()
 export class RolesGuard implements CanActivate {
   constructor(private readonly reflector: Reflector) {}
 
+  /** Avalia a condição relacionada a activate. */
   canActivate(context: ExecutionContext): boolean {
     const requiredRoles = this.reflector.getAllAndOverride<UserRole[]>(
       ROLES_KEY,

@@ -85,7 +85,8 @@ model User {
   financialGoalContributions     FinancialGoalContribution[]
   financialObligations           FinancialObligation[]
   financialObligationSettlements FinancialObligationSettlement[]
-  creditCardPurchases CreditCardPurchase[]
+  creditCardPurchases            CreditCardPurchase[]
+  vehicleOperations              VehicleOperation[]
 }
 
 enum UserRole {
@@ -134,11 +135,13 @@ model Tenant {
   financialGoalContributions     FinancialGoalContribution[]
   financialObligations           FinancialObligation[]
   financialObligationSettlements FinancialObligationSettlement[]
+  creditCardPurchases            CreditCardPurchase[]
+  creditCardInvoices             CreditCardInvoice[]
+  creditCardInstallments         CreditCardInstallment[]
+  vehicles                       Vehicle[]
+  vehicleOperations              VehicleOperation[]
 
   @@index([billingAccountId])
-  creditCardPurchases CreditCardPurchase[]
-  creditCardInvoices CreditCardInvoice[]
-  creditCardInstallments CreditCardInstallment[]
 }
 
 // Estado operacional do Tenant.
@@ -807,6 +810,7 @@ model Category {
 
   recurringBills       RecurringBill[]
   financialObligations FinancialObligation[]
+  creditCardPurchases  CreditCardPurchase[]
 
   @@unique([tenantId, slug])
   @@unique([id, tenantId])
@@ -815,7 +819,6 @@ model Category {
   @@index([tenantId, type])
   @@index([parentId])
   @@index([deletedAt])
-  creditCardPurchases CreditCardPurchase[]
 }
 
 // Subcategoria vinculada a uma categoria.
@@ -843,13 +846,13 @@ model SubCategory {
 
   recurringBills       RecurringBill[]
   financialObligations FinancialObligation[]
+  creditCardPurchases  CreditCardPurchase[]
 
   @@unique([categoryId, slug])
   @@unique([id, categoryId])
   @@index([categoryId])
   @@index([templateId])
   @@index([deletedAt])
-  creditCardPurchases CreditCardPurchase[]
 }
 
 enum CategoryDomain {
@@ -897,6 +900,84 @@ enum FinancialGoalStatus {
 enum TransactionType {
   INCOME
   EXPENSE
+}
+
+enum VehicleType {
+  CAR
+  MOTORCYCLE
+  UTILITY
+  TRUCK
+  BUS
+  OTHER
+}
+
+enum VehicleFuelType {
+  GASOLINE
+  ETHANOL
+  FLEX
+  DIESEL
+  GNV
+  ELECTRIC
+  HYBRID
+  OTHER
+}
+
+enum VehicleTransmission {
+  MANUAL
+  AUTOMATIC
+  CVT
+  SEMI_AUTOMATIC
+  OTHER
+}
+
+enum VehicleOperationType {
+  FUELING
+  MAINTENANCE
+  EXPENSE
+  OTHER
+}
+
+enum VehicleMaintenanceType {
+  MECHANICAL
+  ELECTRICAL
+  TIRE_SHOP
+  BODYWORK_PAINT
+  OIL_CHANGE
+  ALIGNMENT_BALANCING
+  BRAKES
+  SUSPENSION
+  ENGINE
+  AIR_CONDITIONING
+  PREVENTIVE_INSPECTION
+  GLASS_ACCESSORIES
+  CLEANING
+  DOCUMENTATION
+  OTHER
+}
+
+enum VehicleExpenseCategory {
+  IPVA
+  LICENSING
+  INSURANCE
+  PARKING
+  TOLL
+  WASHING
+  FINE
+  OTHER
+}
+
+enum VehicleOperationStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELED
+}
+
+enum VehicleFinancialStatus {
+  NOT_APPLICABLE
+  PENDING
+  PAID
+  REVERSED
 }
 
 enum FinancialObligationType {
@@ -947,21 +1028,21 @@ enum LedgerReferenceType {
 // O valor é armazenado como Decimal para evitar imprecisão monetária.
 // A exclusão é lógica, preservando o histórico financeiro.
 model Transaction {
-  id            String          @id @default(cuid())
+  id            String                  @id @default(cuid())
   tenantId      String
   userId        String
   accountId     String
   categoryId    String
   subCategoryId String?
   title         String
-  amount        Decimal         @db.Decimal(12, 2)
+  amount        Decimal                 @db.Decimal(12, 2)
   type          TransactionType
   paymentMethod FinancialPaymentMethod?
   date          DateTime
   description   String?
   deletedAt     DateTime?
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
+  createdAt     DateTime                @default(now())
+  updatedAt     DateTime                @updatedAt
 
   // Relações com o Espaço, usuário e classificadores financeiros.
   tenant      Tenant       @relation(fields: [tenantId], references: [id])
@@ -974,12 +1055,97 @@ model Transaction {
   installments                  Installment[]
   financialObligation           FinancialObligation?
   financialObligationSettlement FinancialObligationSettlement?
+  vehicleOperation              VehicleOperation?
 
   // Índices priorizam consultas isoladas por Espaço.
+  @@unique([id, tenantId])
   @@index([tenantId, date])
   @@index([tenantId, accountId, date])
   @@index([tenantId, categoryId, date])
   @@index([tenantId, type, date])
+  @@index([tenantId, deletedAt])
+}
+
+// Cadastro do veículo pertencente ao Espaço.
+model Vehicle {
+  id               String               @id @default(uuid())
+  tenantId         String
+  name             String
+  plate            String
+  brand            String
+  model            String
+  version          String?
+  manufactureYear  Int?
+  modelYear        Int?
+  color            String?
+  type             VehicleType          @default(CAR)
+  fuelType         VehicleFuelType      @default(FLEX)
+  transmission     VehicleTransmission?
+  renavam          String?
+  chassis          String?
+  currentOdometer  Int                  @default(0)
+  acquisitionDate  DateTime?
+  acquisitionValue Decimal?             @db.Decimal(12, 2)
+  ipvaDueDate      DateTime?
+  licensingDueDate DateTime?
+  insuranceDueDate DateTime?
+  responsible      String?
+  notes            String?
+  active           Boolean              @default(true)
+  deletedAt        DateTime?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  tenant     Tenant             @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  operations VehicleOperation[]
+
+  @@unique([id, tenantId])
+  @@unique([tenantId, plate])
+  @@index([tenantId, active, deletedAt])
+  @@index([tenantId, deletedAt])
+}
+
+// Operações do veículo. Quando houver impacto financeiro, a operação
+// referencia a Transaction padrão do CCPF, sem criar um ledger paralelo.
+model VehicleOperation {
+  id                      String                  @id @default(cuid())
+  tenantId                String
+  vehicleId               String
+  userId                  String
+  type                    VehicleOperationType
+  status                  VehicleOperationStatus  @default(COMPLETED)
+  financialStatus         VehicleFinancialStatus  @default(NOT_APPLICABLE)
+  date                    DateTime
+  odometer                Int?
+  title                   String
+  description             String?
+  amount                  Decimal?                @db.Decimal(12, 2)
+  liters                  Decimal?                @db.Decimal(10, 3)
+  pricePerLiter           Decimal?                @db.Decimal(10, 3)
+  fullTank                Boolean?
+  station                 String?
+  maintenanceType         VehicleMaintenanceType?
+  workshop                String?
+  partsCost               Decimal?                @db.Decimal(12, 2)
+  laborCost               Decimal?                @db.Decimal(12, 2)
+  nextMaintenanceDate     DateTime?
+  nextMaintenanceOdometer Int?
+  warrantyUntil           DateTime?
+  expenseCategory         VehicleExpenseCategory?
+  transactionId           String?
+  deletedAt               DateTime?
+  createdAt               DateTime                @default(now())
+  updatedAt               DateTime                @updatedAt
+
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  vehicle     Vehicle      @relation(fields: [vehicleId, tenantId], references: [id, tenantId], onDelete: Restrict)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  transaction Transaction? @relation(fields: [transactionId, tenantId], references: [id, tenantId], onDelete: Restrict)
+
+  @@unique([transactionId, tenantId])
+  @@index([tenantId, vehicleId, date])
+  @@index([tenantId, type, date])
+  @@index([tenantId, financialStatus, date])
   @@index([tenantId, deletedAt])
 }
 
@@ -1175,12 +1341,12 @@ model RecurringBill {
 }
 
 model RecurringBillOccurrence {
-  id              String  @id @default(cuid())
-  tenantId        String
-  recurringBillId String
-  transactionId        String? @unique
-  creditCardPurchaseId  String? @unique
-  paymentMethod         FinancialPaymentMethod?
+  id                   String                  @id @default(cuid())
+  tenantId             String
+  recurringBillId      String
+  transactionId        String?                 @unique
+  creditCardPurchaseId String?                 @unique
+  paymentMethod        FinancialPaymentMethod?
 
   referenceMonth DateTime
   dueDate        DateTime
@@ -1192,9 +1358,9 @@ model RecurringBillOccurrence {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  tenant        Tenant        @relation(fields: [tenantId], references: [id])
-  recurringBill RecurringBill @relation(fields: [recurringBillId, tenantId], references: [id, tenantId], onDelete: Restrict)
-  transaction       Transaction?       @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  tenant             Tenant              @relation(fields: [tenantId], references: [id])
+  recurringBill      RecurringBill       @relation(fields: [recurringBillId, tenantId], references: [id, tenantId], onDelete: Restrict)
+  transaction        Transaction?        @relation(fields: [transactionId], references: [id], onDelete: Restrict)
   creditCardPurchase CreditCardPurchase? @relation(fields: [creditCardPurchaseId, tenantId], references: [id, tenantId], onDelete: Restrict)
 
   @@unique([recurringBillId, referenceMonth])
@@ -1265,6 +1431,7 @@ enum FinancialObligationSourceType {
   RECURRING_BILL_OCCURRENCE
   INSTALLMENT
   CREDIT_CARD_INVOICE
+  VEHICLE_OPERATION
 }
 
 model FinancialObligation {
@@ -1313,11 +1480,11 @@ model FinancialObligationSettlement {
   accountId     String
   transactionId String? @unique
 
-  principalAmount Decimal @db.Decimal(12, 2)
-  interestAmount  Decimal @default(0) @db.Decimal(12, 2)
-  feeAmount       Decimal @default(0) @db.Decimal(12, 2)
-  discountAmount  Decimal @default(0) @db.Decimal(12, 2)
-  settledAmount   Decimal @db.Decimal(12, 2)
+  principalAmount Decimal                 @db.Decimal(12, 2)
+  interestAmount  Decimal                 @default(0) @db.Decimal(12, 2)
+  feeAmount       Decimal                 @default(0) @db.Decimal(12, 2)
+  discountAmount  Decimal                 @default(0) @db.Decimal(12, 2)
+  settledAmount   Decimal                 @db.Decimal(12, 2)
   paymentMethod   FinancialPaymentMethod?
 
   settledAt   DateTime
@@ -1348,22 +1515,20 @@ model CreditCard {
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+  purchases CreditCardPurchase[]
+  invoices  CreditCardInvoice[]
 
   @@unique([id, tenantId])
   @@index([tenantId, status])
-  purchases CreditCardPurchase[]
-  invoices CreditCardInvoice[]
 }
-
 
 enum CreditCardInvoiceStatus {
   OPEN
   CLOSED
   PAID
 }
-
 
 model CreditCardPurchase {
   id               String   @id @default(cuid())
@@ -1378,11 +1543,11 @@ model CreditCardPurchase {
   installmentCount Int
   description      String?
 
-  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  user         User         @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  creditCard   CreditCard   @relation(fields: [creditCardId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: Cascade)
-  category     Category     @relation(fields: [categoryId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: Cascade)
-  subCategory  SubCategory? @relation(fields: [subCategoryId, categoryId], references: [id, categoryId], onDelete: Restrict, onUpdate: Cascade)
+  tenant              Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  user                User                     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  creditCard          CreditCard               @relation(fields: [creditCardId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: Cascade)
+  category            Category                 @relation(fields: [categoryId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: Cascade)
+  subCategory         SubCategory?             @relation(fields: [subCategoryId, categoryId], references: [id, categoryId], onDelete: Restrict, onUpdate: Cascade)
   installments        CreditCardInstallment[]
   recurringOccurrence RecurringBillOccurrence?
 
@@ -1403,8 +1568,8 @@ model CreditCardInvoice {
   dueDate        DateTime
   status         CreditCardInvoiceStatus @default(OPEN)
 
-  tenant       Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  creditCard   CreditCard               @relation(fields: [creditCardId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: Cascade)
+  tenant       Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  creditCard   CreditCard              @relation(fields: [creditCardId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: Cascade)
   installments CreditCardInstallment[]
 
   createdAt DateTime @default(now())

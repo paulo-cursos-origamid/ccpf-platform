@@ -29,10 +29,12 @@ import { FinancialObligationType } from '../../domain/enums/financial-obligation
 import { FinancialObligationSourceType } from '../../domain/enums/financial-obligation-source-type.enum';
 import { FinancialPaymentMethod } from '../../domain/enums/financial-payment-method.enum';
 
+/** Implementa o acesso persistente relacionado a Prisma Financial Obligation, encapsulando consultas e comandos. */
 @Injectable()
 export class PrismaFinancialObligationRepository implements FinancialObligationRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Cria a ocorrência a partir dos dados fornecidos e devolve a entidade resultante. */
   async create(
     obligation: FinancialObligationEntity,
   ): Promise<FinancialObligationEntity> {
@@ -49,6 +51,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
     return this.toDomain(created);
   }
 
+  /** Cria or Find By Source após validar os dados recebidos. */
   async createOrFindBySource(
     obligation: FinancialObligationEntity,
   ): Promise<FinancialObligationEntity> {
@@ -104,6 +107,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
     }
   }
 
+  /** Executa a operação find By Id sobre o contexto informado. */
   async findById(
     id: string,
     tenantId: string,
@@ -126,6 +130,8 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
               in: [
                 PrismaFinancialObligationSourceType.CREDIT_CARD_INVOICE,
                 PrismaFinancialObligationSourceType.RECURRING_BILL_OCCURRENCE,
+                PrismaFinancialObligationSourceType.INSTALLMENT,
+                PrismaFinancialObligationSourceType.VEHICLE_OPERATION,
               ],
             },
             tenant: {
@@ -141,6 +147,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
 
     return obligation ? this.toDomain(obligation) : null;
   }
+  /** Executa a operação find By Source sobre o contexto informado. */
   async findBySource(
     tenantId: string,
     userId: string,
@@ -150,7 +157,8 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
     const accessFilter =
       sourceType === FinancialObligationSourceType.CREDIT_CARD_INVOICE ||
       sourceType === FinancialObligationSourceType.RECURRING_BILL_OCCURRENCE ||
-      sourceType === FinancialObligationSourceType.INSTALLMENT
+      sourceType === FinancialObligationSourceType.INSTALLMENT ||
+      sourceType === FinancialObligationSourceType.VEHICLE_OPERATION
         ? {
             tenant: {
               members: {
@@ -178,6 +186,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
 
     return obligation ? this.toDomain(obligation) : null;
   }
+  /** Lista as ocorrências que satisfaçam os filtros informados. */
   async findMany(
     tenantId: string,
     userId: string,
@@ -200,6 +209,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
                 PrismaFinancialObligationSourceType.CREDIT_CARD_INVOICE,
                 PrismaFinancialObligationSourceType.RECURRING_BILL_OCCURRENCE,
                 PrismaFinancialObligationSourceType.INSTALLMENT,
+                PrismaFinancialObligationSourceType.VEHICLE_OPERATION,
               ],
             },
             tenant: {
@@ -228,6 +238,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
 
     return obligations.map((obligation) => this.toDomain(obligation));
   }
+  /** Executa a operação find Many Paginated sobre o contexto informado. */
   async findManyPaginated(
     tenantId: string,
     userId: string,
@@ -254,6 +265,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
                 PrismaFinancialObligationSourceType.CREDIT_CARD_INVOICE,
                 PrismaFinancialObligationSourceType.RECURRING_BILL_OCCURRENCE,
                 PrismaFinancialObligationSourceType.INSTALLMENT,
+                PrismaFinancialObligationSourceType.VEHICLE_OPERATION,
               ],
             },
           tenant: {
@@ -436,6 +448,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
     };
   }
 
+  /** Atualiza a ocorrência existente conforme os dados fornecidos. */
   async update(
     obligation: FinancialObligationEntity,
   ): Promise<FinancialObligationEntity> {
@@ -459,6 +472,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
     return this.toDomain(persisted);
   }
 
+  /** Cancela a ocorrência, respeitando as regras de estado vigentes. */
   async cancel(obligation: FinancialObligationEntity): Promise<void> {
     const canceled = await this.prisma.financialObligation.updateMany({
       where: {
@@ -474,6 +488,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
     }
   }
 
+  /** Registra a liquidação da obrigação e atualiza seu estado. */
   async settle(
     obligation: FinancialObligationEntity,
     options: SettleFinancialObligationOptions,
@@ -514,8 +529,14 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
           }
 
           const isCardInvoice = current.sourceType === 'CREDIT_CARD_INVOICE';
+          const isVehicleOperation =
+            current.sourceType === 'VEHICLE_OPERATION';
+
+          // Operações de veículos não possuem conta de referência obrigatória;
+          // a conta é escolhida no momento em que a obrigação é liquidada.
           const allowsAlternativeAccount =
             isCardInvoice ||
+            isVehicleOperation ||
             current.sourceType === 'RECURRING_BILL_OCCURRENCE' ||
             current.sourceType === 'INSTALLMENT';
 
@@ -797,6 +818,36 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
             throw new ConflictException(
               'O compromisso foi alterado durante a liquidação. Tente novamente.',
             );
+          }
+
+          // O veículo só é marcado como pago quando a obrigação inteira
+          // estiver liquidada. Pagamentos parciais mantêm o status PENDING.
+          if (
+            isVehicleOperation &&
+            currentObligation.status === PrismaFinancialObligationStatus.SETTLED
+          ) {
+            if (!current.sourceId) {
+              throw new ConflictException(
+                'A obrigação não possui uma operação de veículo associada.',
+              );
+            }
+
+            const updatedVehicleOperation = await tx.vehicleOperation.updateMany({
+              where: {
+                id: current.sourceId,
+                tenantId: current.tenantId,
+                financialStatus: 'PENDING',
+              },
+              data: {
+                financialStatus: 'PAID',
+              },
+            });
+
+            if (updatedVehicleOperation.count !== 1) {
+              throw new ConflictException(
+                'Não foi possível atualizar o status financeiro da operação do veículo.',
+              );
+            }
           }
 
           if (

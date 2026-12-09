@@ -11,6 +11,7 @@ import { CreateNotificationsForPermissionUseCase } from '../../../../notificatio
 import { NotificationSeverity } from '../../../../notifications/domain/enums/notification-severity.enum';
 import { NotificationType } from '../../../../notifications/domain/enums/notification-type.enum';
 
+/** Dados recebidos pela operação Update User. */
 export interface UpdateUserInput {
   id: string;
   name?: string;
@@ -19,6 +20,7 @@ export interface UpdateUserInput {
   isActive?: boolean;
 }
 
+/** Resultado retornado pela operação Update User. */
 export interface UpdateUserOutput {
   id: string;
   name: string;
@@ -30,6 +32,7 @@ export interface UpdateUserOutput {
   updatedAt: Date;
 }
 
+/** Implementa o caso de uso Update User, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class UpdateUserUseCase {
   constructor(
@@ -37,6 +40,7 @@ export class UpdateUserUseCase {
     private readonly createNotificationsForPermissionUseCase: CreateNotificationsForPermissionUseCase,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: UpdateUserInput): Promise<UpdateUserOutput> {
     const user = await this.userRepository.findById(input.id);
 

@@ -1,3 +1,4 @@
+/* Estilos locais de invoice list no módulo billing, incluindo sua composição visual e estados próprios. */
 .card {
   overflow: hidden;
   background: var(--surface-secondary);
@@ -269,6 +270,7 @@
   }
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes pulse {
   0%,
   100% {
@@ -280,6 +282,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 900px) {
   .row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -291,6 +294,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 640px) {
   .attentionHeader {
     padding: 15px 18px;

@@ -30,10 +30,12 @@ import {
   AdminDashboardSummary,
 } from '../../domain/repositories/admin-dashboard.repository';
 
+/** Implementa o acesso persistente relacionado a Prisma Admin Dashboard, encapsulando consultas e comandos. */
 @Injectable()
 export class PrismaAdminDashboardRepository implements AdminDashboardRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Obtém summary conforme o contexto informado. */
   async getSummary(scope: AdminDashboardScope): Promise<AdminDashboardSummary> {
     const now = new Date();
     const currentMonthStart = new Date(

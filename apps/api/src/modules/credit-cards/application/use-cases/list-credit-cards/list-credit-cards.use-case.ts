@@ -8,11 +8,13 @@ import {
 } from '../../dto/credit-card.output';
 import { ensureActiveTenantMember } from '../../policies/credit-card-access.policy';
 
+/** Dados recebidos pela operação List Credit Cards. */
 export interface ListCreditCardsInput {
   userId: string;
   tenantId: string;
 }
 
+/** Implementa o caso de uso List Credit Cards, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class ListCreditCardsUseCase {
   constructor(
@@ -20,6 +22,7 @@ export class ListCreditCardsUseCase {
     private readonly tenantMemberRepository: TenantMemberRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: ListCreditCardsInput): Promise<CreditCardOutput[]> {
     await ensureActiveTenantMember(
       this.tenantMemberRepository,

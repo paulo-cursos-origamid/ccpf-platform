@@ -4,6 +4,7 @@ import { NotificationRecipientRepository } from '../../domain/repositories/notif
 import { CreateNotificationUseCase } from './create-notification.use-case';
 import { CreateNotificationsForPermissionUseCase } from './create-notifications-for-permission.use-case';
 
+// Cenários de teste para CreateNotificationsForPermissionUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('CreateNotificationsForPermissionUseCase', () => {
   let useCase: CreateNotificationsForPermissionUseCase;
 

@@ -19,12 +19,14 @@ import { TenantProvisioningRepository } from '../../../domain/repositories/tenan
 import { TenantRepository } from '../../../domain/repositories/tenant.repository';
 import { TenantPlanLimitsRepository } from '../../../domain/repositories/tenant-plan-limits.repository';
 
+/** Dados recebidos pela operação Create Tenant. */
 export interface CreateTenantInput {
   name: string;
   slug: string;
   ownerUserId: string;
 }
 
+/** Implementa o caso de uso Create Tenant, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class CreateTenantUseCase {
   constructor(
@@ -34,6 +36,7 @@ export class CreateTenantUseCase {
     private readonly createNotificationsForPermissionUseCase: CreateNotificationsForPermissionUseCase,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: CreateTenantInput) {
     const name = input.name.trim();
     const slug = input.slug.trim().toLowerCase();

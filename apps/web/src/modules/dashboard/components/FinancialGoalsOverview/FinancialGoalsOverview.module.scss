@@ -1,3 +1,4 @@
+/* Estilos locais de financial goals overview no módulo dashboard, incluindo sua composição visual e estados próprios. */
 .section {
   display: flex;
   flex-direction: column;
@@ -236,6 +237,7 @@
   font-size: var(--font-sm);
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 600px) {
   .section {
     padding: var(--spacing-4);

@@ -14,6 +14,7 @@ import { ListRecurringBillsUseCase } from './application/list-recurring-bills.us
 import { GenerateRecurringBillOccurrencesUseCase } from './application/generate-recurring-bill-occurrences.use-case';
 import { RecurringBillsController } from './presentation/recurring-bills.controller';
 
+/** Registra e conecta os componentes Nest associados ao módulo Recurring Bills. */
 @Module({
   imports: [
     PrismaModule,

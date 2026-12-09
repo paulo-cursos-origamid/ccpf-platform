@@ -8,6 +8,7 @@ import {
 import { LedgerEntryType, LedgerReferenceType, Prisma } from '@prisma/client';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 
+/** Dados recebidos pela operação Create Transfer. */
 export interface CreateTransferInput {
   tenantId: string;
   userId: string;
@@ -18,10 +19,12 @@ export interface CreateTransferInput {
   description?: string;
 }
 
+/** Implementa o caso de uso Create Transfer, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class CreateTransferUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: CreateTransferInput) {
     if (!/^\d+(?:\.\d{1,2})?$/.test(input.amount)) {
       throw new BadRequestException(

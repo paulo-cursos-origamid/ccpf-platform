@@ -6,6 +6,7 @@ import { FinancialPaymentMethod } from '../../../domain/enums/financial-payment-
 import { FinancialObligationRepository } from '../../../domain/repositories/financial-obligation.repository';
 import { FinancialObligationsApplicationService } from '../../financial-obligations-application.service';
 
+/** Dados recebidos pela operação Settle Financial Obligation. */
 export interface SettleFinancialObligationInput {
   id: string;
   tenantId: string;
@@ -21,6 +22,7 @@ export interface SettleFinancialObligationInput {
   description?: string;
 }
 
+/** Implementa o caso de uso Settle Financial Obligation, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class SettleFinancialObligationUseCase {
   constructor(
@@ -28,6 +30,7 @@ export class SettleFinancialObligationUseCase {
     private readonly obligations: FinancialObligationsApplicationService,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: SettleFinancialObligationInput) {
     if (!input.paymentMethod) {
       throw new BadRequestException('Selecione uma forma de pagamento.');
@@ -57,6 +60,8 @@ export class SettleFinancialObligationUseCase {
       FinancialObligationSourceType.RECURRING_BILL_OCCURRENCE;
     const isInstallment =
       obligation.sourceType === FinancialObligationSourceType.INSTALLMENT;
+    const isVehicleOperation =
+      obligation.sourceType === FinancialObligationSourceType.VEHICLE_OPERATION;
 
     if (input.paymentMethod === FinancialPaymentMethod.CREDIT_CARD) {
       throw new BadRequestException(
@@ -66,7 +71,7 @@ export class SettleFinancialObligationUseCase {
 
     const obligationAccountId = obligation.accountId;
     const settlementAccountId =
-      isCardInvoice || isRecurringOccurrence
+      isCardInvoice || isRecurringOccurrence || isVehicleOperation
         ? input.accountId?.trim()
         : isInstallment
           ? input.accountId?.trim() || obligationAccountId
@@ -78,7 +83,9 @@ export class SettleFinancialObligationUseCase {
           ? 'Selecione a conta bancária utilizada para pagar a fatura.'
           : isRecurringOccurrence
             ? 'Selecione a conta utilizada para pagar a recorrência.'
-            : 'A conta de referência do compromisso não está disponível.',
+            : isVehicleOperation
+              ? 'Selecione a conta utilizada para pagar a operação do veículo.'
+              : 'A conta de referência do compromisso não está disponível.',
       );
     }
 
@@ -103,6 +110,7 @@ export class SettleFinancialObligationUseCase {
       if (
         !isRecurringOccurrence &&
         !isInstallment &&
+        !isVehicleOperation &&
         input.accountId &&
         input.accountId !== obligationAccountId
       ) {
@@ -111,7 +119,7 @@ export class SettleFinancialObligationUseCase {
         );
       }
 
-      if (isRecurringOccurrence || isInstallment) {
+      if (isRecurringOccurrence || isInstallment || isVehicleOperation) {
         await this.obligations.assertTenantWriteAccess(
           obligation.tenantId,
           input.userId,

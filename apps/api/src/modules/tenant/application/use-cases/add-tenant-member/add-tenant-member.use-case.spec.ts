@@ -8,6 +8,7 @@ import { TenantPlanLimitsRepository } from '../../../domain/repositories/tenant-
 import { UserRepository } from '../../../../identity/domain/repositories/user.repository';
 import { AddTenantMemberUseCase } from './add-tenant-member.use-case';
 
+// Cenários de teste para AddTenantMemberUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('AddTenantMemberUseCase', () => {
   const tenantId = 'tenant-current';
   const adminId = 'admin-user';

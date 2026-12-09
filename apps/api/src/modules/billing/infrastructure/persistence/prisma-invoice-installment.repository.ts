@@ -6,6 +6,7 @@ import { InvoiceInstallmentEntity } from '../../domain/entities/invoice-installm
 import { InvoiceInstallmentStatus } from '../../domain/enums/invoice-installment-status.enum';
 import { InvoiceInstallmentRepository } from '../../domain/repositories/invoice-installment.repository';
 
+/** Implementa o acesso persistente relacionado a Prisma Invoice Installment, encapsulando consultas e comandos. */
 @Injectable()
 export class PrismaInvoiceInstallmentRepository implements InvoiceInstallmentRepository {
   constructor(
@@ -13,6 +14,7 @@ export class PrismaInvoiceInstallmentRepository implements InvoiceInstallmentRep
     private readonly prisma: PrismaService | Prisma.TransactionClient,
   ) {}
 
+  /** Cria a ocorrência a partir dos dados fornecidos e devolve a entidade resultante. */
   async create(
     installment: InvoiceInstallmentEntity,
   ): Promise<InvoiceInstallmentEntity> {
@@ -35,6 +37,7 @@ export class PrismaInvoiceInstallmentRepository implements InvoiceInstallmentRep
     return this.toDomain(created);
   }
 
+  /** Cria many após validar os dados recebidos. */
   async createMany(
     installments: InvoiceInstallmentEntity[],
   ): Promise<InvoiceInstallmentEntity[]> {
@@ -61,6 +64,7 @@ export class PrismaInvoiceInstallmentRepository implements InvoiceInstallmentRep
     return this.findByInvoice(installments[0].invoiceId);
   }
 
+  /** Executa a operação find By Id sobre o contexto informado. */
   async findById(id: string): Promise<InvoiceInstallmentEntity | null> {
     const installment = await this.prisma.invoiceInstallment.findUnique({
       where: { id },
@@ -69,6 +73,7 @@ export class PrismaInvoiceInstallmentRepository implements InvoiceInstallmentRep
     return installment ? this.toDomain(installment) : null;
   }
 
+  /** Executa a operação find By Invoice sobre o contexto informado. */
   async findByInvoice(invoiceId: string): Promise<InvoiceInstallmentEntity[]> {
     const installments = await this.prisma.invoiceInstallment.findMany({
       where: { invoiceId },
@@ -78,6 +83,7 @@ export class PrismaInvoiceInstallmentRepository implements InvoiceInstallmentRep
     return installments.map((installment) => this.toDomain(installment));
   }
 
+  /** Atualiza a ocorrência existente conforme os dados fornecidos. */
   async update(
     installment: InvoiceInstallmentEntity,
   ): Promise<InvoiceInstallmentEntity> {

@@ -1,3 +1,4 @@
+/* Estilos locais de final cta no módulo landing, incluindo sua composição visual e estados próprios. */
 .section {
   padding: 120px 0;
 
@@ -82,6 +83,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 600px) {
   .section {
     padding: 90px 0;

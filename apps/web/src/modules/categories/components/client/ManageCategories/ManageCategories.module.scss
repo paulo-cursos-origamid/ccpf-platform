@@ -372,6 +372,7 @@
   margin: 0;
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 700px) {
   .header,
   .toolbar,
@@ -453,6 +454,7 @@
   opacity: 0.65;
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 420px) {
   .domainsGrid {
     grid-template-columns: minmax(0, 1fr);

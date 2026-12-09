@@ -3,6 +3,7 @@ import { Cron } from '@nestjs/schedule';
 
 import { ProcessDueDateNotificationsUseCase } from './process-due-date-notifications.use-case';
 
+/** Encapsula a responsabilidade de Due Date Notification Scheduler dentro da aplicação. */
 @Injectable()
 export class DueDateNotificationScheduler {
   private readonly logger = new Logger(DueDateNotificationScheduler.name);
@@ -10,6 +11,7 @@ export class DueDateNotificationScheduler {
     private readonly processDueDateNotifications: ProcessDueDateNotificationsUseCase,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   @Cron('* * * * *', { timeZone: 'America/Sao_Paulo' })
   async execute(): Promise<void> {
     this.logger.log('Iniciando verificação de vencimentos.');

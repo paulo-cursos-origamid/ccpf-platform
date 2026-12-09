@@ -6,6 +6,7 @@ import { NotificationSeverity } from '../../domain/enums/notification-severity.e
 import { NotificationType } from '../../domain/enums/notification-type.enum';
 import { NotificationRepository } from '../../domain/repositories/notification.repository';
 
+/** Dados recebidos pela operação Create Notification. */
 export interface CreateNotificationInput {
   userId: string;
   type: NotificationType;
@@ -26,6 +27,7 @@ export class CreateNotificationUseCase {
     private readonly notificationRepository: NotificationRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados informados e aplica as regras da operação. */
   async execute(input: CreateNotificationInput): Promise<NotificationEntity> {
     const now = new Date();
 

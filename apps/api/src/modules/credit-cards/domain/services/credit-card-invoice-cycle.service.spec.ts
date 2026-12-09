@@ -1,5 +1,6 @@
 import { CreditCardInvoiceCycleService } from './credit-card-invoice-cycle.service';
 
+// Cenários de teste para CreditCardInvoiceCycleService; cobre comportamentos e exceções relevantes da unidade.
 describe('CreditCardInvoiceCycleService', () => {
   const calculate = (
     purchaseDate: string,
@@ -112,6 +113,7 @@ describe('CreditCardInvoiceCycleService', () => {
     ).toThrow('Data da compra deve estar entre 01/01/1900 e hoje');
   });
 
+  // Cenários de teste para splitAmount; cobre comportamentos e exceções relevantes da unidade.
   describe('splitAmount', () => {
     it('divide o valor igualmente quando não há centavos restantes', () => {
       expect(CreditCardInvoiceCycleService.splitAmount('120.00', 3)).toEqual([

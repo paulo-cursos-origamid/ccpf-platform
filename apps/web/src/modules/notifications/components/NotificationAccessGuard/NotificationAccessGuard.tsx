@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 "use client";
 
 import type { ReactNode } from "react";
@@ -8,10 +11,12 @@ import { useTenantStore } from "@/modules/tenant/stores";
 
 import styles from "./NotificationAccessGuard.module.scss";
 
+/** Define o contrato de dados usado por `NotificationAccessGuardProps`. */
 interface NotificationAccessGuardProps {
   children: ReactNode;
 }
 
+/** Componente React `NotificationAccessGuard` que renderiza a interface responsável por esta parte da tela. */
 export function NotificationAccessGuard({
   children,
 }: NotificationAccessGuardProps) {

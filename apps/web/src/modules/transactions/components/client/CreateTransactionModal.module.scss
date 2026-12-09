@@ -25,6 +25,7 @@
   font-size: var(--font-sm);
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 480px) {
   .row {
     grid-template-columns: 1fr;
@@ -147,12 +148,14 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 640px) {
   .expenseRegistrationOptions {
     grid-template-columns: 1fr;
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 420px) {
   .installmentMethodOptions {
     grid-template-columns: 1fr;

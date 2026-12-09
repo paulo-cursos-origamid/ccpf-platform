@@ -14,6 +14,7 @@ import { TenantRole } from '../../../domain/enums/tenant-role.enum';
 import { TenantMemberRepository } from '../../../domain/repositories/tenant-member.repository';
 import { TenantPlanLimitsRepository } from '../../../domain/repositories/tenant-plan-limits.repository';
 
+/** Dados recebidos pela operação Add Tenant Member. */
 export interface AddTenantMemberInput {
   tenantId: string;
   userId: string;
@@ -47,6 +48,7 @@ export class AddTenantMemberUseCase {
     private readonly userRepository: UserRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: AddTenantMemberInput): Promise<void> {
     const currentMember = await this.tenantMemberRepository.findByTenantAndUser(
       input.tenantId,

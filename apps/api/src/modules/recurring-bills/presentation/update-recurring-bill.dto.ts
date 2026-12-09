@@ -8,6 +8,7 @@ import {
   Min,
 } from 'class-validator';
 
+/** Encapsula a responsabilidade de Update Recurring Bill Dto dentro da aplicação. */
 export class UpdateRecurringBillDto {
   @ApiProperty({ example: 15, minimum: 1, maximum: 31 })
   @IsInt()

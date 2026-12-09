@@ -2,6 +2,7 @@ import { NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 import { GetTransactionUseCase } from './get-transaction.use-case';
 
+// Cenários de teste para GetTransactionUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('GetTransactionUseCase', () => {
   let useCase: GetTransactionUseCase;
   let findFirst: jest.Mock;

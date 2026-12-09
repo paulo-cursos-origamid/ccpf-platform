@@ -1,3 +1,4 @@
+/* Estilos locais de tenant members no módulo tenant, incluindo sua composição visual e estados próprios. */
 .container {
   width: 100%;
 }
@@ -327,6 +328,7 @@
  * role/status/ações na segunda linha quando o espaço
  * horizontal fica limitado.
  */
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 900px) {
   .memberItem {
     grid-template-columns: minmax(220px, 1fr) 160px;
@@ -361,6 +363,7 @@
  *
  * Cada informação passa a ocupar sua própria linha.
  */
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 768px) {
   .header {
     align-items: flex-start;

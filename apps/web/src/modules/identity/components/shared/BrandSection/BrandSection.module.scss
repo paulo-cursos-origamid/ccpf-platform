@@ -1,3 +1,4 @@
+/* Estilos locais de shared / brand section no módulo identity, incluindo sua composição visual e estados próprios. */
 .container {
   position: relative;
 
@@ -62,6 +63,7 @@
   min-height: 260px;
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media(max-width:1024px){
 
   .container{

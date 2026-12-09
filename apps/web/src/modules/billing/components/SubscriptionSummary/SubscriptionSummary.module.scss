@@ -1,3 +1,4 @@
+/* Estilos locais de subscription summary no módulo billing, incluindo sua composição visual e estados próprios. */
 .summary {
   width: 100%;
 
@@ -234,6 +235,7 @@
   height: 8px;
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes pulse {
   0%,
   100% {
@@ -299,6 +301,7 @@
  * Responsividade
  * ============================================================ */
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 768px) {
   .summary {
     max-width: none;

@@ -33,6 +33,7 @@ import { UpdateCategoryDto } from '../dto/update-category.dto';
 import { CreateSubCategoryDto } from '../dto/create-subcategory.dto';
 import { UpdateSubCategoryDto } from '../dto/update-subcategory.dto';
 
+/** Expõe os endpoints HTTP relacionados a Categories e adapta requisições para os casos de uso. */
 @ApiTags('Categories')
 @ApiBearerAuth('access-token')
 @ApiHeader({
@@ -45,6 +46,7 @@ import { UpdateSubCategoryDto } from '../dto/update-subcategory.dto';
 export class CategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}
 
+  /** Executa a operação list sobre o contexto informado. */
   @Get()
   @ApiOperation({ summary: 'Listar categorias do Tenant ativo' })
   list(
@@ -54,6 +56,7 @@ export class CategoriesController {
     return this.categoriesService.list(tenant.tenantId, type);
   }
 
+  /** Executa a operação get sobre o contexto informado. */
   @Get(':id')
   @ApiOperation({ summary: 'Consultar categoria' })
   get(
@@ -63,6 +66,7 @@ export class CategoriesController {
     return this.categoriesService.get(tenant.tenantId, id);
   }
 
+  /** Cria a ocorrência a partir dos dados fornecidos e devolve a entidade resultante. */
   @Post()
   @ApiOperation({ summary: 'Criar categoria' })
   create(
@@ -72,6 +76,7 @@ export class CategoriesController {
     return this.categoriesService.create(tenant.tenantId, dto);
   }
 
+  /** Atualiza a ocorrência existente conforme os dados fornecidos. */
   @Patch(':id')
   @ApiOperation({ summary: 'Atualizar categoria' })
   update(
@@ -82,6 +87,7 @@ export class CategoriesController {
     return this.categoriesService.update(tenant.tenantId, id, dto);
   }
 
+  /** Remove a ocorrência identificada pelo contexto informado. */
   @Delete(':id')
   @ApiOperation({ summary: 'Excluir categoria logicamente' })
   delete(
@@ -91,6 +97,7 @@ export class CategoriesController {
     return this.categoriesService.delete(tenant.tenantId, id);
   }
 
+  /** Lista sub Categories aplicando os filtros e critérios definidos. */
   @Get(':id/subcategories')
   @ApiOperation({ summary: 'Listar subcategorias' })
   listSubCategories(
@@ -100,6 +107,7 @@ export class CategoriesController {
     return this.categoriesService.listSubCategories(tenant.tenantId, id);
   }
 
+  /** Cria sub Category após validar os dados recebidos. */
   @Post(':id/subcategories')
   @ApiOperation({ summary: 'Criar subcategoria' })
   createSubCategory(
@@ -110,6 +118,7 @@ export class CategoriesController {
     return this.categoriesService.createSubCategory(tenant.tenantId, id, dto);
   }
 
+  /** Atualiza sub Category preservando as regras da entidade. */
   @Patch(':id/subcategories/:subCategoryId')
   @ApiOperation({ summary: 'Atualizar subcategoria' })
   updateSubCategory(
@@ -126,6 +135,7 @@ export class CategoriesController {
     );
   }
 
+  /** Remove sub Category conforme as regras de autorização e estado. */
   @Delete(':id/subcategories/:subCategoryId')
   @ApiOperation({ summary: 'Excluir subcategoria logicamente' })
   deleteSubCategory(

@@ -19,6 +19,7 @@ export class PrismaPlanPriceRepository implements PlanPriceRepository {
     private readonly prisma: PrismaService | Prisma.TransactionClient,
   ) {}
 
+  /** Cria a ocorrência a partir dos dados fornecidos e devolve a entidade resultante. */
   async create(planPrice: PlanPriceEntity): Promise<PlanPriceEntity> {
     const created = await this.prisma.planPrice.create({
       data: {
@@ -34,6 +35,7 @@ export class PrismaPlanPriceRepository implements PlanPriceRepository {
     return this.toDomain(created);
   }
 
+  /** Executa a operação find By Id sobre o contexto informado. */
   async findById(id: string): Promise<PlanPriceEntity | null> {
     const result = await this.prisma.planPrice.findUnique({
       where: { id },
@@ -42,6 +44,7 @@ export class PrismaPlanPriceRepository implements PlanPriceRepository {
     return result ? this.toDomain(result) : null;
   }
 
+  /** Executa a operação find By Plan And Interval sobre o contexto informado. */
   async findByPlanAndInterval(
     planId: string,
     interval: BillingInterval,
@@ -58,6 +61,7 @@ export class PrismaPlanPriceRepository implements PlanPriceRepository {
     return result ? this.toDomain(result) : null;
   }
 
+  /** Executa a operação find Active By Plan sobre o contexto informado. */
   async findActiveByPlan(planId: string): Promise<PlanPriceEntity[]> {
     const results = await this.prisma.planPrice.findMany({
       where: {
@@ -72,6 +76,7 @@ export class PrismaPlanPriceRepository implements PlanPriceRepository {
     return results.map((result) => this.toDomain(result));
   }
 
+  /** Atualiza a ocorrência existente conforme os dados fornecidos. */
   async update(planPrice: PlanPriceEntity): Promise<PlanPriceEntity> {
     const updated = await this.prisma.planPrice.update({
       where: {

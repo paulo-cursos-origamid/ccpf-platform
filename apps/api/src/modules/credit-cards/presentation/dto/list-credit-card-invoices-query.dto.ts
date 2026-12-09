@@ -10,6 +10,7 @@ import {
   Min,
 } from 'class-validator';
 
+/** Encapsula a responsabilidade de List Credit Card Invoices Query Dto dentro da aplicação. */
 export class ListCreditCardInvoicesQueryDto {
   @ApiPropertyOptional({ description: 'Filtrar por cartão de crédito.' })
   @IsOptional()

@@ -2,6 +2,7 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { TransactionType } from '@prisma/client';
 import { IsEnum, IsOptional, Matches } from 'class-validator';
 
+/** Encapsula a responsabilidade de Transactions Query Dto dentro da aplicação. */
 export class TransactionsQueryDto {
   @ApiPropertyOptional({
     description: 'Filtra pelo mês de referência no formato YYYY-MM.',

@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: encapsula a lógica reutilizável de estado e integração desta área.
+ */
 import { useEffect, useState } from "react";
 
 import { useTenantStore } from "@/modules/tenant/stores";
@@ -5,6 +8,7 @@ import { transactionsService } from "@/modules/transactions/services/transaction
 import type { MonthlyClosingBalance } from "@/modules/transactions/services/transactions.service";
 import type { DashboardMonthData } from "../components/TenantDashboard/dashboard.types";
 
+/** Define o contrato de dados usado por `DashboardRequestState`. */
 interface DashboardRequestState {
   requestKey: string;
   monthlyData: DashboardMonthData[];
@@ -13,6 +17,7 @@ interface DashboardRequestState {
   closingBalanceError: boolean;
 }
 
+/** Implementa o comportamento exportado `getPreviousMonths` neste módulo. */
 function getPreviousMonths(selectedMonth: string, count: number): string[] {
   const [year, month] = selectedMonth.split("-").map(Number);
 
@@ -25,6 +30,7 @@ function getPreviousMonths(selectedMonth: string, count: number): string[] {
   });
 }
 
+/** Implementa o comportamento exportado `createEmptyMonth` neste módulo. */
 function createEmptyMonth(month: string): DashboardMonthData {
   return {
     month,
@@ -77,10 +83,12 @@ export function useDashboardTransactions(
     let cancelled = false;
     const months = getPreviousMonths(selectedMonth, 6);
 
+    /** Ignora respostas de requisições associadas a outro tenant ou ciclo cancelado. */
     const isCurrentRequest = () =>
       !cancelled &&
       useTenantStore.getState().activeTenantId === tenantId;
 
+    /** Atualiza somente o mês correspondente à resposta assíncrona recebida. */
     const updateMonth = (
       month: string,
       changes: Partial<DashboardMonthData>,

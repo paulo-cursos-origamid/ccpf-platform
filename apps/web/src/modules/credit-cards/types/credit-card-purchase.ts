@@ -1,3 +1,7 @@
+/** Define o contrato de dados usado por `CreateCreditCardPurchaseInput`. */
+/**
+ * Responsabilidade deste módulo: define os tipos compartilhados desta área.
+ */
 export interface CreateCreditCardPurchaseInput {
   title: string;
   totalAmount: string;
@@ -8,11 +12,13 @@ export interface CreateCreditCardPurchaseInput {
   description?: string;
 }
 
+/** Define o contrato de dados usado por `UpdateCreditCardPurchaseInput`. */
 export interface UpdateCreditCardPurchaseInput {
   totalAmount: string;
   installmentCount: number;
 }
 
+/** Define o contrato de dados usado por `CreditCardPurchaseInstallment`. */
 export interface CreditCardPurchaseInstallment {
   id: string;
   installmentNumber: number;
@@ -27,6 +33,7 @@ export interface CreditCardPurchaseInstallment {
   };
 }
 
+/** Define o contrato de dados usado por `CreditCardPurchase`. */
 export interface CreditCardPurchase {
   id: string;
   tenantId: string;

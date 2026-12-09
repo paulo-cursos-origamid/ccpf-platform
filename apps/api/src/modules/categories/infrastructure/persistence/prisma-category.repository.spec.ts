@@ -3,6 +3,7 @@ import { ConflictException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service';
 import { PrismaCategoryRepository } from './prisma-category.repository';
 
+// Cenários de teste para PrismaCategoryRepository — isolamento multi-tenant; cobre comportamentos e exceções relevantes da unidade.
 describe('PrismaCategoryRepository — isolamento multi-tenant', () => {
   const tenantA = 'tenant-a';
   const tenantB = 'tenant-b';

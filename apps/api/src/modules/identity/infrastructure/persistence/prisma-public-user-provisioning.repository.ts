@@ -449,6 +449,7 @@ export class PrismaPublicUserProvisioningRepository implements PublicUserProvisi
     subscriptionId: string;
     number: string;
     status: PrismaInvoiceStatus;
+    /** Executa a operação toNumber sobre o contexto informado. */
     amount: { toNumber(): number };
     currency: string;
     dueAt: Date;

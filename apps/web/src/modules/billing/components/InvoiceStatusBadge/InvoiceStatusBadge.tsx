@@ -1,7 +1,11 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import type { InvoiceStatus } from "../../types";
 
 import styles from "./InvoiceStatusBadge.module.scss";
 
+/** Define o contrato de dados usado por `InvoiceStatusBadgeProps`. */
 interface InvoiceStatusBadgeProps {
   status: InvoiceStatus;
 }

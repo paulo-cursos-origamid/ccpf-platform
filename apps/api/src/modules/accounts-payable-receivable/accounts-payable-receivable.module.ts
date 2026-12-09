@@ -16,6 +16,7 @@ import { ListFinancialObligationsUseCase } from './application/use-cases/list-fi
 import { SettleFinancialObligationUseCase } from './application/use-cases/settle-financial-obligation/settle-financial-obligation.use-case';
 import { UpdateFinancialObligationUseCase } from './application/use-cases/update-financial-obligation/update-financial-obligation.use-case';
 
+/** Registra e conecta os componentes Nest associados ao módulo Accounts Payable Receivable. */
 @Module({
   imports: [
     PrismaModule,

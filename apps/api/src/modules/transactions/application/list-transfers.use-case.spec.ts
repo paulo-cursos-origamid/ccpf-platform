@@ -1,6 +1,7 @@
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 import { ListTransfersUseCase } from './list-transfers.use-case';
 
+// Cenários de teste para ListTransfersUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('ListTransfersUseCase', () => {
   let prisma: { transfer: { findMany: jest.Mock } };
   let useCase: ListTransfersUseCase;

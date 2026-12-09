@@ -18,6 +18,7 @@ import { ListCreditCardInvoicesUseCase } from './application/use-cases/list-cred
 import { GetCreditCardInvoiceUseCase } from './application/use-cases/get-credit-card-invoice/get-credit-card-invoice.use-case';
 import { GetCreditCardDashboardUseCase } from './application/use-cases/get-credit-card-dashboard/get-credit-card-dashboard.use-case';
 
+/** Registra e conecta os componentes Nest associados ao módulo Credit Cards. */
 @Module({
   imports: [TenantModule, BillingModule, AccountsPayableReceivableModule],
   controllers: [CreditCardsController],

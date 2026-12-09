@@ -18,6 +18,7 @@ import { AdminDashboardRepository } from './domain/repositories/admin-dashboard.
 import { PrismaAdminDashboardRepository } from './infrastructure/persistence/prisma-admin-dashboard.repository';
 import { AdminDashboardController } from './presentation/controllers/admin-dashboard.controller';
 
+/** Registra e conecta os componentes Nest associados ao módulo Platform Admin. */
 @Module({
   imports: [PrismaModule, IdentityModule],
 

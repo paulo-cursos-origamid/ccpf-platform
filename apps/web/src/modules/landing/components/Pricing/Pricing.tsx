@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 "use client";
 
 import Link from "next/link";
@@ -138,6 +141,7 @@ function getPlanClassName(plan: PublicPlan): string {
   }
 }
 
+/** Apresenta os planos públicos e encaminha a escolha para o cadastro. */
 export function Pricing() {
   const [plans, setPlans] = useState<PublicPlan[]>([]);
   const [isLoading, setIsLoading] = useState(true);

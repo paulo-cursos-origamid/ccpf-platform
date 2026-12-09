@@ -1,3 +1,4 @@
+/* Estilos locais da rota onboarding / confirm company (private), separados do restante da interface. */
 @use "@/styles/abstracts/breakpoints" as bp;
 
 .page {
@@ -198,6 +199,7 @@
   }
 }
 
+/* Define a sequência visual da animação desta seção. */
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -221,6 +223,7 @@
   }
 }
 
+/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (prefers-reduced-motion: reduce) {
   .spinner {
     animation-duration: 2s;

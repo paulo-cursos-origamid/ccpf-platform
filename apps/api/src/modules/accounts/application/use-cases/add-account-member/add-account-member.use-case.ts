@@ -43,6 +43,7 @@ export class AddAccountMemberUseCase {
     private readonly tenantMemberRepository: TenantMemberRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: AddAccountMemberInput): Promise<void> {
     // Localiza o vínculo do usuário atual com a conta dentro do Tenant.
     const currentMember =

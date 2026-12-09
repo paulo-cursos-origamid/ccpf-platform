@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { CreditCardBrand } from '../enums/credit-card-brand.enum';
 import { CreditCardStatus } from '../enums/credit-card-status.enum';
 
+/** Estrutura tipada usada pela aplicação para credit Card Props. */
 export interface CreditCardProps {
   id?: string;
   tenantId: string;
@@ -18,6 +19,7 @@ export interface CreditCardProps {
   archivedAt?: Date | null;
 }
 
+/** Representa Credit Card no domínio e concentra suas validações e alterações de estado. */
 export class CreditCardEntity {
   private readonly _id: string;
   private readonly _tenantId: string;
@@ -115,6 +117,7 @@ export class CreditCardEntity {
     return this._archivedAt;
   }
 
+  /** Atualiza details preservando as regras da entidade. */
   updateDetails(props: {
     name?: string;
     brand?: CreditCardBrand;
@@ -152,6 +155,7 @@ export class CreditCardEntity {
     this.touch();
   }
 
+  /** Arquiva a ocorrência sem excluir seu histórico. */
   archive(): void {
     if (this._status === CreditCardStatus.ARCHIVED) {
       throw new Error('Credit card is already archived');

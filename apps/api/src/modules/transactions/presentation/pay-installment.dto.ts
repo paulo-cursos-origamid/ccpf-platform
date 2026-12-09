@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { IsDateString, IsEnum, IsOptional, Matches } from "class-validator";
 import { FinancialPaymentMethod } from "../../accounts-payable-receivable/domain/enums/financial-payment-method.enum";
 
+/** Encapsula a responsabilidade de Pay Installment Dto dentro da aplicação. */
 export class PayInstallmentDto {
   @ApiProperty({
     description: "Data e hora do pagamento no formato ISO 8601.",

@@ -48,6 +48,7 @@ export class UpdateAccountUseCase {
     private readonly accountMemberRepository: AccountMemberRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: UpdateAccountInput): Promise<UpdateAccountOutput> {
     // Valida o vínculo do usuário com a conta dentro do Tenant.
     const currentMember =

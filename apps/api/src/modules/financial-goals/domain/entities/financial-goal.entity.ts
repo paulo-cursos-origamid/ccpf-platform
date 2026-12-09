@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto';
 import { FinancialGoalStatus } from '../enums/financial-goal-status.enum';
 
+/** Estrutura tipada usada pela aplicação para financial Goal Props. */
 export interface FinancialGoalProps {
   id?: string;
   tenantId: string;
@@ -16,6 +17,7 @@ export interface FinancialGoalProps {
   deletedAt?: Date | null;
 }
 
+/** Representa Financial Goal no domínio e concentra suas validações e alterações de estado. */
 export class FinancialGoalEntity {
   private readonly _id: string;
   private readonly _tenantId: string;
@@ -86,6 +88,7 @@ export class FinancialGoalEntity {
     return this._deletedAt;
   }
 
+  /** Atualiza details preservando as regras da entidade. */
   updateDetails(props: {
     name: string;
     description?: string | null;
@@ -106,6 +109,7 @@ export class FinancialGoalEntity {
     this.touch();
   }
 
+  /** Arquiva a ocorrência sem excluir seu histórico. */
   archive(): void {
     if (this._status === FinancialGoalStatus.ARCHIVED) {
       throw new Error('Financial goal is already archived');
@@ -115,6 +119,7 @@ export class FinancialGoalEntity {
     this.touch();
   }
 
+  /** Restaura uma ocorrência arquivada para o estado ativo. */
   restore(): void {
     if (this._status !== FinancialGoalStatus.ARCHIVED) {
       throw new Error('Only archived financial goals can be restored');
@@ -124,6 +129,7 @@ export class FinancialGoalEntity {
     this.touch();
   }
 
+  /** Executa a operação ensure Can Receive Contributions sobre o contexto informado. */
   ensureCanReceiveContributions(): void {
     this.ensureActive();
   }

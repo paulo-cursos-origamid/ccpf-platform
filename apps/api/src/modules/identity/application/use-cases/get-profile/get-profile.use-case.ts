@@ -3,10 +3,12 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { UserRepository } from '../../../domain/repositories/user.repository';
 import { PlatformAuthorizationRepository } from '../../../domain/repositories/platform-authorization.repository';
 
+/** Dados recebidos pela operação Get Profile. */
 export interface GetProfileInput {
   userId: string;
 }
 
+/** Resultado retornado pela operação Get Profile. */
 export interface GetProfileOutput {
   id: string;
   name: string;
@@ -15,6 +17,7 @@ export interface GetProfileOutput {
   platformPermissions: string[];
 }
 
+/** Implementa o caso de uso Get Profile, aplicando as regras da operação e coordenando os componentes necessários. */
 @Injectable()
 export class GetProfileUseCase {
   constructor(
@@ -22,6 +25,7 @@ export class GetProfileUseCase {
     private readonly platformAuthorizationRepository: PlatformAuthorizationRepository,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: GetProfileInput): Promise<GetProfileOutput> {
     const user = await this.userRepository.findById(input.userId);
 

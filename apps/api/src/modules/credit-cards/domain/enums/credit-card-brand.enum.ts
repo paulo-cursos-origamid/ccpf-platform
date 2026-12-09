@@ -1,3 +1,4 @@
+/** Valores possíveis para credit Card Brand. */
 export enum CreditCardBrand {
   VISA = 'VISA',
   MASTERCARD = 'MASTERCARD',

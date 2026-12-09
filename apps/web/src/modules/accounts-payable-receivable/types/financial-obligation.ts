@@ -1,17 +1,24 @@
+/** Define o tipo de dados usado por `FinancialObligationType`. */
+/**
+ * Responsabilidade deste módulo: define os tipos compartilhados desta área.
+ */
 export type FinancialObligationType = "PAYABLE" | "RECEIVABLE";
 
+/** Define o tipo de dados usado por `FinancialObligationSourceType`. */
 export type FinancialObligationSourceType =
   | "MANUAL"
   | "RECURRING_BILL_OCCURRENCE"
   | "INSTALLMENT"
   | "CREDIT_CARD_INVOICE";
 
+/** Define o tipo de dados usado por `FinancialObligationStatus`. */
 export type FinancialObligationStatus =
   | "PENDING"
   | "PARTIALLY_SETTLED"
   | "SETTLED"
   | "CANCELED";
 
+/** Define o contrato de dados usado por `FinancialObligationSettlement`. */
 export interface FinancialObligationSettlement {
   id: string;
   obligationId: string;
@@ -27,6 +34,7 @@ export interface FinancialObligationSettlement {
   createdAt: string;
 }
 
+/** Define o contrato de dados usado por `FinancialObligation`. */
 export interface FinancialObligation {
   id: string;
   tenantId: string;
@@ -48,6 +56,7 @@ export interface FinancialObligation {
   updatedAt: string;
 }
 
+/** Define o contrato de dados usado por `FinancialObligationPagination`. */
 export interface FinancialObligationPagination {
   page: number;
   limit: number;
@@ -55,6 +64,7 @@ export interface FinancialObligationPagination {
   totalPages: number;
 }
 
+/** Define o contrato de dados usado por `FinancialObligationInstallmentPaymentStatus`. */
 export interface FinancialObligationInstallmentPaymentStatus {
   earlyCount: number;
   earlyAmount: string;
@@ -66,6 +76,7 @@ export interface FinancialObligationInstallmentPaymentStatus {
   currentAmount: string;
 }
 
+/** Define o contrato de dados usado por `FinancialObligationSummary`. */
 export interface FinancialObligationSummary {
   totalCount: number;
   pendingCount: number;
@@ -78,12 +89,14 @@ export interface FinancialObligationSummary {
   installmentPaymentStatus?: FinancialObligationInstallmentPaymentStatus;
 }
 
+/** Define o contrato de dados usado por `PaginatedFinancialObligationsResponse`. */
 export interface PaginatedFinancialObligationsResponse {
   data: FinancialObligation[];
   pagination: FinancialObligationPagination;
   summary: FinancialObligationSummary;
 }
 
+/** Define o contrato de dados usado por `ListFinancialObligationsParams`. */
 export interface ListFinancialObligationsParams {
   type?: FinancialObligationType;
   status?: FinancialObligationStatus;
@@ -94,6 +107,7 @@ export interface ListFinancialObligationsParams {
   endDate?: string;
 }
 
+/** Define o contrato de dados usado por `CreateFinancialObligationInput`. */
 export interface CreateFinancialObligationInput {
   type: FinancialObligationType;
   title: string;
@@ -106,6 +120,7 @@ export interface CreateFinancialObligationInput {
   description?: string;
 }
 
+/** Define o tipo de dados usado por `UpdateFinancialObligationInput`. */
 export type UpdateFinancialObligationInput = Partial<
   Omit<CreateFinancialObligationInput, "subCategoryId" | "counterparty" | "description">
 > & {
@@ -114,6 +129,7 @@ export type UpdateFinancialObligationInput = Partial<
   description?: string | null;
 };
 
+/** Define o contrato de dados usado por `SettleFinancialObligationInput`. */
 export interface SettleFinancialObligationInput {
   settledAt: string;
   principalAmount?: string;

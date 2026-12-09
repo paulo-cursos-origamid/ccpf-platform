@@ -1,7 +1,11 @@
+/**
+ * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ */
 import { AnimatedBackground } from "@/components/ui/AnimatedBackground";
 
 import styles from "./AuthLayout.module.scss";
 
+/** Define o contrato de dados usado por `AuthLayoutProps`. */
 interface AuthLayoutProps {
   children: React.ReactNode;
 }

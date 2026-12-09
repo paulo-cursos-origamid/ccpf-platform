@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: encapsula a lógica reutilizável de estado e integração desta área.
+ */
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -7,6 +10,7 @@ import { useTenantStore } from "@/modules/tenant/stores";
 import { creditCardsService } from "../../services/credit-cards.service";
 import type { CreditCardDashboard } from "../../types";
 
+/** Hook React `useCreditCardDashboard` que encapsula estado, efeitos ou consultas relacionadas à sua responsabilidade. */
 export function useCreditCardDashboard() {
   const activeTenantId = useTenantStore((state) => state.activeTenantId);
 

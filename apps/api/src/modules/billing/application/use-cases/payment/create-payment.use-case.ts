@@ -76,6 +76,7 @@ export class CreatePaymentUseCase {
     private readonly createNotificationsForPermissionUseCase: CreateNotificationsForPermissionUseCase,
   ) {}
 
+  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: CreatePaymentInput): Promise<PaymentEntity> {
     const member = await this.tenantMemberRepository.findByTenantAndUser(
       input.tenantId,

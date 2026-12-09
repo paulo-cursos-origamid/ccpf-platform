@@ -1,3 +1,6 @@
+/**
+ * Responsabilidade deste módulo: encapsula a lógica reutilizável de estado e integração desta área.
+ */
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -8,6 +11,7 @@ import { tenantService } from "@/modules/tenant/services";
 import { billingService } from "../../services";
 import type { Subscription, SubscriptionPlanDetails, SubscriptionStatus } from "../../types";
 
+/** Define o contrato de dados usado por `TenantSubscriptionState`. */
 export interface TenantSubscriptionState {
   subscription: Subscription | null;
   plan: SubscriptionPlanDetails | null;
