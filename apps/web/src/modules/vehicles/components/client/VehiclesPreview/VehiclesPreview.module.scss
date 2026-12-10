@@ -927,3 +927,195 @@
     padding: 16px;
   }
 }
+
+
+/* Painel de consumo: separa o histórico medido da autonomia estimada. */
+.fuelConsumptionSection {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.fuelVehicleGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 16px;
+}
+
+.fuelVehicleCard {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-lg);
+  background: var(--surface-primary);
+}
+
+.fuelVehicleHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  h3 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: var(--font-md);
+    font-weight: 700;
+  }
+
+  span {
+    display: block;
+    margin-top: 4px;
+    color: var(--text-secondary);
+    font-size: var(--font-xs);
+  }
+}
+
+.fuelCycleBadge {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-full);
+  color: var(--text-secondary);
+  font-size: var(--font-xs);
+}
+
+.fuelMetricGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.fuelMetric {
+  min-width: 0;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-secondary, var(--surface-tertiary));
+
+  span,
+  small {
+    display: block;
+    color: var(--text-secondary);
+    font-size: var(--font-xs);
+    line-height: 1.45;
+  }
+
+  strong {
+    display: block;
+    margin: 6px 0 4px;
+    color: var(--text-primary);
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    overflow-wrap: anywhere;
+  }
+}
+
+.fuelProjection {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 14px;
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+
+  > div span,
+  > small {
+    display: block;
+    color: var(--text-secondary);
+    font-size: var(--font-xs);
+    line-height: 1.5;
+  }
+
+  > div strong {
+    display: block;
+    margin-top: 4px;
+    color: var(--text-primary);
+    font-size: 1.1rem;
+  }
+
+  > small {
+    grid-column: 1 / -1;
+  }
+}
+
+.fuelRemaining {
+  text-align: right;
+}
+
+.fuelHistory {
+  margin-top: 16px;
+
+  h4 {
+    margin: 0 0 10px;
+    color: var(--text-primary);
+    font-size: var(--font-sm);
+  }
+}
+
+.fuelCycleList {
+  display: flex;
+  flex-direction: column;
+}
+
+.fuelCycleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border-primary);
+
+  > div {
+    min-width: 0;
+  }
+
+  > div:last-child {
+    text-align: right;
+  }
+
+  strong,
+  span {
+    display: block;
+  }
+
+  strong {
+    color: var(--text-primary);
+    font-size: var(--font-sm);
+  }
+
+  span {
+    margin-top: 3px;
+    color: var(--text-secondary);
+    font-size: var(--font-xs);
+    line-height: 1.4;
+  }
+}
+
+.fuelSwitch {
+  align-self: center;
+  min-height: 44px;
+}
+
+@media (max-width: 520px) {
+  .fuelVehicleCard {
+    padding: 13px;
+  }
+
+  .fuelMetricGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .fuelProjection {
+    grid-template-columns: 1fr;
+  }
+
+  .fuelRemaining {
+    text-align: left;
+  }
+
+  .fuelCycleRow {
+    align-items: flex-start;
+  }
+}

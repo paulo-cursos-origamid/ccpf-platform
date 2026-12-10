@@ -110,6 +110,41 @@ export interface VehicleWithOperations extends Vehicle {
   operations: VehicleOperation[];
 }
 
+export interface VehicleFuelCycle {
+  startDate: string;
+  endDate: string;
+  startOdometer: number;
+  endOdometer: number;
+  distanceKm: number;
+  liters: number;
+  totalAmount: DecimalValue;
+  consumptionKmPerLiter: number;
+  costPerKm: DecimalValue | null;
+}
+
+export interface VehicleFuelConsumption {
+  vehicleId: string;
+  vehicleName: string;
+  plate: string;
+  currentOdometer: number;
+  lastFullTankDate: string | null;
+  lastFullTankOdometer: number | null;
+  lastFullTankLiters: number | null;
+  distanceSinceLastFullTank: number | null;
+  partialLitersSinceLastFullTank: number | null;
+  estimatedBaseCycleDistanceKm: number | null;
+  lastCycleDistanceKm: number | null;
+  lastCycleLiters: number | null;
+  lastCycleConsumptionKmPerLiter: number | null;
+  averageConsumptionKmPerLiter: number | null;
+  projectionConsumptionKmPerLiter: number | null;
+  estimatedRangeKm: number | null;
+  estimatedNextFullTankOdometer: number | null;
+  remainingKm: number | null;
+  completedCyclesCount: number;
+  recentCycles: VehicleFuelCycle[];
+}
+
 export interface VehicleDashboard {
   referenceMonth: string;
   summary: {
@@ -131,6 +166,7 @@ export interface VehicleDashboard {
     maintenanceAmount: DecimalValue;
     otherAmount: DecimalValue;
   }>;
+  fuelConsumption: VehicleFuelConsumption[];
   recentOperations: Array<{
     id: string;
     vehicle: { id: string; name: string; plate: string };

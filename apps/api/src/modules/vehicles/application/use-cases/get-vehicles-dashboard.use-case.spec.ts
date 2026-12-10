@@ -15,6 +15,7 @@ describe('GetVehiclesDashboardUseCase', () => {
         count: jest.fn()
           .mockResolvedValueOnce(2)
           .mockResolvedValueOnce(3),
+        findMany: jest.fn().mockResolvedValue([]),
       },
       vehicleOperation: {
         findMany: jest.fn()
@@ -100,4 +101,68 @@ describe('GetVehiclesDashboardUseCase', () => {
       new Date('2027-01-01T03:00:00.000Z'),
     );
   });
+
+  it('calcula ciclos completos, média recente e previsão após abastecimentos parciais', async () => {
+    prisma.vehicle.findMany.mockResolvedValueOnce([
+      {
+        id: 'vehicle-1',
+        name: 'Carro principal',
+        plate: 'ABC1D23',
+        currentOdometer: 10750,
+      },
+    ]);
+
+    const fueling = (odometer: number, liters: number, fullTank: boolean, day: number, amount: number) => ({
+      vehicleId: 'vehicle-1',
+      odometer,
+      liters,
+      fullTank,
+      amount,
+      date: new Date(`2026-11-${String(day).padStart(2, '0')}T12:00:00.000Z`),
+    });
+
+    prisma.vehicleOperation.findMany.mockReset()
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        fueling(10000, 30, true, 1, 150),
+        fueling(10150, 10, false, 5, 50),
+        fueling(10280, 8, false, 10, 40),
+        fueling(10400, 22, true, 15, 110),
+        fueling(10500, 10, false, 20, 50),
+        fueling(10700, 20, true, 25, 100),
+        fueling(10750, 5, false, 28, 25),
+      ]);
+
+    const result = await useCase.execute({ tenantId: 'tenant-1' });
+    const vehicleFuel = result.fuelConsumption[0];
+
+    expect(vehicleFuel.completedCyclesCount).toBe(2);
+    expect(vehicleFuel.lastCycleDistanceKm).toBe(300);
+    expect(vehicleFuel.lastCycleLiters).toBe(30);
+    expect(vehicleFuel.lastCycleConsumptionKmPerLiter).toBe(10);
+    expect(vehicleFuel.averageConsumptionKmPerLiter).toBe(10);
+
+    // A projeção usa os 300 km observados no último ciclo e acrescenta
+    // os 50 km equivalentes aos cinco litros abastecidos parcialmente.
+    expect(vehicleFuel.lastFullTankOdometer).toBe(10700);
+    expect(vehicleFuel.lastFullTankLiters).toBe(20);
+    expect(vehicleFuel.partialLitersSinceLastFullTank).toBe(5);
+    expect(vehicleFuel.estimatedBaseCycleDistanceKm).toBe(300);
+    expect(vehicleFuel.estimatedRangeKm).toBe(350);
+    expect(vehicleFuel.estimatedNextFullTankOdometer).toBe(11050);
+    expect(vehicleFuel.distanceSinceLastFullTank).toBe(50);
+    expect(vehicleFuel.remainingKm).toBe(300);
+
+    expect(vehicleFuel.recentCycles).toHaveLength(2);
+    expect(vehicleFuel.recentCycles[0]).toEqual(expect.objectContaining({
+      distanceKm: 300,
+      liters: 30,
+      consumptionKmPerLiter: 10,
+      costPerKm: '0.50',
+    }));
+
+    expect(result.summary.averageConsumption).toBe('10.00');
+  });
+
 });
