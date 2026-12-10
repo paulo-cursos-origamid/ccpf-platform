@@ -9,7 +9,7 @@
  */
 import { useMemo, useState, type FormEvent } from "react";
 import { ArrowRight, ArrowUpRight, Car, Plus } from "@/components/icons";
-import { CurrencyInput, Field, Input, Select } from "@/components/ui/forms";
+import { CurrencyInput, Field, Input, Select, Switch } from "@/components/ui/forms";
 
 import { useAccounts } from "@/modules/accounts/hooks";
 import { useCategories } from "@/modules/categories/hooks";
@@ -43,6 +43,15 @@ const currency = (value: string | number | null | undefined) =>
 
 const dateLabel = (value: string) =>
   new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium" }).format(new Date(value));
+
+/** Mantém quilômetros, litros e consumo legíveis sem perder a precisão útil. */
+const numberLabel = (value: number | null, maximumFractionDigits = 1) =>
+  value === null
+    ? "—"
+    : new Intl.NumberFormat("pt-BR", {
+        minimumFractionDigits: maximumFractionDigits,
+        maximumFractionDigits: maximumFractionDigits,
+      }).format(value);
 
 const localDateInput = () => {
   const now = new Date();
@@ -352,7 +361,7 @@ function OperationForm({
             />
           </Field>
           <label>Posto<input name="station" /></label>
-          <label className={styles.checkboxField}><input name="fullTank" type="checkbox" /> Tanque cheio</label>
+          <Switch name="fullTank" label="Tanque cheio" className={styles.fuelSwitch} />
         </> : null}
 
         {type === "MAINTENANCE" ? <>
@@ -637,6 +646,148 @@ export function VehiclesWorkspace() {
             })}
             <p className={styles.helperText}>Os totais seguem o status financeiro das operações no CCPF.</p>
           </div>
+        </section>
+
+        <section className={styles.fuelConsumptionSection}>
+          <div className={styles.panelHeader}>
+            <div>
+              <h2>Consumo e previsão de abastecimento</h2>
+              <p>Comparação entre abastecimentos registrados com tanque cheio</p>
+            </div>
+          </div>
+
+          {(dashboard?.fuelConsumption ?? []).length === 0 ? (
+            <p className={styles.emptyState}>
+              Cadastre um veículo ativo para acompanhar seu consumo.
+            </p>
+          ) : (
+            <div className={styles.fuelVehicleGrid}>
+              {(dashboard?.fuelConsumption ?? []).map((fuel) => (
+                <article className={styles.fuelVehicleCard} key={fuel.vehicleId}>
+                  <div className={styles.fuelVehicleHeader}>
+                    <div>
+                      <h3>{fuel.vehicleName}</h3>
+                      <span>{fuel.plate} · {numberLabel(fuel.currentOdometer, 0)} km</span>
+                    </div>
+                    <span className={styles.fuelCycleBadge}>
+                      {fuel.completedCyclesCount} {fuel.completedCyclesCount === 1 ? "ciclo" : "ciclos"}
+                    </span>
+                  </div>
+
+                  <div className={styles.fuelMetricGrid}>
+                    <div className={styles.fuelMetric}>
+                      <span>Último consumo</span>
+                      <strong>
+                        {fuel.lastCycleConsumptionKmPerLiter !== null
+                          ? `${numberLabel(fuel.lastCycleConsumptionKmPerLiter, 2)} km/L`
+                          : "Aguardando ciclo"}
+                      </strong>
+                      <small>
+                        {fuel.lastCycleDistanceKm !== null
+                          ? `${numberLabel(fuel.lastCycleDistanceKm, 0)} km · ${numberLabel(fuel.lastCycleLiters, 1)} L`
+                          : "Necessário registrar dois tanques cheios"}
+                      </small>
+                    </div>
+
+                    <div className={styles.fuelMetric}>
+                      <span>Média dos últimos ciclos</span>
+                      <strong>
+                        {fuel.averageConsumptionKmPerLiter !== null
+                          ? `${numberLabel(fuel.averageConsumptionKmPerLiter, 2)} km/L`
+                          : "Sem histórico"}
+                      </strong>
+                      <small>Até os três ciclos completos mais recentes</small>
+                    </div>
+
+                    <div className={styles.fuelMetric}>
+                      <span>Desde o último tanque cheio</span>
+                      <strong>
+                        {fuel.distanceSinceLastFullTank !== null
+                          ? `${numberLabel(fuel.distanceSinceLastFullTank, 0)} km`
+                          : "—"}
+                      </strong>
+                      <small>
+                        {fuel.lastFullTankDate
+                          ? `Completo em ${dateLabel(fuel.lastFullTankDate)}`
+                          : "Ainda não há referência completa"}
+                      </small>
+                    </div>
+
+                    <div className={styles.fuelMetric}>
+                      <span>Litros parciais acumulados</span>
+                      <strong>
+                        {fuel.partialLitersSinceLastFullTank !== null
+                          ? `${numberLabel(fuel.partialLitersSinceLastFullTank, 2)} L`
+                          : "—"}
+                      </strong>
+                      <small>
+                        {fuel.estimatedBaseCycleDistanceKm !== null
+                          ? `${numberLabel(fuel.estimatedBaseCycleDistanceKm, 0)} km de autonomia-base do último ciclo`
+                          : "Aguardando dois tanques cheios para formar a referência"}
+                      </small>
+                    </div>
+                  </div>
+
+                  <div className={styles.fuelProjection}>
+                    <div>
+                      <span>Próximo abastecimento completo estimado</span>
+                      <strong>
+                        {fuel.estimatedNextFullTankOdometer !== null
+                          ? `${numberLabel(fuel.estimatedNextFullTankOdometer, 0)} km`
+                          : "Sem previsão disponível"}
+                      </strong>
+                    </div>
+                    <div className={styles.fuelRemaining}>
+                      <span>Distância restante estimada</span>
+                      <strong>
+                        {fuel.remainingKm !== null
+                          ? `${numberLabel(fuel.remainingKm, 0)} km`
+                          : "—"}
+                      </strong>
+                    </div>
+                    <small>
+                      {fuel.projectionConsumptionKmPerLiter !== null
+                        ? `Projeção calculada com ${numberLabel(fuel.projectionConsumptionKmPerLiter, 2)} km/L. É uma estimativa baseada no histórico.`
+                        : "Registre novos ciclos completos para habilitar a previsão."}
+                    </small>
+                  </div>
+
+                  <div className={styles.fuelHistory}>
+                    <h4>Últimos ciclos completos</h4>
+                    {fuel.recentCycles.length > 0 ? (
+                      <div className={styles.fuelCycleList}>
+                        {fuel.recentCycles.map((cycle, index) => (
+                          <div className={styles.fuelCycleRow} key={`${cycle.endDate}-${index}`}>
+                            <div>
+                              <strong>
+                                {numberLabel(cycle.consumptionKmPerLiter, 2)} km/L
+                              </strong>
+                              <span>
+                                {numberLabel(cycle.distanceKm, 0)} km · {numberLabel(cycle.liters, 2)} L
+                              </span>
+                            </div>
+                            <div>
+                              <strong>{currency(Number(cycle.totalAmount) / cycle.liters)} / L</strong>
+                              <span>
+                                {currency(cycle.totalAmount)} no ciclo · {currency(cycle.costPerKm)} / km
+                              </span>
+                              <span>
+                                {dateLabel(cycle.startDate)} até {dateLabel(cycle.endDate)}
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className={styles.emptyState}>
+                        O primeiro ciclo será calculado quando houver dois abastecimentos completos.
+                      </p>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className={styles.panel}>

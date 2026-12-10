@@ -58,6 +58,7 @@ export class GetVehiclesDashboardUseCase {
     const [
       activeVehicles,
       totalVehicles,
+      vehicles,
       operations,
       recentOperations,
       fuelingHistory,
@@ -74,6 +75,21 @@ export class GetVehiclesDashboardUseCase {
             tenantId: input.tenantId,
             deletedAt: null,
           },
+        }),
+        // A leitura atual do hodômetro permite calcular quanto falta para a próxima previsão.
+        this.prisma.vehicle.findMany({
+          where: {
+            tenantId: input.tenantId,
+            active: true,
+            deletedAt: null,
+          },
+          select: {
+            id: true,
+            name: true,
+            plate: true,
+            currentOdometer: true,
+          },
+          orderBy: { name: 'asc' },
         }),
         this.prisma.vehicleOperation.findMany({
           where: {
@@ -126,6 +142,8 @@ export class GetVehiclesDashboardUseCase {
             vehicleId: true,
             odometer: true,
             liters: true,
+            amount: true,
+            date: true,
             fullTank: true,
           },
           orderBy: [{ date: 'asc' }, { createdAt: 'asc' }],
@@ -218,55 +236,197 @@ export class GetVehiclesDashboardUseCase {
       }),
     );
 
-    // Calcula o consumo por veículo entre abastecimentos consecutivos com tanque cheio.
-    // O histórico completo permite calcular corretamente intervalos iniciados há mais de doze meses.
-    const fuelingByVehicle = new Map<
-      string,
-      Array<{ odometer: number; liters: number; fullTank: boolean }>
-    >();
+    // Cada ciclo começa em um tanque cheio e termina no próximo tanque cheio.
+    // Os litros do abastecimento que encerra o ciclo entram na medição; os litros
+    // do tanque cheio inicial servem apenas como referência para a previsão seguinte.
+    type FuelingEntry = {
+      odometer: number;
+      liters: number;
+      amount: number;
+      fullTank: boolean;
+      date: Date;
+    };
+
+    type FuelingCycle = {
+      startDate: Date;
+      endDate: Date;
+      startOdometer: number;
+      endOdometer: number;
+      distanceKm: number;
+      liters: number;
+      totalAmount: number;
+      consumptionKmPerLiter: number;
+      costPerKm: number | null;
+    };
+
+    const fuelingByVehicle = new Map<string, FuelingEntry[]>();
 
     for (const operation of fuelingHistory) {
-      if (operation.odometer === null || operation.liters === null) {
-        continue;
-      }
+      if (operation.odometer === null || operation.liters === null) continue;
+
+      const liters = Number(operation.liters);
+      if (!Number.isFinite(liters) || liters <= 0) continue;
 
       const entries = fuelingByVehicle.get(operation.vehicleId) ?? [];
       entries.push({
         odometer: operation.odometer,
-        liters: Number(operation.liters),
+        liters,
+        amount: Number(operation.amount ?? 0),
         fullTank: operation.fullTank ?? false,
+        date: operation.date,
       });
       fuelingByVehicle.set(operation.vehicleId, entries);
     }
 
-    // A média ponderada representa a distância total dividida pelo combustível
-    // consumido nos intervalos completos, evitando distorção entre intervalos.
     let totalConsumptionDistance = 0;
     let totalConsumptionLiters = 0;
 
-    for (const entries of fuelingByVehicle.values()) {
-      let previousFullTankOdometer: number | null = null;
+    const fuelConsumption = vehicles.map((vehicle) => {
+      const entries = fuelingByVehicle.get(vehicle.id) ?? [];
+      const completedCycles: FuelingCycle[] = [];
+
+      let previousFullTank: FuelingEntry | null = null;
       let litersSincePreviousFullTank = 0;
+      let amountSincePreviousFullTank = 0;
 
       for (const entry of entries) {
+        // Abastecimentos parciais anteriores ao primeiro tanque cheio não permitem
+        // determinar o início do ciclo e, por isso, não entram no consumo medido.
+        if (!previousFullTank) {
+          if (entry.fullTank) previousFullTank = entry;
+          continue;
+        }
+
         litersSincePreviousFullTank += entry.liters;
+        amountSincePreviousFullTank += entry.amount;
 
         if (!entry.fullTank) continue;
 
-        if (previousFullTankOdometer !== null) {
-          const distance = entry.odometer - previousFullTankOdometer;
+        const distance = entry.odometer - previousFullTank.odometer;
 
-          if (distance > 0 && litersSincePreviousFullTank > 0) {
-            totalConsumptionDistance += distance;
-            totalConsumptionLiters += litersSincePreviousFullTank;
-          }
+        // Uma leitura retroativa ou repetida não gera consumo negativo.
+        // O novo tanque cheio ainda passa a ser a referência do ciclo seguinte.
+        if (distance > 0 && litersSincePreviousFullTank > 0) {
+          const consumption = distance / litersSincePreviousFullTank;
+
+          completedCycles.push({
+            startDate: previousFullTank.date,
+            endDate: entry.date,
+            startOdometer: previousFullTank.odometer,
+            endOdometer: entry.odometer,
+            distanceKm: distance,
+            liters: litersSincePreviousFullTank,
+            totalAmount: amountSincePreviousFullTank,
+            consumptionKmPerLiter: consumption,
+            costPerKm:
+              amountSincePreviousFullTank > 0
+                ? amountSincePreviousFullTank / distance
+                : null,
+          });
+
+          totalConsumptionDistance += distance;
+          totalConsumptionLiters += litersSincePreviousFullTank;
         }
 
-        previousFullTankOdometer = entry.odometer;
+        previousFullTank = entry;
         litersSincePreviousFullTank = 0;
+        amountSincePreviousFullTank = 0;
       }
-    }
 
+      const lastCycle = completedCycles.length
+        ? completedCycles[completedCycles.length - 1]
+        : null;
+      const referenceCycles = completedCycles.slice(-3);
+      const referenceDistance = referenceCycles.reduce(
+        (total, cycle) => total + cycle.distanceKm,
+        0,
+      );
+      const referenceLiters = referenceCycles.reduce(
+        (total, cycle) => total + cycle.liters,
+        0,
+      );
+
+      // A média ponderada dos últimos três ciclos suaviza variações pontuais.
+      const averageConsumption =
+        referenceLiters > 0 ? referenceDistance / referenceLiters : null;
+
+      // Para prever o próximo abastecimento usamos primeiro o último ciclo real.
+      // A média dos três ciclos é uma alternativa caso o histórico ainda seja curto.
+      const projectionConsumption =
+        lastCycle?.consumptionKmPerLiter ?? averageConsumption;
+
+      const currentOdometer = Math.max(
+        vehicle.currentOdometer,
+        previousFullTank?.odometer ?? 0,
+      );
+
+      const distanceSinceLastFullTank = previousFullTank
+        ? Math.max(0, currentOdometer - previousFullTank.odometer)
+        : null;
+
+      // O último ciclo completo fornece a autonomia-base observada entre tanques cheios.
+      // Abastecimentos parciais posteriores acrescentam autonomia sem tratar os litros
+      // usados para completar o último tanque como se fossem sua capacidade total.
+      const estimatedBaseCycleDistanceKm = lastCycle?.distanceKm ?? null;
+
+      const estimatedPartialRangeKm =
+        projectionConsumption !== null
+          ? litersSincePreviousFullTank * projectionConsumption
+          : null;
+
+      const estimatedRangeKm =
+        estimatedBaseCycleDistanceKm !== null && estimatedPartialRangeKm !== null
+          ? estimatedBaseCycleDistanceKm + estimatedPartialRangeKm
+          : null;
+
+      const estimatedNextFullTankOdometer =
+        estimatedRangeKm !== null && previousFullTank
+          ? Math.round(previousFullTank.odometer + estimatedRangeKm)
+          : null;
+
+      const remainingKm =
+        estimatedNextFullTankOdometer !== null
+          ? Math.max(0, estimatedNextFullTankOdometer - currentOdometer)
+          : null;
+
+      return {
+        vehicleId: vehicle.id,
+        vehicleName: vehicle.name,
+        plate: vehicle.plate,
+        currentOdometer,
+        lastFullTankDate: previousFullTank?.date.toISOString() ?? null,
+        lastFullTankOdometer: previousFullTank?.odometer ?? null,
+        lastFullTankLiters: previousFullTank?.liters ?? null,
+        distanceSinceLastFullTank,
+        partialLitersSinceLastFullTank: previousFullTank
+          ? litersSincePreviousFullTank
+          : null,
+        estimatedBaseCycleDistanceKm,
+        lastCycleDistanceKm: lastCycle?.distanceKm ?? null,
+        lastCycleLiters: lastCycle?.liters ?? null,
+        lastCycleConsumptionKmPerLiter:
+          lastCycle?.consumptionKmPerLiter ?? null,
+        averageConsumptionKmPerLiter: averageConsumption,
+        projectionConsumptionKmPerLiter: projectionConsumption,
+        estimatedRangeKm,
+        estimatedNextFullTankOdometer,
+        remainingKm,
+        completedCyclesCount: completedCycles.length,
+        recentCycles: completedCycles.slice(-5).reverse().map((cycle) => ({
+          startDate: cycle.startDate.toISOString(),
+          endDate: cycle.endDate.toISOString(),
+          startOdometer: cycle.startOdometer,
+          endOdometer: cycle.endOdometer,
+          distanceKm: cycle.distanceKm,
+          liters: cycle.liters,
+          totalAmount: cycle.totalAmount.toFixed(2),
+          consumptionKmPerLiter: cycle.consumptionKmPerLiter,
+          costPerKm: cycle.costPerKm?.toFixed(2) ?? null,
+        })),
+      };
+    });
+
+    // Mantém o indicador geral existente como média ponderada dos ciclos válidos.
     const averageConsumption =
       totalConsumptionLiters > 0
         ? totalConsumptionDistance / totalConsumptionLiters
@@ -295,6 +455,7 @@ export class GetVehiclesDashboardUseCase {
         averageConsumption: averageConsumption?.toFixed(2) ?? null,
       },
       monthlyExpenses,
+      fuelConsumption,
       recentOperations: recentOperations.map((operation) => ({
         id: operation.id,
         vehicle: operation.vehicle,
