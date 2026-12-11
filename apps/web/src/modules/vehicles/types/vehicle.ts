@@ -73,6 +73,7 @@ export interface VehicleOperation {
   vehicleId: string;
   userId: string;
   type: VehicleOperationType;
+  fuelType?: VehicleFuelType | null;
   status: VehicleOperationStatus;
   financialStatus: VehicleFinancialStatus;
   date: string;
@@ -167,6 +168,11 @@ export interface VehicleDashboard {
     otherAmount: DecimalValue;
   }>;
   fuelConsumption: VehicleFuelConsumption[];
+  fuelByType: Array<{
+    fuelType: VehicleFuelType;
+    amount: DecimalValue;
+    liters: DecimalValue;
+  }>;
   recentOperations: Array<{
     id: string;
     vehicle: { id: string; name: string; plate: string };
@@ -212,6 +218,7 @@ export interface CreateVehicleOperationInput {
   odometer?: number;
   description?: string;
   amount?: number;
+  fuelType?: VehicleFuelType;
   liters?: number;
   pricePerLiter?: number;
   fullTank?: boolean;

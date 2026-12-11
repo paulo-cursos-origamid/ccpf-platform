@@ -1113,6 +1113,7 @@ model VehicleOperation {
   vehicleId               String
   userId                  String
   type                    VehicleOperationType
+  fuelType                VehicleFuelType?
   status                  VehicleOperationStatus  @default(COMPLETED)
   financialStatus         VehicleFinancialStatus  @default(NOT_APPLICABLE)
   date                    DateTime

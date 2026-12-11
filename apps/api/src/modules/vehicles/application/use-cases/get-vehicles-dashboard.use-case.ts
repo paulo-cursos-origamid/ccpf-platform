@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
   VehicleFinancialStatus,
+  VehicleFuelType,
   VehicleOperationStatus,
   VehicleOperationType,
 } from '@prisma/client';
@@ -102,6 +103,7 @@ export class GetVehiclesDashboardUseCase {
             id: true,
             vehicleId: true,
             type: true,
+            fuelType: true,
             status: true,
             financialStatus: true,
             date: true,
@@ -185,6 +187,10 @@ export class GetVehiclesDashboardUseCase {
     let monthlyOtherTotal = 0;
     let pendingAmount = 0;
     let monthlyPaidOperationCount = 0;
+    const fuelByType = new Map<
+      VehicleFuelType,
+      { amount: number; liters: number }
+    >();
 
     for (const operation of operations) {
       const amount = Number(operation.amount ?? 0);
@@ -215,6 +221,20 @@ export class GetVehiclesDashboardUseCase {
             monthlyMaintenanceTotal += amount;
           } else {
             monthlyOtherTotal += amount;
+          }
+
+          // O gráfico representa despesas efetivamente pagas no mês selecionado.
+          if (
+            operation.type === VehicleOperationType.FUELING &&
+            operation.fuelType
+          ) {
+            const current = fuelByType.get(operation.fuelType) ?? {
+              amount: 0,
+              liters: 0,
+            };
+            current.amount += amount;
+            current.liters += Number(operation.liters ?? 0);
+            fuelByType.set(operation.fuelType, current);
           }
         }
       } else if (
@@ -455,6 +475,11 @@ export class GetVehiclesDashboardUseCase {
         averageConsumption: averageConsumption?.toFixed(2) ?? null,
       },
       monthlyExpenses,
+      fuelByType: [...fuelByType.entries()].map(([fuelType, totals]) => ({
+        fuelType,
+        amount: totals.amount.toFixed(2),
+        liters: totals.liters.toFixed(2),
+      })),
       fuelConsumption,
       recentOperations: recentOperations.map((operation) => ({
         id: operation.id,
