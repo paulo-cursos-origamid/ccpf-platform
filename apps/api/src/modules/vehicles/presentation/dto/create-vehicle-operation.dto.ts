@@ -11,6 +11,7 @@ import {
 import {
   FinancialPaymentMethod,
   VehicleExpenseCategory,
+  VehicleFuelType,
   VehicleMaintenanceType,
   VehicleOperationStatus,
   VehicleOperationType,
@@ -23,6 +24,10 @@ export class CreateVehicleOperationDto {
 
   @IsEnum(VehicleOperationType)
   type!: VehicleOperationType;
+
+  @IsOptional()
+  @IsEnum(VehicleFuelType)
+  fuelType?: VehicleFuelType;
 
   @IsString()
   title!: string;

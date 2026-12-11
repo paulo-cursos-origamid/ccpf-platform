@@ -9,6 +9,18 @@
  */
 import { useMemo, useState, type FormEvent } from "react";
 import { ArrowRight, ArrowUpRight, Car, Plus } from "@/components/icons";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { CurrencyInput, Field, Input, Select, Switch } from "@/components/ui/forms";
 
 import { useAccounts } from "@/modules/accounts/hooks";
@@ -19,6 +31,7 @@ import type {
   CreateVehicleInput,
   CreateVehicleOperationInput,
   Vehicle,
+  VehicleFuelType,
   VehicleOperation,
   VehicleOperationType,
 } from "../../../types";
@@ -71,6 +84,48 @@ const financialLabels: Record<string, string> = {
   PENDING: "Pendente",
   PAID: "Pago",
   REVERSED: "Estornado",
+};
+
+// Os rótulos mantêm os enums da API fora da interface apresentada ao usuário.
+const fuelTypeLabels: Record<VehicleFuelType, string> = {
+  GASOLINE: "Gasolina",
+  ETHANOL: "Etanol",
+  FLEX: "Flex",
+  DIESEL: "Diesel",
+  GNV: "GNV",
+  ELECTRIC: "Elétrico",
+  HYBRID: "Híbrido",
+  OTHER: "Outro",
+};
+
+// Define os combustíveis que podem ser escolhidos em cada abastecimento.
+const fuelOptionsByVehicle: Record<VehicleFuelType, VehicleFuelType[]> = {
+  FLEX: ["GASOLINE", "ETHANOL"],
+  GASOLINE: ["GASOLINE"],
+  ETHANOL: ["ETHANOL"],
+  DIESEL: ["DIESEL"],
+  GNV: ["GNV"],
+  ELECTRIC: ["ELECTRIC"],
+  HYBRID: ["GASOLINE", "ETHANOL", "ELECTRIC"],
+  OTHER: ["GASOLINE", "ETHANOL", "DIESEL", "GNV", "ELECTRIC", "OTHER"],
+};
+
+// Paleta alinhada às cores já utilizadas nos gráficos financeiros do CCPF.
+const expenseChartColors = {
+  fueling: "#047857",
+  maintenance: "#fbb755",
+  other: "#818cf8",
+};
+
+const fuelChartColors: Record<VehicleFuelType, string> = {
+  GASOLINE: "#047857",
+  ETHANOL: "#fbb755",
+  FLEX: "#a78bfa",
+  DIESEL: "#6366f1",
+  GNV: "#38bdf8",
+  ELECTRIC: "#14b8a6",
+  HYBRID: "#a78bfa",
+  OTHER: "#f97373",
 };
 
 function errorMessage(error: unknown) {
@@ -225,6 +280,15 @@ function OperationForm({
 }) {
   const [type, setType] = useState<VehicleOperationType>("FUELING");
   const [financialMode, setFinancialMode] = useState<"PAID" | "PENDING" | "NONE">("PAID");
+  const [selectedVehicleId, setSelectedVehicleId] = useState("");
+  const [fuelType, setFuelType] = useState<VehicleFuelType | "">("");
+
+  const selectedVehicle = vehicles.find(
+    (vehicle) => vehicle.id === selectedVehicleId && vehicle.active,
+  ) ?? null;
+  const availableFuelTypes = selectedVehicle
+    ? fuelOptionsByVehicle[selectedVehicle.fuelType]
+    : [];
 
   // Calcula o terceiro valor a partir dos outros dois, preservando o campo editado.
   const [liters, setLiters] = useState("");
@@ -267,8 +331,16 @@ function OperationForm({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const totalAmount = amount ?? undefined;
-    const hasFinancialValue = Boolean(totalAmount);
+    // Mantém a prioridade do backend: valor total explícito prevalece;
+    // na manutenção, quando ausente, utiliza a soma de peças e mão de obra.
+    const totalAmount =
+      amount ??
+      (type === "MAINTENANCE" && (partsCost != null || laborCost != null)
+        ? (partsCost ?? 0) + (laborCost ?? 0)
+        : undefined);
+
+    const hasFinancialValue =
+      totalAmount !== undefined && totalAmount > 0;
 
     const input: CreateVehicleOperationInput = {
       vehicleId: String(data.get("vehicleId")),
@@ -282,6 +354,7 @@ function OperationForm({
     };
 
     if (type === "FUELING") {
+      input.fuelType = fuelType || undefined;
       input.liters = parseLocalizedNumber(data.get("liters")) || undefined;
       input.pricePerLiter = pricePerLiter ?? undefined;
       input.fullTank = data.get("fullTank") === "on";
@@ -322,10 +395,20 @@ function OperationForm({
 
       <form className={styles.dataForm} onSubmit={submit}>
         <label>Veículo
-          <Select name="vehicleId" required defaultValue="">
+          <Select
+            name="vehicleId"
+            required
+            value={selectedVehicleId}
+            onChange={(event) => {
+              setSelectedVehicleId(event.target.value);
+              setFuelType("");
+            }}
+          >
             <option value="" disabled>Selecione</option>
             {vehicles.filter((vehicle) => vehicle.active).map((vehicle) => (
-              <option key={vehicle.id} value={vehicle.id}>{vehicle.name} · {vehicle.plate}</option>
+              <option key={vehicle.id} value={vehicle.id}>
+                {vehicle.name} · {vehicle.plate}
+              </option>
             ))}
           </Select>
         </label>
@@ -340,6 +423,24 @@ function OperationForm({
         <label>Quilometragem<input name="odometer" type="number" min="0" /></label>
 
         {type === "FUELING" ? <>
+          <label>Combustível utilizado
+            <Select
+              name="fuelType"
+              required
+              value={fuelType}
+              disabled={!selectedVehicle}
+              onChange={(event) => setFuelType(event.target.value as VehicleFuelType | "")}
+            >
+              <option value="" disabled>
+                {selectedVehicle ? "Selecione o combustível" : "Selecione primeiro o veículo"}
+              </option>
+              {availableFuelTypes.map((option) => (
+                <option key={option} value={option}>
+                  {fuelTypeLabels[option]}
+                </option>
+              ))}
+            </Select>
+          </label>
           <Field label="Litros" htmlFor="vehicle-operation-liters">
             <Input
               id="vehicle-operation-liters"
@@ -633,18 +734,188 @@ export function VehiclesWorkspace() {
           </div>
           <div className={styles.panel}>
             <div className={styles.panelHeader}><div><h2>Despesas por categoria</h2><p>Valores pagos no mês de referência</p></div></div>
-            <div className={styles.expenseTotal}><strong>{currency(summary?.monthlyPaidTotal)}</strong><span>Total pago no período</span></div>
-            {[
-              ["Combustível", summary?.monthlyFuelingTotal],
-              ["Manutenção", summary?.monthlyMaintenanceTotal],
-              ["Outras despesas", summary?.monthlyOtherTotal],
-            ].map(([label, amount]) => {
-              const total = Number(summary?.monthlyPaidTotal ?? 0);
-              const value = Number(amount ?? 0);
-              const percentage = total > 0 ? Math.min(100, (value / total) * 100) : 0;
-              return <div className={styles.expenseItem} key={String(label)}><div className={styles.expenseItemHeader}><span>{label}</span><strong>{currency(value)}</strong></div><div className={styles.progressTrack}><span style={{ width: `${percentage}%` }} /></div></div>;
-            })}
-            <p className={styles.helperText}>Os totais seguem o status financeiro das operações no CCPF.</p>
+            <div className={styles.expenseChartLayout}>
+              <div className={styles.expenseChart}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={[
+                        { name: "Combustível", value: Number(summary?.monthlyFuelingTotal ?? 0), color: expenseChartColors.fueling },
+                        { name: "Manutenção", value: Number(summary?.monthlyMaintenanceTotal ?? 0), color: expenseChartColors.maintenance },
+                        { name: "Outras despesas", value: Number(summary?.monthlyOtherTotal ?? 0), color: expenseChartColors.other },
+                      ].filter((item) => item.value > 0)}
+                      dataKey="value"
+                      nameKey="name"
+                      innerRadius="67%"
+                      outerRadius="94%"
+                      paddingAngle={3}
+                      stroke="none"
+                    >
+                      {[
+                        expenseChartColors.fueling,
+                        expenseChartColors.maintenance,
+                        expenseChartColors.other,
+                      ].map((color, index) => (
+                        <Cell key={`${color}-${index}`} fill={color} />
+                      ))}
+                    </Pie>
+                    <Tooltip formatter={(value) => currency(Number(value ?? 0))} />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className={styles.expenseChartCenter}>
+                  <strong>{currency(summary?.monthlyPaidTotal)}</strong>
+                  <span>Total pago</span>
+                </div>
+              </div>
+
+              <div className={styles.expenseChartLegend}>
+                {[
+                  { label: "Combustível", value: summary?.monthlyFuelingTotal, color: expenseChartColors.fueling },
+                  { label: "Manutenção", value: summary?.monthlyMaintenanceTotal, color: expenseChartColors.maintenance },
+                  { label: "Outras despesas", value: summary?.monthlyOtherTotal, color: expenseChartColors.other },
+                ].map((item) => (
+                  <div className={styles.expenseChartLegendItem} key={item.label}>
+                    <span className={styles.chartLegendDot} style={{ backgroundColor: item.color }} />
+                    <span>{item.label}</span>
+                    <strong>{currency(item.value)}</strong>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <p className={styles.helperText}>A distribuição considera somente operações efetivamente pagas no período.</p>
+          </div>
+        </section>
+
+        <section className={styles.fuelTypeSection}>
+          <div className={styles.panel}>
+            <div className={styles.panelHeader}>
+              <div>
+                <h2>Abastecimentos por combustível</h2>
+                <p>Distribuição dos valores pagos no mês de referência</p>
+              </div>
+            </div>
+
+            {(dashboard?.fuelByType ?? []).filter((item) => Number(item.amount) > 0).length === 0 ? (
+              <p className={styles.emptyState}>
+                Ainda não há abastecimentos pagos com combustível identificado neste mês.
+              </p>
+            ) : (
+              <div className={styles.fuelTypeChartLayout}>
+                <div className={styles.fuelTypeChart}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={(dashboard?.fuelByType ?? [])
+                          .filter((item) => Number(item.amount) > 0)
+                          .map((item) => ({
+                            name: fuelTypeLabels[item.fuelType],
+                            value: Number(item.amount),
+                            fuelType: item.fuelType,
+                          }))}
+                        dataKey="value"
+                        nameKey="name"
+                        innerRadius="65%"
+                        outerRadius="92%"
+                        paddingAngle={3}
+                        stroke="none"
+                      >
+                        {(dashboard?.fuelByType ?? [])
+                          .filter((item) => Number(item.amount) > 0)
+                          .map((item) => (
+                            <Cell
+                              key={item.fuelType}
+                              fill={fuelChartColors[item.fuelType]}
+                            />
+                          ))}
+                      </Pie>
+                      <Tooltip
+                        formatter={(value) => currency(Number(value ?? 0))}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                  <div className={styles.fuelTypeCenter}>
+                    <strong>
+                      {currency(
+                        (dashboard?.fuelByType ?? []).reduce(
+                          (total, item) => total + Number(item.amount),
+                          0,
+                        ),
+                      )}
+                    </strong>
+                    <span>Total em combustível</span>
+                  </div>
+                </div>
+
+                <div className={styles.fuelTypeLegend}>
+                  {(dashboard?.fuelByType ?? [])
+                    .filter((item) => Number(item.amount) > 0)
+                    .map((item) => (
+                      <div className={styles.fuelTypeLegendItem} key={item.fuelType}>
+                        <span
+                          className={styles.fuelTypeDot}
+                          style={{ backgroundColor: fuelChartColors[item.fuelType] }}
+                        />
+                        <div className={styles.fuelTypeLegendInfo}>
+                          <strong>{fuelTypeLabels[item.fuelType]}</strong>
+                          <span>
+                            {Number(item.liters).toLocaleString("pt-BR", {
+                              maximumFractionDigits: 2,
+                            })} litros
+                          </span>
+                        </div>
+                        <strong className={styles.fuelTypeAmount}>
+                          {currency(item.amount)}
+                        </strong>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className={styles.monthlyChartSection}>
+          <div className={styles.panel}>
+            <div className={styles.panelHeader}>
+              <div>
+                <h2>Evolução das despesas</h2>
+                <p>Valores pagos por tipo nos últimos 12 meses</p>
+              </div>
+            </div>
+            {(dashboard?.monthlyExpenses ?? []).some((month) => Number(month.totalAmount) > 0) ? (
+              <div className={styles.monthlyChart}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={(dashboard?.monthlyExpenses ?? []).map((month) => ({
+                      ...month,
+                      monthLabel: new Intl.DateTimeFormat("pt-BR", {
+                        month: "short",
+                        year: "2-digit",
+                      }).format(new Date(`${month.referenceMonth}-01T12:00:00`)),
+                      fueling: Number(month.fuelingAmount),
+                      maintenance: Number(month.maintenanceAmount),
+                      other: Number(month.otherAmount),
+                    }))}
+                    margin={{ top: 8, right: 8, left: 4, bottom: 4 }}
+                  >
+                    <CartesianGrid stroke="var(--border-secondary)" strokeDasharray="3 3" vertical={false} />
+                    <XAxis dataKey="monthLabel" tick={{ fill: "var(--text-secondary)", fontSize: 11 }} axisLine={false} tickLine={false} />
+                    <YAxis tickFormatter={(value) => `R$${Number(value).toLocaleString("pt-BR")}`} tick={{ fill: "var(--text-secondary)", fontSize: 10 }} axisLine={false} tickLine={false} width={74} />
+                    <Tooltip formatter={(value) => currency(Number(value ?? 0))} />
+                    <Bar dataKey="fueling" name="Combustível" stackId="expenses" fill={expenseChartColors.fueling} />
+                    <Bar dataKey="maintenance" name="Manutenção" stackId="expenses" fill={expenseChartColors.maintenance} />
+                    <Bar dataKey="other" name="Outras despesas" stackId="expenses" fill={expenseChartColors.other} radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <p className={styles.emptyState}>Ainda não há despesas pagas suficientes para apresentar a evolução mensal.</p>
+            )}
+            <div className={styles.monthlyChartLegend}>
+              <span><i style={{ backgroundColor: expenseChartColors.fueling }} />Combustível</span>
+              <span><i style={{ backgroundColor: expenseChartColors.maintenance }} />Manutenção</span>
+              <span><i style={{ backgroundColor: expenseChartColors.other }} />Outras despesas</span>
+            </div>
           </div>
         </section>
 
@@ -655,6 +926,36 @@ export function VehiclesWorkspace() {
               <p>Comparação entre abastecimentos registrados com tanque cheio</p>
             </div>
           </div>
+
+          {(dashboard?.fuelConsumption ?? []).some((fuel) => fuel.averageConsumptionKmPerLiter !== null) ? (
+            <div className={styles.vehicleConsumptionChartPanel}>
+              <h3>Consumo médio por veículo</h3>
+              <p>Comparação baseada nos até três ciclos completos mais recentes</p>
+              <div className={styles.vehicleConsumptionChart}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={(dashboard?.fuelConsumption ?? [])
+                      .filter((fuel) => fuel.averageConsumptionKmPerLiter !== null)
+                      .map((fuel) => ({
+                        vehicle: fuel.vehicleName,
+                        plate: fuel.plate,
+                        consumption: Number(fuel.averageConsumptionKmPerLiter),
+                      }))}
+                    margin={{ top: 8, right: 12, left: 0, bottom: 8 }}
+                  >
+                    <CartesianGrid stroke="var(--border-secondary)" strokeDasharray="3 3" vertical={false} />
+                    <XAxis dataKey="vehicle" tick={{ fill: "var(--text-secondary)", fontSize: 11 }} axisLine={false} tickLine={false} />
+                    <YAxis tickFormatter={(value) => `${value} km/L`} tick={{ fill: "var(--text-secondary)", fontSize: 10 }} axisLine={false} tickLine={false} width={62} />
+                    <Tooltip
+                      formatter={(value) => [`${numberLabel(Number(value), 2)} km/L`, "Consumo médio"]}
+                      labelFormatter={(label, payload) => payload?.[0]?.payload?.plate ? `${label} · ${payload[0].payload.plate}` : label}
+                    />
+                    <Bar dataKey="consumption" name="Consumo médio" fill="#047857" radius={[6, 6, 0, 0]} maxBarSize={58} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          ) : null}
 
           {(dashboard?.fuelConsumption ?? []).length === 0 ? (
             <p className={styles.emptyState}>
@@ -802,7 +1103,7 @@ export function VehiclesWorkspace() {
           {vehicles.map((vehicle) => <article className={styles.vehicleCard} key={vehicle.id}>
             <div className={styles.vehicleCardTop}><div className={styles.vehicleAvatarLarge}><Car size={30} /></div><span className={vehicle.active ? styles.statusActive : styles.statusWarning}>{vehicle.active ? "Ativo" : "Arquivado"}</span></div>
             <h3>{vehicle.name}</h3><p>{vehicle.brand} {vehicle.model} · {vehicle.modelYear ?? vehicle.manufactureYear ?? "Ano não informado"}</p>
-            <div className={styles.vehicleDetails}><span>Placa <strong>{vehicle.plate}</strong></span><span>Quilometragem <strong>{vehicle.currentOdometer.toLocaleString("pt-BR")} km</strong></span><span>Combustível <strong>{vehicle.fuelType}</strong></span></div>
+            <div className={styles.vehicleDetails}><span>Placa <strong>{vehicle.plate}</strong></span><span>Quilometragem <strong>{vehicle.currentOdometer.toLocaleString("pt-BR")} km</strong></span><span>Combustível <strong>{fuelTypeLabels[vehicle.fuelType]}</strong></span></div>
             <div className={styles.vehicleActions}><button type="button" className={styles.secondaryButton} onClick={() => openEditVehicle(vehicle)}>Editar</button>{vehicle.active ? <button type="button" className={styles.archiveButton} onClick={() => void handleArchive(vehicle)}>Arquivar</button> : null}</div>
           </article>)}
         </div>}

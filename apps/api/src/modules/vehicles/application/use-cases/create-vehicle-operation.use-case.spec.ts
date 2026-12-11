@@ -2,6 +2,7 @@ import { BadRequestException, ForbiddenException, NotFoundException } from '@nes
 import {
   FinancialPaymentMethod,
   LedgerEntryType,
+  VehicleFuelType,
   LedgerReferenceType,
   TransactionType,
   VehicleOperationStatus,
@@ -18,6 +19,7 @@ describe('CreateVehicleOperationUseCase', () => {
   const vehicle = {
     id: 'vehicle-1',
     currentOdometer: 10000,
+    fuelType: VehicleFuelType.FLEX,
   };
 
   const category = { id: 'category-1' };
@@ -27,6 +29,7 @@ describe('CreateVehicleOperationUseCase', () => {
   const baseDto = () => ({
     vehicleId: 'vehicle-1',
     type: 'FUELING',
+    fuelType: VehicleFuelType.GASOLINE,
     title: 'Abastecimento',
     date: '2026-12-09T12:00:00.000Z',
     liters: 40,
@@ -110,6 +113,59 @@ describe('CreateVehicleOperationUseCase', () => {
     ).rejects.toThrow('Informe os litros abastecidos ou o valor total.');
   });
 
+  it('exige combustível em todo abastecimento', async () => {
+    const dto = { ...baseDto(), fuelType: undefined };
+
+    await expect(
+      useCase.execute('tenant-1', 'user-1', dto as any),
+    ).rejects.toThrow('Informe o combustível utilizado no abastecimento.');
+
+    expect(tx.vehicleOperation.create).not.toHaveBeenCalled();
+  });
+
+  it('aceita etanol em veículo FLEX e persiste o combustível efetivo', async () => {
+    const dto = { ...baseDto(), fuelType: VehicleFuelType.ETHANOL };
+
+    await useCase.execute('tenant-1', 'user-1', dto as any);
+
+    expect(tx.vehicleOperation.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ fuelType: VehicleFuelType.ETHANOL }),
+    });
+  });
+
+  it('rejeita combustível incompatível com o veículo', async () => {
+    tx.vehicle.findFirst.mockResolvedValue({
+      ...vehicle,
+      fuelType: VehicleFuelType.GASOLINE,
+    });
+    const dto = { ...baseDto(), fuelType: VehicleFuelType.ETHANOL };
+
+    await expect(
+      useCase.execute('tenant-1', 'user-1', dto as any),
+    ).rejects.toThrow(
+      'O combustível informado não é compatível com o tipo de combustível do veículo.',
+    );
+
+    expect(tx.vehicleOperation.create).not.toHaveBeenCalled();
+  });
+
+  it('salva null para operações que não são abastecimentos', async () => {
+    const dto = {
+      ...baseDto(),
+      type: 'OTHER',
+      fuelType: undefined,
+      amount: undefined,
+      liters: undefined,
+      categoryId: undefined,
+    };
+
+    await useCase.execute('tenant-1', 'user-1', dto as any);
+
+    expect(tx.vehicleOperation.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ fuelType: null }),
+    });
+  });
+
   it('exige categoria específica para manutenção', async () => {
     const dto = {
       vehicleId: 'vehicle-1',
@@ -166,7 +222,10 @@ describe('CreateVehicleOperationUseCase', () => {
         tenantId: 'tenant-1',
         deletedAt: null,
         type: TransactionType.EXPENSE,
-        isVehicleCategory: true,
+        OR: [
+          { isVehicleCategory: true },
+          { domains: { some: { domain: 'VEHICLES' } } },
+        ],
       },
       select: { id: true },
     });

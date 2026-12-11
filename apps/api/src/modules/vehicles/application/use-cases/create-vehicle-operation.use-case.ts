@@ -11,7 +11,9 @@ import {
   Prisma,
   TransactionType,
   VehicleFinancialStatus,
+  VehicleFuelType,
   VehicleOperationStatus,
+  VehicleOperationType,
 } from '@prisma/client';
 
 import { PrismaService } from '../../../../infrastructure/database/prisma.service';
@@ -104,6 +106,44 @@ export class CreateVehicleOperationUseCase {
         );
       }
 
+      // O combustível registrado deve ser compatível com a configuração do veículo.
+      // FLEX e HYBRID aceitam mais de uma opção; os demais tipos são restritos.
+      if (dto.type === VehicleOperationType.FUELING) {
+        if (!dto.fuelType) {
+          throw new BadRequestException(
+            'Informe o combustível utilizado no abastecimento.',
+          );
+        }
+
+        const compatibleFuelTypes: Record<VehicleFuelType, VehicleFuelType[]> = {
+          FLEX: [VehicleFuelType.GASOLINE, VehicleFuelType.ETHANOL],
+          GASOLINE: [VehicleFuelType.GASOLINE],
+          ETHANOL: [VehicleFuelType.ETHANOL],
+          DIESEL: [VehicleFuelType.DIESEL],
+          GNV: [VehicleFuelType.GNV],
+          ELECTRIC: [VehicleFuelType.ELECTRIC],
+          HYBRID: [
+            VehicleFuelType.GASOLINE,
+            VehicleFuelType.ETHANOL,
+            VehicleFuelType.ELECTRIC,
+          ],
+          OTHER: [
+            VehicleFuelType.GASOLINE,
+            VehicleFuelType.ETHANOL,
+            VehicleFuelType.DIESEL,
+            VehicleFuelType.GNV,
+            VehicleFuelType.ELECTRIC,
+            VehicleFuelType.OTHER,
+          ],
+        };
+
+        if (!compatibleFuelTypes[vehicle.fuelType].includes(dto.fuelType)) {
+          throw new BadRequestException(
+            'O combustível informado não é compatível com o tipo de combustível do veículo.',
+          );
+        }
+      }
+
       // Registros retroativos são permitidos; o odômetro atual só avança quando
       // a nova leitura supera o maior valor já registrado no cadastro do veículo.
       let transactionId: string | null = null;
@@ -132,7 +172,11 @@ export class CreateVehicleOperationUseCase {
             tenantId,
             deletedAt: null,
             type: TransactionType.EXPENSE,
-            isVehicleCategory: true,
+            // Mantém compatibilidade com a flag legada e com o vínculo atual de domínio.
+            OR: [
+              { isVehicleCategory: true },
+              { domains: { some: { domain: "VEHICLES" } } },
+            ],
           },
           select: { id: true },
         });
@@ -253,6 +297,8 @@ export class CreateVehicleOperationUseCase {
           userId,
           vehicleId: vehicle.id,
           type: dto.type,
+          fuelType:
+            dto.type === VehicleOperationType.FUELING ? dto.fuelType! : null,
           status: dto.status ?? VehicleOperationStatus.COMPLETED,
           financialStatus,
           date: new Date(dto.date),

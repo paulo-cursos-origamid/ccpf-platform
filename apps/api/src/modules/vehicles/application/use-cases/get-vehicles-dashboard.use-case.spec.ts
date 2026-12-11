@@ -66,6 +66,45 @@ describe('GetVehiclesDashboardUseCase', () => {
     expect(result.recentOperations).toEqual([]);
   });
 
+  it('agrupa somente abastecimentos pagos do mês por combustível utilizado', async () => {
+    prisma.vehicleOperation.findMany.mockReset()
+      .mockResolvedValueOnce([
+        {
+          id: 'paid-gasoline', vehicleId: 'vehicle-1', type: 'FUELING',
+          fuelType: 'GASOLINE', financialStatus: 'PAID',
+          date: new Date('2026-12-05T12:00:00.000Z'),
+          amount: '200.00', liters: '40.000',
+        },
+        {
+          id: 'paid-ethanol', vehicleId: 'vehicle-1', type: 'FUELING',
+          fuelType: 'ETHANOL', financialStatus: 'PAID',
+          date: new Date('2026-12-06T12:00:00.000Z'),
+          amount: '100.00', liters: '25.000',
+        },
+        {
+          id: 'pending-gasoline', vehicleId: 'vehicle-1', type: 'FUELING',
+          fuelType: 'GASOLINE', financialStatus: 'PENDING',
+          date: new Date('2026-12-07T12:00:00.000Z'),
+          amount: '80.00', liters: '16.000',
+        },
+        {
+          id: 'reversed-gasoline', vehicleId: 'vehicle-1', type: 'FUELING',
+          fuelType: 'GASOLINE', financialStatus: 'REVERSED',
+          date: new Date('2026-12-08T12:00:00.000Z'),
+          amount: '50.00', liters: '10.000',
+        },
+      ])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([]);
+
+    const result = await useCase.execute({ tenantId: 'tenant-1' });
+
+    expect(result.fuelByType).toEqual([
+      { fuelType: 'GASOLINE', amount: '200.00', liters: '40.00' },
+      { fuelType: 'ETHANOL', amount: '100.00', liters: '25.00' },
+    ]);
+  });
+
   it('consulta operações mensais, recentes e abastecimentos sem exclusões lógicas', async () => {
     await useCase.execute({ tenantId: 'tenant-1' });
 
