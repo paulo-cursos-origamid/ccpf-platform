@@ -2,6 +2,7 @@
  * Responsabilidade deste módulo: mantém a implementação deste módulo.
  */
 "use client";
+import { InstallAppButton } from "../../src/components/ui/layout/InstallAppButton/InstallAppButton";
 import { TenantNameConfirmationGuard } from "@/modules/tenant/components/TenantNameConfirmationGuard";
 
 import type { ReactNode } from "react";
@@ -16,7 +17,8 @@ export default function PrivateLayout({ children }: { children: ReactNode }) {
     <AuthBoundary>
       <TenantProvider>
         <TenantNameConfirmationGuard>
-        <AppLayout>{children}</AppLayout>
+        <AppLayout>{children}
+        <InstallAppButton /></AppLayout>
       </TenantNameConfirmationGuard>
       </TenantProvider>
     </AuthBoundary>
