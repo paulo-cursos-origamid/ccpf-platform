@@ -655,6 +655,11 @@ export function VehiclesWorkspace() {
 
   const summary = dashboard?.summary;
 
+  // Relaciona o consumo calculado pelo backend ao veículo correspondente.
+  const fuelConsumptionByVehicle = new Map(
+    (dashboard?.fuelConsumption ?? []).map((fuel) => [fuel.vehicleId, fuel]),
+  );
+
   return (
     <main className={styles.page}>
       <header className={styles.header}>
@@ -1111,7 +1116,13 @@ export function VehiclesWorkspace() {
           {vehicles.map((vehicle) => <article className={styles.vehicleCard} key={vehicle.id}>
             <div className={styles.vehicleCardTop}><div className={styles.vehicleAvatarLarge}><Car size={30} /></div><span className={vehicle.active ? styles.statusActive : styles.statusWarning}>{vehicle.active ? "Ativo" : "Arquivado"}</span></div>
             <h3>{vehicle.name}</h3><p>{vehicle.brand} {vehicle.model} · {vehicle.modelYear ?? vehicle.manufactureYear ?? "Ano não informado"}</p>
-            <div className={styles.vehicleDetails}><span>Placa <strong>{vehicle.plate}</strong></span><span>Quilometragem <strong>{vehicle.currentOdometer.toLocaleString("pt-BR")} km</strong></span><span>Combustível <strong>{fuelTypeLabels[vehicle.fuelType]}</strong></span></div>
+            <div className={styles.vehicleDetails}>
+              <span>Placa <strong>{vehicle.plate}</strong></span>
+              <span>Quilometragem <strong>{vehicle.currentOdometer.toLocaleString("pt-BR")} km</strong></span>
+              <span>Combustível <strong>{fuelTypeLabels[vehicle.fuelType]}</strong></span>
+              <span>Capacidade do tanque <strong>{vehicle.tankCapacity !== null ? `${numberLabel(Number(vehicle.tankCapacity), 2)} L` : "Não informada"}</strong></span>
+              <span>Autonomia teórica <strong>{fuelConsumptionByVehicle.get(vehicle.id)?.theoreticalFullTankRangeKm != null ? `${numberLabel(fuelConsumptionByVehicle.get(vehicle.id)!.theoreticalFullTankRangeKm, 0)} km` : "Aguardando histórico de consumo"}</strong></span>
+            </div>
             <div className={styles.vehicleActions}><button type="button" className={styles.secondaryButton} onClick={() => openEditVehicle(vehicle)}>Editar</button>{vehicle.active ? <button type="button" className={styles.archiveButton} onClick={() => void handleArchive(vehicle)}>Arquivar</button> : null}</div>
           </article>)}
         </div>}
