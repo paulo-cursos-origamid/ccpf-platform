@@ -1,4 +1,4 @@
-import { Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsDateString,
   IsEnum,
@@ -7,6 +7,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  Max,
   MaxLength,
   Min,
   MinLength,
@@ -90,6 +91,14 @@ export class CreateVehicleDto {
   @IsInt()
   @Min(0)
   currentOdometer?: number;
+
+  // A capacidade é opcional e aceita duas casas decimais em litros.
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(1)
+  @Max(5000)
+  tankCapacity?: number | null;
 
   @IsOptional()
   @IsNumber()

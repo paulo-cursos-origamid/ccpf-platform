@@ -59,6 +59,30 @@ describe('ManageVehiclesUseCase', () => {
     });
   });
 
+  it('cadastra a capacidade do tanque como Decimal em litros', async () => {
+    await useCase.create('tenant-1', {
+      name: 'Carro da família',
+      plate: 'ABC1D23',
+      brand: 'Toyota',
+      model: 'Corolla',
+      tankCapacity: 55.5,
+    });
+
+    const data = create.mock.calls[0][0].data;
+    expect(data.tankCapacity.toString()).toBe('55.5');
+  });
+
+  it('cadastra veículo sem capacidade de tanque informada', async () => {
+    await useCase.create('tenant-1', {
+      name: 'Carro da família',
+      plate: 'ABC1D23',
+      brand: 'Toyota',
+      model: 'Corolla',
+    });
+
+    expect(create.mock.calls[0][0].data.tankCapacity).toBeNull();
+  });
+
   it('impede cadastrar placa já utilizada no mesmo Espaço', async () => {
     findFirst.mockResolvedValue(vehicle);
 
@@ -204,6 +228,39 @@ describe('ManageVehiclesUseCase', () => {
       }),
     });
     expect(result).toEqual(updatedVehicle);
+  });
+
+  it('atualiza a capacidade do tanque', async () => {
+    const updatedVehicle = { ...vehicle, tankCapacity: new Prisma.Decimal(60) };
+    findFirst
+      .mockResolvedValueOnce(vehicle)
+      .mockResolvedValueOnce(updatedVehicle);
+
+    await useCase.update('tenant-1', 'vehicle-1', { tankCapacity: 60 });
+
+    expect(updateMany.mock.calls[0][0].data.tankCapacity.toString()).toBe('60');
+  });
+
+  it('permite limpar a capacidade do tanque com null', async () => {
+    const updatedVehicle = { ...vehicle, tankCapacity: null };
+    findFirst
+      .mockResolvedValueOnce(vehicle)
+      .mockResolvedValueOnce(updatedVehicle);
+
+    await useCase.update('tenant-1', 'vehicle-1', { tankCapacity: null });
+
+    expect(updateMany.mock.calls[0][0].data.tankCapacity).toBeNull();
+  });
+
+  it('preserva a capacidade quando o campo não é enviado na atualização', async () => {
+    const updatedVehicle = { ...vehicle, tankCapacity: new Prisma.Decimal(55) };
+    findFirst
+      .mockResolvedValueOnce(vehicle)
+      .mockResolvedValueOnce(updatedVehicle);
+
+    await useCase.update('tenant-1', 'vehicle-1', { name: 'Carro atualizado' });
+
+    expect(updateMany.mock.calls[0][0].data.tankCapacity).toBeUndefined();
   });
 
   it('rejeita atualização quando o veículo não pertence ao Espaço', async () => {

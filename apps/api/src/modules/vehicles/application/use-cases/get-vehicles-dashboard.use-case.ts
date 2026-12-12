@@ -89,6 +89,7 @@ export class GetVehiclesDashboardUseCase {
             name: true,
             plate: true,
             currentOdometer: true,
+            tankCapacity: true,
           },
           orderBy: { name: 'asc' },
         }),
@@ -413,6 +414,13 @@ export class GetVehiclesDashboardUseCase {
         vehicleId: vehicle.id,
         vehicleName: vehicle.name,
         plate: vehicle.plate,
+        tankCapacityLiters:
+          vehicle.tankCapacity == null ? null : Number(vehicle.tankCapacity),
+        // Autonomia teórica de um tanque cheio; não representa o combustível disponível.
+        theoreticalFullTankRangeKm:
+          vehicle.tankCapacity != null && projectionConsumption !== null
+            ? Number((Number(vehicle.tankCapacity) * projectionConsumption).toFixed(2))
+            : null,
         currentOdometer,
         lastFullTankDate: previousFullTank?.date.toISOString() ?? null,
         lastFullTankOdometer: previousFullTank?.odometer ?? null,

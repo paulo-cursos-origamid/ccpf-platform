@@ -54,6 +54,7 @@ export interface Vehicle {
   renavam: string | null;
   chassis: string | null;
   currentOdometer: number;
+  tankCapacity: DecimalValue | null;
   acquisitionDate: string | null;
   acquisitionValue: DecimalValue | null;
   ipvaDueDate: string | null;
@@ -128,6 +129,8 @@ export interface VehicleFuelConsumption {
   vehicleName: string;
   plate: string;
   currentOdometer: number;
+  tankCapacityLiters: number | null;
+  theoreticalFullTankRangeKm: number | null;
   lastFullTankDate: string | null;
   lastFullTankOdometer: number | null;
   lastFullTankLiters: number | null;
@@ -200,6 +203,7 @@ export interface CreateVehicleInput {
   renavam?: string;
   chassis?: string;
   currentOdometer?: number;
+  tankCapacity?: number | null;
   acquisitionValue?: number;
   acquisitionDate?: string;
   responsible?: string;

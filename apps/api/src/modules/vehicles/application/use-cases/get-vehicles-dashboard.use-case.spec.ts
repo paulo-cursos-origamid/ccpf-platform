@@ -148,6 +148,7 @@ describe('GetVehiclesDashboardUseCase', () => {
         name: 'Carro principal',
         plate: 'ABC1D23',
         currentOdometer: 10750,
+        tankCapacity: '55.50',
       },
     ]);
 
@@ -176,6 +177,8 @@ describe('GetVehiclesDashboardUseCase', () => {
     const result = await useCase.execute({ tenantId: 'tenant-1' });
     const vehicleFuel = result.fuelConsumption[0];
 
+    expect(vehicleFuel.tankCapacityLiters).toBe(55.5);
+    expect(vehicleFuel.theoreticalFullTankRangeKm).toBe(555);
     expect(vehicleFuel.completedCyclesCount).toBe(2);
     expect(vehicleFuel.lastCycleDistanceKm).toBe(300);
     expect(vehicleFuel.lastCycleLiters).toBe(30);

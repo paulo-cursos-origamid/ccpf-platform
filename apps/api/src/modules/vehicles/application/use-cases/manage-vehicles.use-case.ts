@@ -86,6 +86,10 @@ export class ManageVehiclesUseCase {
         renavam: dto.renavam,
         chassis: dto.chassis,
         currentOdometer: dto.currentOdometer,
+        tankCapacity:
+          dto.tankCapacity == null
+            ? null
+            : new Prisma.Decimal(dto.tankCapacity),
         acquisitionValue:
           dto.acquisitionValue === undefined
             ? undefined
@@ -190,6 +194,13 @@ export class ManageVehiclesUseCase {
           name,
           brand,
           model,
+          // Campo omitido preserva o valor; null permite remover a capacidade cadastrada.
+          tankCapacity:
+            dto.tankCapacity === undefined
+              ? undefined
+              : dto.tankCapacity === null
+                ? null
+                : new Prisma.Decimal(dto.tankCapacity),
         acquisitionValue:
           dto.acquisitionValue === undefined
             ? undefined

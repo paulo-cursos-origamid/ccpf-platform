@@ -192,6 +192,7 @@ function VehicleForm({
       fuelType: String(data.get("fuelType") || "FLEX") as CreateVehicleInput["fuelType"],
       transmission: String(data.get("transmission") || "") as CreateVehicleInput["transmission"],
       currentOdometer: Number(data.get("currentOdometer")) || 0,
+      tankCapacity: String(data.get("tankCapacity") ?? "").trim() === "" ? null : Number(data.get("tankCapacity")),
       acquisitionValue: acquisitionValue ?? undefined,
       acquisitionDate: String(data.get("acquisitionDate") ?? "") || undefined,
       responsible: String(data.get("responsible") ?? "").trim() || undefined,
@@ -241,6 +242,7 @@ function VehicleForm({
           </Select>
         </label>
         <label>Quilometragem atual<input name="currentOdometer" type="number" min="0" defaultValue={vehicle?.currentOdometer ?? 0} /></label>
+        <label>Capacidade do tanque (litros)<input name="tankCapacity" type="number" min="1" max="5000" step="0.01" defaultValue={vehicle?.tankCapacity ?? ""} placeholder="Ex.: 55,5" /><small>Opcional. Informe a capacidade nominal do tanque.</small></label>
         <Field label="Valor de aquisição (R$)" htmlFor="vehicle-acquisition-value">
           <CurrencyInput
             id="vehicle-acquisition-value"
@@ -976,6 +978,12 @@ export function VehiclesWorkspace() {
                   </div>
 
                   <div className={styles.fuelMetricGrid}>
+                    <div className={styles.fuelMetric}>
+                      <span>Capacidade do tanque</span>
+                      <strong>{fuel.tankCapacityLiters !== null ? `${numberLabel(fuel.tankCapacityLiters, 2)} L` : "Não informada"}</strong>
+                      <small>{fuel.theoreticalFullTankRangeKm !== null ? `Autonomia teórica: ${numberLabel(fuel.theoreticalFullTankRangeKm, 0)} km com tanque cheio` : "Informe a capacidade e aguarde o histórico de consumo para estimar a autonomia teórica."}</small>
+                    </div>
+
                     <div className={styles.fuelMetric}>
                       <span>Último consumo</span>
                       <strong>
