@@ -25,6 +25,7 @@ import { CurrencyInput, Field, Input, Select, Switch } from "@/components/ui/for
 
 import { useAccounts } from "@/modules/accounts/hooks";
 import { useCategories } from "@/modules/categories/hooks";
+import { useCreditCards } from "@/modules/credit-cards/hooks/client/useCreditCards";
 
 import { useVehicles } from "../../../hooks";
 import type {
@@ -375,9 +376,26 @@ function OperationForm({
     }
 
     if (hasFinancialValue && financialMode === "PAID") {
-      input.accountId = String(data.get("accountId"));
+      const selectedPaymentMethod =
+        String(data.get("paymentMethod")) as NonNullable<
+          CreateVehicleOperationInput["paymentMethod"]
+        >;
+
       input.categoryId = String(data.get("categoryId"));
-      input.paymentMethod = String(data.get("paymentMethod")) as CreateVehicleOperationInput["paymentMethod"];
+      input.paymentMethod = selectedPaymentMethod;
+
+      if (selectedPaymentMethod === "CREDIT_CARD") {
+        const creditCardId = String(data.get("creditCardId") ?? "");
+
+        if (!creditCardId) {
+          throw new Error("Selecione o cartão de crédito.");
+        }
+
+        input.creditCardId = creditCardId;
+        input.installmentCount = Number(data.get("installmentCount") || 1);
+      } else {
+        input.accountId = String(data.get("accountId"));
+      }
     } else if (hasFinancialValue && financialMode === "PENDING") {
       input.dueDate = String(data.get("dueDate") || input.date);
       input.categoryId = String(data.get("categoryId"));
@@ -385,6 +403,12 @@ function OperationForm({
 
     await onSave(input);
   }
+
+  const [paymentMethod, setPaymentMethod] = useState<
+    NonNullable<CreateVehicleOperationInput["paymentMethod"]>
+  >("PIX");
+  const { cards: creditCards } = useCreditCards();
+  const activeCreditCards = creditCards.filter((card) => card.status === "ACTIVE");
 
   const activeAccounts = accounts.filter((account) => !account.archivedAt);
 
@@ -537,18 +561,59 @@ function OperationForm({
             </Select>
           </label>
           {financialMode === "PAID" ? <>
-            <label>Conta de saída
-              <Select name="accountId" required>
-                <option value="" disabled>Selecione a conta</option>
-                {activeAccounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}
-              </Select>
-            </label>
             <label>Forma de pagamento
-              <Select name="paymentMethod" required>
-                <option value="PIX">PIX</option><option value="CASH">Dinheiro</option>
-                <option value="BANK_SLIP">Boleto</option><option value="DEBIT_CARD">Cartão de débito</option>
+              <Select
+                name="paymentMethod"
+                required
+                value={paymentMethod}
+                onChange={(event) =>
+                  setPaymentMethod(
+                    event.target.value as NonNullable<
+                      CreateVehicleOperationInput["paymentMethod"]
+                    >,
+                  )
+                }
+              >
+                <option value="PIX">PIX</option>
+                <option value="CASH">Dinheiro</option>
+                <option value="BANK_SLIP">Boleto</option>
+                <option value="DEBIT_CARD">Cartão de débito</option>
+                {type === "MAINTENANCE" ? (
+                  <option value="CREDIT_CARD">Cartão de crédito</option>
+                ) : null}
               </Select>
             </label>
+            {paymentMethod === "CREDIT_CARD" && type === "MAINTENANCE" ? <>
+              <label>Cartão de crédito
+                <Select name="creditCardId" required defaultValue="">
+                  <option value="" disabled>Selecione o cartão</option>
+                  {activeCreditCards.map((card) => (
+                    <option key={card.id} value={card.id}>
+                      {card.name}{card.lastFourDigits ? ` ···· ${card.lastFourDigits}` : ""}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+              <label>Quantidade de parcelas
+                <input
+                  name="installmentCount"
+                  type="number"
+                  min={1}
+                  max={48}
+                  defaultValue={1}
+                  required
+                />
+              </label>
+            </> : (
+              <label>Conta de saída
+                <Select name="accountId" required>
+                  <option value="" disabled>Selecione a conta</option>
+                  {activeAccounts.map((account) => (
+                    <option key={account.id} value={account.id}>{account.name}</option>
+                  ))}
+                </Select>
+              </label>
+            )}
           </> : <label>Vencimento<input name="dueDate" type="date" defaultValue={localDateInput()} /></label>}
         </> : null}
 

@@ -238,5 +238,7 @@ export interface CreateVehicleOperationInput {
   accountId?: string;
   categoryId?: string;
   subCategoryId?: string;
-  paymentMethod?: "CASH" | "PIX" | "BANK_SLIP" | "DEBIT_CARD";
+  paymentMethod?: "CASH" | "PIX" | "BANK_SLIP" | "DEBIT_CARD" | "CREDIT_CARD";
+  creditCardId?: string;
+  installmentCount?: number;
 }

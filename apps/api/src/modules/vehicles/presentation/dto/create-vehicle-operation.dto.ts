@@ -7,6 +7,7 @@ import {
   IsOptional,
   IsString,
   Min,
+  Max,
 } from 'class-validator';
 import {
   FinancialPaymentMethod,
@@ -128,4 +129,14 @@ export class CreateVehicleOperationDto {
   @IsOptional()
   @IsEnum(FinancialPaymentMethod)
   paymentMethod?: FinancialPaymentMethod;
+
+  @IsOptional()
+  @IsString()
+  creditCardId?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(48)
+  installmentCount?: number;
 }

@@ -18,6 +18,7 @@ import {
 
 import { PrismaService } from '../../../../infrastructure/database/prisma.service';
 import { runSerializableTransaction } from '../../../transactions/application/run-serializable-transaction';
+import { CreateCreditCardPurchaseUseCase } from "../../../credit-cards/application/use-cases/create-credit-card-purchase/create-credit-card-purchase.use-case";
 import { CreateVehicleOperationDto } from '../../presentation/dto/create-vehicle-operation.dto';
 
 /**
@@ -28,7 +29,10 @@ import { CreateVehicleOperationDto } from '../../presentation/dto/create-vehicle
  */
 @Injectable()
 export class CreateVehicleOperationUseCase {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly createCreditCardPurchase?: CreateCreditCardPurchaseUseCase,
+  ) {}
 
   /** Registra a operação e, quando paga, integra seu efeito financeiro atomicamente ao CCPF. */
   async execute(
@@ -36,27 +40,66 @@ export class CreateVehicleOperationUseCase {
     userId: string,
     dto: CreateVehicleOperationDto,
   ) {
-    if (
-      dto.paymentMethod === FinancialPaymentMethod.CREDIT_CARD
-    ) {
-      throw new BadRequestException(
-        'Compras no cartão de crédito devem ser registradas pelo módulo de Cartões.',
-      );
-    }
-
     // A categoria classifica a obrigação. Conta e forma de pagamento só
     // são necessárias quando o usuário deseja baixar a despesa imediatamente.
+    const isCreditCardPayment =
+      dto.paymentMethod === FinancialPaymentMethod.CREDIT_CARD;
     const hasAccount = dto.accountId !== undefined;
     const hasPaymentMethod = dto.paymentMethod !== undefined;
-    const hasImmediatePayment = hasAccount && hasPaymentMethod;
+    const hasImmediatePayment =
+      hasAccount && hasPaymentMethod && !isCreditCardPayment;
 
-    if (hasAccount !== hasPaymentMethod) {
-      throw new BadRequestException(
-        'Para pagar a operação no cadastro, informe a conta e a forma de pagamento.',
-      );
+    if (isCreditCardPayment) {
+      if (dto.type !== VehicleOperationType.MAINTENANCE) {
+        throw new BadRequestException(
+          "O cartão de crédito está disponível para operações de manutenção.",
+        );
+      }
+
+      if (!dto.creditCardId) {
+        throw new BadRequestException("Selecione o cartão de crédito.");
+      }
+
+      if (hasAccount) {
+        throw new BadRequestException(
+          "Não informe uma conta de saída ao pagar com cartão de crédito.",
+        );
+      }
+
+      if (
+        dto.installmentCount !== undefined &&
+        (!Number.isInteger(dto.installmentCount) ||
+          dto.installmentCount < 1 ||
+          dto.installmentCount > 48)
+      ) {
+        throw new BadRequestException(
+          "Informe uma quantidade de parcelas entre 1 e 48.",
+        );
+      }
+    } else {
+      if (dto.creditCardId || dto.installmentCount !== undefined) {
+        throw new BadRequestException(
+          "Os dados do cartão só podem ser informados em pagamentos no crédito.",
+        );
+      }
+
+      if (hasAccount !== hasPaymentMethod) {
+        throw new BadRequestException(
+          "Para pagar a operação no cadastro, informe a conta e a forma de pagamento.",
+        );
+      }
     }
 
     const amount = this.resolveAmount(dto);
+
+    if (
+      isCreditCardPayment &&
+      (!amount || amount.lessThanOrEqualTo(0))
+    ) {
+      throw new BadRequestException(
+        "Informe um valor maior que zero para a manutenção no cartão.",
+      );
+    }
 
     if (amount && amount.lessThanOrEqualTo(0)) {
       throw new BadRequestException('O valor da operação deve ser maior que zero.');
@@ -147,8 +190,11 @@ export class CreateVehicleOperationUseCase {
       // Registros retroativos são permitidos; o odômetro atual só avança quando
       // a nova leitura supera o maior valor já registrado no cadastro do veículo.
       let transactionId: string | null = null;
+      let creditCardPurchaseId: string | null = null;
       let financialStatus: VehicleFinancialStatus = amount
-        ? VehicleFinancialStatus.PENDING
+        ? isCreditCardPayment
+          ? VehicleFinancialStatus.PAID
+          : VehicleFinancialStatus.PENDING
         : VehicleFinancialStatus.NOT_APPLICABLE;
 
       let category: { id: string } | null = null;
@@ -291,6 +337,39 @@ export class CreateVehicleOperationUseCase {
         financialStatus = VehicleFinancialStatus.PAID;
       }
 
+      // Cria a compra e as parcelas na mesma transação da manutenção.
+      // Assim, uma falha na fatura também desfaz o registro do veículo.
+      if (isCreditCardPayment && amount && category) {
+        const createCreditCardPurchase = this.createCreditCardPurchase;
+
+        if (!createCreditCardPurchase) {
+          throw new BadRequestException(
+            "A integração com o módulo de cartões não está disponível.",
+          );
+        }
+
+        const purchase = await createCreditCardPurchase.execute(
+          {
+            tenantId,
+            userId,
+            creditCardId: dto.creditCardId!,
+            categoryId: category.id,
+            title: dto.title,
+            totalAmount: amount.toFixed(2),
+            purchaseDate: dto.date,
+            installmentCount: dto.installmentCount ?? 1,
+            description:
+              [dto.description, dto.workshop ? `Oficina: ${dto.workshop}` : undefined]
+                .filter(Boolean)
+                .join(" | ") || undefined,
+          },
+          undefined,
+          tx,
+        );
+
+        creditCardPurchaseId = purchase.id;
+      }
+
       const operation = await tx.vehicleOperation.create({
         data: {
           tenantId,
@@ -306,6 +385,7 @@ export class CreateVehicleOperationUseCase {
           title: dto.title,
           description: dto.description,
           amount,
+          creditCardPurchaseId,
           liters: dto.liters
             ? new Prisma.Decimal(dto.liters)
             : null,

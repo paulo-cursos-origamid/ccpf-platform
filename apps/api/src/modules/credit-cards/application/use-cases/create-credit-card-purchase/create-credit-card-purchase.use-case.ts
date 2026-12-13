@@ -39,6 +39,7 @@ export class CreateCreditCardPurchaseUseCase {
       tx: Prisma.TransactionClient,
       purchaseId: string,
     ) => Promise<void>,
+    transactionClient?: Prisma.TransactionClient,
   ) {
     await ensureTenantCardPurchaseAccess(
       this.tenantMemberRepository,
@@ -84,7 +85,7 @@ export class CreateCreditCardPurchaseUseCase {
 
     const description = input.description?.trim() || null;
 
-    return this.prisma.$transaction(async (tx) => {
+    const createPurchase = async (tx: Prisma.TransactionClient) => {
       const card = await tx.creditCard.findFirst({
         where: {
           id: input.creditCardId,
@@ -368,6 +369,10 @@ export class CreateCreditCardPurchaseUseCase {
           },
         },
       });
-    });
+    };
+
+    return transactionClient
+      ? createPurchase(transactionClient)
+      : this.prisma.$transaction(createPurchase);
   }
 }
