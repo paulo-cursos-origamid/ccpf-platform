@@ -59,8 +59,8 @@ const dateLabel = (value: string) =>
   new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium" }).format(new Date(value));
 
 /** Mantém quilômetros, litros e consumo legíveis sem perder a precisão útil. */
-const numberLabel = (value: number | null, maximumFractionDigits = 1) =>
-  value === null
+const numberLabel = (value: number | null | undefined, maximumFractionDigits = 1) =>
+  value == null || !Number.isFinite(value)
     ? "—"
     : new Intl.NumberFormat("pt-BR", {
         minimumFractionDigits: maximumFractionDigits,
@@ -1048,8 +1048,8 @@ export function VehiclesWorkspace() {
                   <div className={styles.fuelMetricGrid}>
                     <div className={styles.fuelMetric}>
                       <span>Capacidade do tanque</span>
-                      <strong>{fuel.tankCapacityLiters !== null ? `${numberLabel(fuel.tankCapacityLiters, 2)} L` : "Não informada"}</strong>
-                      <small>{fuel.theoreticalFullTankRangeKm !== null ? `Autonomia teórica: ${numberLabel(fuel.theoreticalFullTankRangeKm, 0)} km com tanque cheio` : "Informe a capacidade e aguarde o histórico de consumo para estimar a autonomia teórica."}</small>
+                      <strong>{typeof fuel.tankCapacityLiters === "number" && Number.isFinite(fuel.tankCapacityLiters) && fuel.tankCapacityLiters > 0 ? `${numberLabel(fuel.tankCapacityLiters, 2)} L` : "Não informada"}</strong>
+                      <small>{typeof fuel.theoreticalFullTankRangeKm === "number" && Number.isFinite(fuel.theoreticalFullTankRangeKm) && fuel.theoreticalFullTankRangeKm > 0 ? `Autonomia teórica: ${numberLabel(fuel.theoreticalFullTankRangeKm, 0)} km com tanque cheio` : "Informe a capacidade e aguarde o histórico de consumo para estimar a autonomia teórica."}</small>
                     </div>
 
                     <div className={styles.fuelMetric}>
@@ -1183,8 +1183,8 @@ export function VehiclesWorkspace() {
               <span>Placa <strong>{vehicle.plate}</strong></span>
               <span>Quilometragem <strong>{vehicle.currentOdometer.toLocaleString("pt-BR")} km</strong></span>
               <span>Combustível <strong>{fuelTypeLabels[vehicle.fuelType]}</strong></span>
-              <span>Capacidade do tanque <strong>{vehicle.tankCapacity !== null ? `${numberLabel(Number(vehicle.tankCapacity), 2)} L` : "Não informada"}</strong></span>
-              <span>Autonomia teórica <strong>{fuelConsumptionByVehicle.get(vehicle.id)?.theoreticalFullTankRangeKm != null ? `${numberLabel(fuelConsumptionByVehicle.get(vehicle.id)!.theoreticalFullTankRangeKm, 0)} km` : "Aguardando histórico de consumo"}</strong></span>
+              <span>Capacidade do tanque <strong>{vehicle.tankCapacity != null && Number.isFinite(Number(vehicle.tankCapacity)) && Number(vehicle.tankCapacity) > 0 ? `${numberLabel(Number(vehicle.tankCapacity), 2)} L` : "Não informada"}</strong></span>
+              <span>Autonomia teórica <strong>{typeof fuelConsumptionByVehicle.get(vehicle.id)?.theoreticalFullTankRangeKm === "number" && Number.isFinite(fuelConsumptionByVehicle.get(vehicle.id)!.theoreticalFullTankRangeKm) && fuelConsumptionByVehicle.get(vehicle.id)!.theoreticalFullTankRangeKm > 0 ? `${numberLabel(fuelConsumptionByVehicle.get(vehicle.id)!.theoreticalFullTankRangeKm, 0)} km` : "Aguardando histórico de consumo"}</strong></span>
             </div>
             <div className={styles.vehicleActions}><button type="button" className={styles.secondaryButton} onClick={() => openEditVehicle(vehicle)}>Editar</button>{vehicle.active ? <button type="button" className={styles.archiveButton} onClick={() => void handleArchive(vehicle)}>Arquivar</button> : null}</div>
           </article>)}
