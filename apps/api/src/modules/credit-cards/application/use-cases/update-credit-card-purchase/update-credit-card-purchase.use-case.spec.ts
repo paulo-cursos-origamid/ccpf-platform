@@ -162,6 +162,13 @@ describe('UpdateCreditCardPurchaseUseCase', () => {
   });
 
   it('atualiza o valor total e redistribui as parcelas', async () => {
+    // Mantém a primeira parcela no futuro para representar uma compra ainda editável.
+    const purchase = makePurchase();
+    const futureDueDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    purchase.installments[0].dueDate = futureDueDate;
+    purchase.installments[0].invoice.dueDate = futureDueDate;
+    tx.creditCardPurchase.findFirst.mockResolvedValue(purchase);
+
     const result = await useCase.execute(input);
 
     expect(result).toEqual(

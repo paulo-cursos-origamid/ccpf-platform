@@ -518,6 +518,38 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
             );
           }
 
+          const isCardInvoice = current.sourceType === "CREDIT_CARD_INVOICE";
+
+          // A fatura não pode receber pagamentos, nem parciais, antes do fechamento.
+          // A validação ocorre antes de qualquer efeito financeiro da liquidação.
+          if (isCardInvoice) {
+            if (!current.sourceId) {
+              throw new ConflictException("A obrigação não possui uma fatura de cartão associada.");
+            }
+
+            const invoice = await tx.creditCardInvoice.findFirst({
+              where: {
+                id: current.sourceId,
+                tenantId: current.tenantId,
+              },
+              select: { closingDate: true, status: true },
+            });
+
+            if (!invoice) {
+              throw new NotFoundException("Fatura de cartão não encontrada neste Espaço.");
+            }
+
+            if (invoice.status === "PAID") {
+              throw new ConflictException("Esta fatura já está paga.");
+            }
+
+            if (this.isBeforeInvoiceClosingDate(invoice.closingDate)) {
+              throw new BadRequestException(
+                "A fatura só poderá ser paga a partir da data de fechamento.",
+              );
+            }
+          }
+
           const currentObligation = this.toDomain(current);
 
           try {
@@ -528,7 +560,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
             );
           }
 
-          const isCardInvoice = current.sourceType === 'CREDIT_CARD_INVOICE';
+
           const isVehicleOperation =
             current.sourceType === 'VEHICLE_OPERATION';
 
@@ -900,6 +932,29 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
       }
       throw error;
     }
+  }
+
+  /**
+   * Compara a data civil de fechamento com o dia atual em São Paulo.
+   * closingDate é persistida como meia-noite UTC; usar diretamente o fuso
+   * local deslocaria o dia para a véspera.
+   */
+  private isBeforeInvoiceClosingDate(closingDate: Date): boolean {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Sao_Paulo",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(new Date());
+
+    const year = parts.find((part) => part.type === "year")?.value ?? "";
+    const month = parts.find((part) => part.type === "month")?.value ?? "";
+    const day = parts.find((part) => part.type === "day")?.value ?? "";
+
+    const todayKey = `${year}-${month}-${day}`;
+    const closingDateKey = closingDate.toISOString().slice(0, 10);
+
+    return todayKey < closingDateKey;
   }
 
   private toCreateData(obligation: FinancialObligationEntity) {

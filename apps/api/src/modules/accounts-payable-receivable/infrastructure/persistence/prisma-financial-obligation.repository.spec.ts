@@ -110,6 +110,10 @@ describe('PrismaFinancialObligationRepository', () => {
           .mockImplementation(({ data }) => Promise.resolve({ id: data.id })),
       },
       creditCardInvoice: {
+        findFirst: jest.fn().mockResolvedValue({
+          closingDate: new Date("2000-01-01T00:00:00.000Z"),
+          status: "OPEN",
+        }),
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
       },
       account: {
@@ -519,6 +523,39 @@ describe('PrismaFinancialObligationRepository', () => {
         }),
       }),
     );
+  });
+
+  it("blocks credit card invoice settlement before its closing date without financial side effects", async () => {
+    tx.financialObligation.findFirst.mockResolvedValueOnce(
+      rawObligation({
+        accountId: null,
+        sourceType: "CREDIT_CARD_INVOICE",
+        sourceId: "invoice-1",
+      }),
+    );
+
+    tx.creditCardInvoice.findFirst.mockResolvedValueOnce({
+      closingDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      status: "OPEN",
+    });
+
+    const settlement = createSettlement("50.00", {
+      accountId: "account-2",
+    });
+
+    await expect(
+      repository.settle(cardInvoiceObligation(), { settlement }),
+    ).rejects.toThrow(
+      "A fatura só poderá ser paga a partir da data de fechamento.",
+    );
+
+    expect(tx.account.findFirst).not.toHaveBeenCalled();
+    expect(tx.accountMember.findFirst).not.toHaveBeenCalled();
+    expect(tx.ledgerEntry.create).not.toHaveBeenCalled();
+    expect(tx.account.updateMany).not.toHaveBeenCalled();
+    expect(tx.financialObligationSettlement.create).not.toHaveBeenCalled();
+    expect(tx.financialObligation.updateMany).not.toHaveBeenCalled();
+    expect(tx.creditCardInvoice.updateMany).not.toHaveBeenCalled();
   });
 
   it('pays a credit card invoice through the ledger without creating a transaction', async () => {
