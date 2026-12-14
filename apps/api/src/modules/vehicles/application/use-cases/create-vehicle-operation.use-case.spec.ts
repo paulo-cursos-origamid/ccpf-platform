@@ -15,6 +15,7 @@ describe('CreateVehicleOperationUseCase', () => {
   let prisma: any;
   let tx: any;
   let useCase: CreateVehicleOperationUseCase;
+  let createCreditCardPurchase: { execute: jest.Mock };
 
   const vehicle = {
     id: 'vehicle-1',
@@ -74,20 +75,52 @@ describe('CreateVehicleOperationUseCase', () => {
       $transaction: jest.fn(async (callback) => callback(tx)),
     };
 
-    useCase = new CreateVehicleOperationUseCase(prisma as PrismaService);
+    createCreditCardPurchase = {
+      execute: jest.fn().mockResolvedValue({ id: "purchase-1" }),
+    };
+
+    useCase = new CreateVehicleOperationUseCase(
+      prisma as PrismaService,
+      createCreditCardPurchase as any,
+    );
   });
 
-  it('rejeita cartão de crédito e orienta usar o módulo de Cartões', async () => {
+  it('registra abastecimento no cartão e integra as parcelas sem duplicar a despesa', async () => {
     const dto = {
       ...baseDto(),
       paymentMethod: FinancialPaymentMethod.CREDIT_CARD,
+      creditCardId: 'card-1',
+      installmentCount: 3,
     };
 
-    await expect(
-      useCase.execute('tenant-1', 'user-1', dto as any),
-    ).rejects.toThrow(BadRequestException);
+    await useCase.execute('tenant-1', 'user-1', dto as any);
 
-    expect(prisma.$transaction).not.toHaveBeenCalled();
+    expect(createCreditCardPurchase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tenantId: 'tenant-1',
+        userId: 'user-1',
+        creditCardId: 'card-1',
+        categoryId: 'category-1',
+        title: 'Abastecimento',
+        totalAmount: '200.00',
+        installmentCount: 3,
+      }),
+      undefined,
+      tx,
+    );
+
+    expect(tx.vehicleOperation.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        creditCardPurchaseId: 'purchase-1',
+        financialStatus: 'PAID',
+        transactionId: null,
+      }),
+    });
+
+    expect(tx.financialObligation.create).not.toHaveBeenCalled();
+    expect(tx.transaction.create).not.toHaveBeenCalled();
+    expect(tx.ledgerEntry.create).not.toHaveBeenCalled();
+    expect(tx.account.updateMany).not.toHaveBeenCalled();
   });
 
   it('exige conta e forma de pagamento em conjunto', async () => {

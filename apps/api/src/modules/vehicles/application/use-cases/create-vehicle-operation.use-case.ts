@@ -50,12 +50,6 @@ export class CreateVehicleOperationUseCase {
       hasAccount && hasPaymentMethod && !isCreditCardPayment;
 
     if (isCreditCardPayment) {
-      if (dto.type !== VehicleOperationType.MAINTENANCE) {
-        throw new BadRequestException(
-          "O cartão de crédito está disponível para operações de manutenção.",
-        );
-      }
-
       if (!dto.creditCardId) {
         throw new BadRequestException("Selecione o cartão de crédito.");
       }
@@ -97,7 +91,7 @@ export class CreateVehicleOperationUseCase {
       (!amount || amount.lessThanOrEqualTo(0))
     ) {
       throw new BadRequestException(
-        "Informe um valor maior que zero para a manutenção no cartão.",
+        "Informe um valor maior que zero para pagar a operação com cartão de crédito.",
       );
     }
 
@@ -337,7 +331,7 @@ export class CreateVehicleOperationUseCase {
         financialStatus = VehicleFinancialStatus.PAID;
       }
 
-      // Cria a compra e as parcelas na mesma transação da manutenção.
+      // Registra a compra e suas parcelas no módulo de Cartões, usando a mesma transação da operação do veículo.
       // Assim, uma falha na fatura também desfaz o registro do veículo.
       if (isCreditCardPayment && amount && category) {
         const createCreditCardPurchase = this.createCreditCardPurchase;
@@ -411,7 +405,7 @@ export class CreateVehicleOperationUseCase {
       // Uma operação não paga gera um compromisso no módulo financeiro.
       // A conta fica nula porque será escolhida pelo usuário na liquidação;
       // nenhum lançamento contábil ou alteração de saldo ocorre neste momento.
-      if (amount && !hasImmediatePayment && category) {
+      if (amount && !hasImmediatePayment && category && !isCreditCardPayment) {
         await tx.financialObligation.create({
           data: {
             tenantId,

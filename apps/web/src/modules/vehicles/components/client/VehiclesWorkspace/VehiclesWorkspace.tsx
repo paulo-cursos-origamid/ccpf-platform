@@ -578,12 +578,10 @@ function OperationForm({
                 <option value="CASH">Dinheiro</option>
                 <option value="BANK_SLIP">Boleto</option>
                 <option value="DEBIT_CARD">Cartão de débito</option>
-                {type === "MAINTENANCE" ? (
-                  <option value="CREDIT_CARD">Cartão de crédito</option>
-                ) : null}
+                <option value="CREDIT_CARD">Cartão de crédito</option>
               </Select>
             </label>
-            {paymentMethod === "CREDIT_CARD" && type === "MAINTENANCE" ? <>
+            {paymentMethod === "CREDIT_CARD" ? <>
               <label>Cartão de crédito
                 <Select name="creditCardId" required defaultValue="">
                   <option value="" disabled>Selecione o cartão</option>
