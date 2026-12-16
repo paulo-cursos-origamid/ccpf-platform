@@ -1,6 +1,7 @@
 import { FinancialPaymentMethod, TransactionType } from '@prisma/client';
 import { PrismaService } from '../src/infrastructure/database/prisma.service';
 import { CreateTransactionUseCase } from '../src/modules/transactions/application/create-transaction.use-case';
+import { CreateFinancialTransactionService } from '../src/modules/transactions/application/create-financial-transaction.service';
 
 const prisma = new PrismaService();
 const samples = [
@@ -132,7 +133,10 @@ async function seedDashboardTestData() {
     throw new Error('Categorias de receita e despesa não encontradas.');
   }
 
-  const createTransaction = new CreateTransactionUseCase(prisma);
+  const createTransaction = new CreateTransactionUseCase(
+    prisma,
+    new CreateFinancialTransactionService(),
+  );
   const now = new Date();
   let created = 0;
   let skipped = 0;
@@ -178,7 +182,7 @@ async function seedDashboardTestData() {
       }
 
       await createTransaction.execute({
-      paymentMethod: FinancialPaymentMethod.PIX,
+        paymentMethod: FinancialPaymentMethod.PIX,
         tenantId: tenant.id,
         userId: member.userId,
         accountId: account.id,

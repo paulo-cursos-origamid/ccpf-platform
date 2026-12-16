@@ -1,13 +1,10 @@
 import {
   BadRequestException,
-  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import {
   FinancialPaymentMethod,
-  LedgerEntryType,
-  LedgerReferenceType,
   Prisma,
   TransactionType,
   VehicleFinancialStatus,
@@ -18,7 +15,8 @@ import {
 
 import { PrismaService } from '../../../../infrastructure/database/prisma.service';
 import { runSerializableTransaction } from '../../../transactions/application/run-serializable-transaction';
-import { CreateCreditCardPurchaseUseCase } from "../../../credit-cards/application/use-cases/create-credit-card-purchase/create-credit-card-purchase.use-case";
+import { CreateFinancialTransactionService } from '../../../transactions/application/create-financial-transaction.service';
+import { CreateCreditCardPurchaseUseCase } from '../../../credit-cards/application/use-cases/create-credit-card-purchase/create-credit-card-purchase.use-case';
 import { CreateVehicleOperationDto } from '../../presentation/dto/create-vehicle-operation.dto';
 
 /**
@@ -31,6 +29,7 @@ import { CreateVehicleOperationDto } from '../../presentation/dto/create-vehicle
 export class CreateVehicleOperationUseCase {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly financialTransaction: CreateFinancialTransactionService,
     private readonly createCreditCardPurchase?: CreateCreditCardPurchaseUseCase,
   ) {}
 
@@ -51,12 +50,12 @@ export class CreateVehicleOperationUseCase {
 
     if (isCreditCardPayment) {
       if (!dto.creditCardId) {
-        throw new BadRequestException("Selecione o cartão de crédito.");
+        throw new BadRequestException('Selecione o cartão de crédito.');
       }
 
       if (hasAccount) {
         throw new BadRequestException(
-          "Não informe uma conta de saída ao pagar com cartão de crédito.",
+          'Não informe uma conta de saída ao pagar com cartão de crédito.',
         );
       }
 
@@ -67,387 +66,322 @@ export class CreateVehicleOperationUseCase {
           dto.installmentCount > 48)
       ) {
         throw new BadRequestException(
-          "Informe uma quantidade de parcelas entre 1 e 48.",
+          'Informe uma quantidade de parcelas entre 1 e 48.',
         );
       }
     } else {
       if (dto.creditCardId || dto.installmentCount !== undefined) {
         throw new BadRequestException(
-          "Os dados do cartão só podem ser informados em pagamentos no crédito.",
+          'Os dados do cartão só podem ser informados em pagamentos no crédito.',
         );
       }
 
       if (hasAccount !== hasPaymentMethod) {
         throw new BadRequestException(
-          "Para pagar a operação no cadastro, informe a conta e a forma de pagamento.",
+          'Para pagar a operação no cadastro, informe a conta e a forma de pagamento.',
         );
       }
     }
 
     const amount = this.resolveAmount(dto);
 
-    if (
-      isCreditCardPayment &&
-      (!amount || amount.lessThanOrEqualTo(0))
-    ) {
+    if (isCreditCardPayment && (!amount || amount.lessThanOrEqualTo(0))) {
       throw new BadRequestException(
-        "Informe um valor maior que zero para pagar a operação com cartão de crédito.",
+        'Informe um valor maior que zero para pagar a operação com cartão de crédito.',
       );
     }
 
     if (amount && amount.lessThanOrEqualTo(0)) {
-      throw new BadRequestException('O valor da operação deve ser maior que zero.');
+      throw new BadRequestException(
+        'O valor da operação deve ser maior que zero.',
+      );
     }
 
-    if (
-      dto.type === 'FUELING' &&
-      !dto.liters &&
-      !dto.amount
-    ) {
+    if (dto.type === 'FUELING' && !dto.liters && !dto.amount) {
       throw new BadRequestException(
         'Informe os litros abastecidos ou o valor total.',
       );
     }
 
-    if (
-      dto.type === 'MAINTENANCE' &&
-      !dto.maintenanceType
-    ) {
-      throw new BadRequestException(
-        'Informe a categoria da manutenção.',
-      );
+    if (dto.type === 'MAINTENANCE' && !dto.maintenanceType) {
+      throw new BadRequestException('Informe a categoria da manutenção.');
     }
 
-    if (
-      dto.type === 'EXPENSE' &&
-      !dto.expenseCategory
-    ) {
-      throw new BadRequestException(
-        'Informe a categoria da despesa.',
-      );
+    if (dto.type === 'EXPENSE' && !dto.expenseCategory) {
+      throw new BadRequestException('Informe a categoria da despesa.');
     }
 
-    return runSerializableTransaction(this.prisma, async (tx) => {
-      const vehicle = await tx.vehicle.findFirst({
-        where: {
-          id: dto.vehicleId,
-          tenantId,
-          deletedAt: null,
-          active: true,
-        },
-      });
-
-      if (!vehicle) {
-        throw new NotFoundException(
-          'Veículo não encontrado ou inativo neste Espaço.',
-        );
-      }
-
-      // O combustível registrado deve ser compatível com a configuração do veículo.
-      // FLEX e HYBRID aceitam mais de uma opção; os demais tipos são restritos.
-      if (dto.type === VehicleOperationType.FUELING) {
-        if (!dto.fuelType) {
-          throw new BadRequestException(
-            'Informe o combustível utilizado no abastecimento.',
-          );
-        }
-
-        const compatibleFuelTypes: Record<VehicleFuelType, VehicleFuelType[]> = {
-          FLEX: [VehicleFuelType.GASOLINE, VehicleFuelType.ETHANOL],
-          GASOLINE: [VehicleFuelType.GASOLINE],
-          ETHANOL: [VehicleFuelType.ETHANOL],
-          DIESEL: [VehicleFuelType.DIESEL],
-          GNV: [VehicleFuelType.GNV],
-          ELECTRIC: [VehicleFuelType.ELECTRIC],
-          HYBRID: [
-            VehicleFuelType.GASOLINE,
-            VehicleFuelType.ETHANOL,
-            VehicleFuelType.ELECTRIC,
-          ],
-          OTHER: [
-            VehicleFuelType.GASOLINE,
-            VehicleFuelType.ETHANOL,
-            VehicleFuelType.DIESEL,
-            VehicleFuelType.GNV,
-            VehicleFuelType.ELECTRIC,
-            VehicleFuelType.OTHER,
-          ],
-        };
-
-        if (!compatibleFuelTypes[vehicle.fuelType].includes(dto.fuelType)) {
-          throw new BadRequestException(
-            'O combustível informado não é compatível com o tipo de combustível do veículo.',
-          );
-        }
-      }
-
-      // Registros retroativos são permitidos; o odômetro atual só avança quando
-      // a nova leitura supera o maior valor já registrado no cadastro do veículo.
-      let transactionId: string | null = null;
-      let creditCardPurchaseId: string | null = null;
-      let financialStatus: VehicleFinancialStatus = amount
-        ? isCreditCardPayment
-          ? VehicleFinancialStatus.PAID
-          : VehicleFinancialStatus.PENDING
-        : VehicleFinancialStatus.NOT_APPLICABLE;
-
-      let category: { id: string } | null = null;
-
-      if (amount) {
-        if (!dto.categoryId) {
-          throw new BadRequestException(
-            'Informe a categoria de despesas vinculada ao domínio Veículos.',
-          );
-        }
-
-        if (dto.status === VehicleOperationStatus.CANCELED) {
-          throw new BadRequestException(
-            'Uma operação cancelada não pode gerar uma obrigação financeira.',
-          );
-        }
-
-        category = await tx.category.findFirst({
+    return runSerializableTransaction(
+      this.prisma,
+      async (tx) => {
+        const vehicle = await tx.vehicle.findFirst({
           where: {
-            id: dto.categoryId,
+            id: dto.vehicleId,
             tenantId,
             deletedAt: null,
-            type: TransactionType.EXPENSE,
-            // Mantém compatibilidade com a flag legada e com o vínculo atual de domínio.
-            OR: [
-              { isVehicleCategory: true },
-              { domains: { some: { domain: "VEHICLES" } } },
-            ],
+            active: true,
           },
-          select: { id: true },
         });
 
-        if (!category) {
-          throw new BadRequestException(
-            'Selecione uma categoria de despesas vinculada ao domínio Veículos.',
+        if (!vehicle) {
+          throw new NotFoundException(
+            'Veículo não encontrado ou inativo neste Espaço.',
           );
         }
 
-        if (dto.subCategoryId) {
-          const subCategory = await tx.subCategory.findFirst({
-            where: {
-              id: dto.subCategoryId,
-              categoryId: category.id,
-              deletedAt: null,
-            },
-          });
-
-          if (!subCategory) {
+        // O combustível registrado deve ser compatível com a configuração do veículo.
+        // FLEX e HYBRID aceitam mais de uma opção; os demais tipos são restritos.
+        if (dto.type === VehicleOperationType.FUELING) {
+          if (!dto.fuelType) {
             throw new BadRequestException(
-              'A subcategoria não pertence à categoria selecionada.',
+              'Informe o combustível utilizado no abastecimento.',
+            );
+          }
+
+          const compatibleFuelTypes: Record<
+            VehicleFuelType,
+            VehicleFuelType[]
+          > = {
+            FLEX: [VehicleFuelType.GASOLINE, VehicleFuelType.ETHANOL],
+            GASOLINE: [VehicleFuelType.GASOLINE],
+            ETHANOL: [VehicleFuelType.ETHANOL],
+            DIESEL: [VehicleFuelType.DIESEL],
+            GNV: [VehicleFuelType.GNV],
+            ELECTRIC: [VehicleFuelType.ELECTRIC],
+            HYBRID: [
+              VehicleFuelType.GASOLINE,
+              VehicleFuelType.ETHANOL,
+              VehicleFuelType.ELECTRIC,
+            ],
+            OTHER: [
+              VehicleFuelType.GASOLINE,
+              VehicleFuelType.ETHANOL,
+              VehicleFuelType.DIESEL,
+              VehicleFuelType.GNV,
+              VehicleFuelType.ELECTRIC,
+              VehicleFuelType.OTHER,
+            ],
+          };
+
+          if (!compatibleFuelTypes[vehicle.fuelType].includes(dto.fuelType)) {
+            throw new BadRequestException(
+              'O combustível informado não é compatível com o tipo de combustível do veículo.',
             );
           }
         }
-      } else if (
-        dto.categoryId ||
-        dto.subCategoryId ||
-        hasImmediatePayment
-      ) {
-        throw new BadRequestException(
-          'Informe um valor para classificar ou lançar financeiramente a operação.',
-        );
-      }
 
-      if (hasImmediatePayment && amount && category) {
-        const account = await tx.account.findFirst({
-          where: {
-            id: dto.accountId,
-            tenantId,
-            archivedAt: null,
-          },
-        });
+        // Registros retroativos são permitidos; o odômetro atual só avança quando
+        // a nova leitura supera o maior valor já registrado no cadastro do veículo.
+        let transactionId: string | null = null;
+        let creditCardPurchaseId: string | null = null;
+        let financialStatus: VehicleFinancialStatus = amount
+          ? isCreditCardPayment
+            ? VehicleFinancialStatus.PAID
+            : VehicleFinancialStatus.PENDING
+          : VehicleFinancialStatus.NOT_APPLICABLE;
 
-        if (!account) {
-          throw new NotFoundException(
-            'Conta financeira não encontrada ou arquivada neste Espaço.',
+        let category: { id: string } | null = null;
+
+        if (amount) {
+          if (!dto.categoryId) {
+            throw new BadRequestException(
+              'Informe a categoria de despesas vinculada ao domínio Veículos.',
+            );
+          }
+
+          if (dto.status === VehicleOperationStatus.CANCELED) {
+            throw new BadRequestException(
+              'Uma operação cancelada não pode gerar uma obrigação financeira.',
+            );
+          }
+
+          category = await tx.category.findFirst({
+            where: {
+              id: dto.categoryId,
+              tenantId,
+              deletedAt: null,
+              type: TransactionType.EXPENSE,
+              // Mantém compatibilidade com a flag legada e com o vínculo atual de domínio.
+              OR: [
+                { isVehicleCategory: true },
+                { domains: { some: { domain: 'VEHICLES' } } },
+              ],
+            },
+            select: { id: true },
+          });
+
+          if (!category) {
+            throw new BadRequestException(
+              'Selecione uma categoria de despesas vinculada ao domínio Veículos.',
+            );
+          }
+
+          if (dto.subCategoryId) {
+            const subCategory = await tx.subCategory.findFirst({
+              where: {
+                id: dto.subCategoryId,
+                categoryId: category.id,
+                deletedAt: null,
+              },
+            });
+
+            if (!subCategory) {
+              throw new BadRequestException(
+                'A subcategoria não pertence à categoria selecionada.',
+              );
+            }
+          }
+        } else if (dto.categoryId || dto.subCategoryId || hasImmediatePayment) {
+          throw new BadRequestException(
+            'Informe um valor para classificar ou lançar financeiramente a operação.',
           );
         }
 
-        const membership = await tx.accountMember.findFirst({
-          where: {
-            accountId: account.id,
-            userId,
-            status: 'ACTIVE',
-          },
-        });
-
-        if (!membership) {
-          throw new ForbiddenException(
-            'Você não possui acesso ativo à conta financeira selecionada.',
-          );
-        }
-
-        const transaction = await tx.transaction.create({
-          data: {
+        if (hasImmediatePayment && amount && category) {
+          // O serviço compartilhado centraliza os efeitos financeiros.
+          // A transação Prisma recebida mantém o lançamento atômico à operação do veículo.
+          const transaction = await this.financialTransaction.execute(tx, {
             tenantId,
             userId,
-            accountId: account.id,
+            accountId: dto.accountId!,
             categoryId: category.id,
             subCategoryId: dto.subCategoryId,
             title: dto.title,
             amount,
             type: TransactionType.EXPENSE,
-            paymentMethod: dto.paymentMethod,
+            paymentMethod: dto.paymentMethod!,
             date: new Date(dto.date),
             description: dto.description,
-          },
-        });
+            ledgerDescription: dto.title,
+          });
 
-        await tx.ledgerEntry.create({
-          data: {
-            tenantId,
-            userId,
-            accountId: account.id,
-            type: LedgerEntryType.DEBIT,
-            amount,
-            description: dto.title,
-            referenceId: transaction.id,
-            referenceType: LedgerReferenceType.TRANSACTION,
-          },
-        });
-
-        const accountUpdate = await tx.account.updateMany({
-          where: {
-            id: account.id,
-            tenantId,
-            archivedAt: null,
-          },
-          data: {
-            balance: { decrement: amount },
-          },
-        });
-
-        if (accountUpdate.count !== 1) {
-          throw new NotFoundException(
-            'Não foi possível atualizar o saldo da conta selecionada.',
-          );
+          transactionId = transaction.id;
+          financialStatus = VehicleFinancialStatus.PAID;
         }
 
-        transactionId = transaction.id;
-        financialStatus = VehicleFinancialStatus.PAID;
-      }
+        // Registra a compra e suas parcelas no módulo de Cartões, usando a mesma transação da operação do veículo.
+        // Assim, uma falha na fatura também desfaz o registro do veículo.
+        if (isCreditCardPayment && amount && category) {
+          const createCreditCardPurchase = this.createCreditCardPurchase;
 
-      // Registra a compra e suas parcelas no módulo de Cartões, usando a mesma transação da operação do veículo.
-      // Assim, uma falha na fatura também desfaz o registro do veículo.
-      if (isCreditCardPayment && amount && category) {
-        const createCreditCardPurchase = this.createCreditCardPurchase;
+          if (!createCreditCardPurchase) {
+            throw new BadRequestException(
+              'A integração com o módulo de cartões não está disponível.',
+            );
+          }
 
-        if (!createCreditCardPurchase) {
-          throw new BadRequestException(
-            "A integração com o módulo de cartões não está disponível.",
+          const purchase = await createCreditCardPurchase.execute(
+            {
+              tenantId,
+              userId,
+              creditCardId: dto.creditCardId!,
+              categoryId: category.id,
+              title: dto.title,
+              totalAmount: amount.toFixed(2),
+              purchaseDate: dto.date,
+              installmentCount: dto.installmentCount ?? 1,
+              description:
+                [
+                  dto.description,
+                  dto.workshop ? `Oficina: ${dto.workshop}` : undefined,
+                ]
+                  .filter(Boolean)
+                  .join(' | ') || undefined,
+            },
+            undefined,
+            tx,
           );
+
+          creditCardPurchaseId = purchase.id;
         }
 
-        const purchase = await createCreditCardPurchase.execute(
-          {
-            tenantId,
-            userId,
-            creditCardId: dto.creditCardId!,
-            categoryId: category.id,
-            title: dto.title,
-            totalAmount: amount.toFixed(2),
-            purchaseDate: dto.date,
-            installmentCount: dto.installmentCount ?? 1,
-            description:
-              [dto.description, dto.workshop ? `Oficina: ${dto.workshop}` : undefined]
-                .filter(Boolean)
-                .join(" | ") || undefined,
-          },
-          undefined,
-          tx,
-        );
-
-        creditCardPurchaseId = purchase.id;
-      }
-
-      const operation = await tx.vehicleOperation.create({
-        data: {
-          tenantId,
-          userId,
-          vehicleId: vehicle.id,
-          type: dto.type,
-          fuelType:
-            dto.type === VehicleOperationType.FUELING ? dto.fuelType! : null,
-          status: dto.status ?? VehicleOperationStatus.COMPLETED,
-          financialStatus,
-          date: new Date(dto.date),
-          odometer: dto.odometer,
-          title: dto.title,
-          description: dto.description,
-          amount,
-          creditCardPurchaseId,
-          liters: dto.liters
-            ? new Prisma.Decimal(dto.liters)
-            : null,
-          pricePerLiter: this.resolvePricePerLiter(dto),
-          fullTank: dto.fullTank,
-          station: dto.station,
-          maintenanceType: dto.maintenanceType,
-          workshop: dto.workshop,
-          partsCost: dto.partsCost,
-          laborCost: dto.laborCost,
-          nextMaintenanceDate: dto.nextMaintenanceDate
-            ? new Date(dto.nextMaintenanceDate)
-            : null,
-          nextMaintenanceOdometer: dto.nextMaintenanceOdometer,
-          warrantyUntil: dto.warrantyUntil
-            ? new Date(dto.warrantyUntil)
-            : null,
-          expenseCategory: dto.expenseCategory,
-          transactionId,
-        },
-      });
-
-      // Uma operação não paga gera um compromisso no módulo financeiro.
-      // A conta fica nula porque será escolhida pelo usuário na liquidação;
-      // nenhum lançamento contábil ou alteração de saldo ocorre neste momento.
-      if (amount && !hasImmediatePayment && category && !isCreditCardPayment) {
-        await tx.financialObligation.create({
+        const operation = await tx.vehicleOperation.create({
           data: {
             tenantId,
             userId,
-            accountId: null,
-            categoryId: category.id,
-            subCategoryId: dto.subCategoryId ?? null,
-            sourceType: 'VEHICLE_OPERATION',
-            sourceId: operation.id,
-            type: 'PAYABLE',
-            status: 'PENDING',
+            vehicleId: vehicle.id,
+            type: dto.type,
+            fuelType:
+              dto.type === VehicleOperationType.FUELING ? dto.fuelType! : null,
+            status: dto.status ?? VehicleOperationStatus.COMPLETED,
+            financialStatus,
+            date: new Date(dto.date),
+            odometer: dto.odometer,
             title: dto.title,
-            amount,
-            dueDate: new Date(dto.dueDate ?? dto.date),
             description: dto.description,
+            amount,
+            creditCardPurchaseId,
+            liters: dto.liters ? new Prisma.Decimal(dto.liters) : null,
+            pricePerLiter: this.resolvePricePerLiter(dto),
+            fullTank: dto.fullTank,
+            station: dto.station,
+            maintenanceType: dto.maintenanceType,
+            workshop: dto.workshop,
+            partsCost: dto.partsCost,
+            laborCost: dto.laborCost,
+            nextMaintenanceDate: dto.nextMaintenanceDate
+              ? new Date(dto.nextMaintenanceDate)
+              : null,
+            nextMaintenanceOdometer: dto.nextMaintenanceOdometer,
+            warrantyUntil: dto.warrantyUntil
+              ? new Date(dto.warrantyUntil)
+              : null,
+            expenseCategory: dto.expenseCategory,
+            transactionId,
           },
         });
-      }
 
-      // A quilometragem geral nunca retrocede por causa de um registro histórico.
-      if (
-        dto.odometer !== undefined &&
-        dto.odometer > vehicle.currentOdometer
-      ) {
-        await tx.vehicle.updateMany({
-          where: {
-            id: vehicle.id,
-            tenantId,
-            currentOdometer: { lte: dto.odometer },
-          },
-          data: { currentOdometer: dto.odometer },
-        });
-      }
+        // Uma operação não paga gera um compromisso no módulo financeiro.
+        // A conta fica nula porque será escolhida pelo usuário na liquidação;
+        // nenhum lançamento contábil ou alteração de saldo ocorre neste momento.
+        if (
+          amount &&
+          !hasImmediatePayment &&
+          category &&
+          !isCreditCardPayment
+        ) {
+          await tx.financialObligation.create({
+            data: {
+              tenantId,
+              userId,
+              accountId: null,
+              categoryId: category.id,
+              subCategoryId: dto.subCategoryId ?? null,
+              sourceType: 'VEHICLE_OPERATION',
+              sourceId: operation.id,
+              type: 'PAYABLE',
+              status: 'PENDING',
+              title: dto.title,
+              amount,
+              dueDate: new Date(dto.dueDate ?? dto.date),
+              description: dto.description,
+            },
+          });
+        }
 
-      return operation;
-    }, 'Não foi possível registrar a operação do veículo devido a um conflito financeiro.');
+        // A quilometragem geral nunca retrocede por causa de um registro histórico.
+        if (
+          dto.odometer !== undefined &&
+          dto.odometer > vehicle.currentOdometer
+        ) {
+          await tx.vehicle.updateMany({
+            where: {
+              id: vehicle.id,
+              tenantId,
+              currentOdometer: { lte: dto.odometer },
+            },
+            data: { currentOdometer: dto.odometer },
+          });
+        }
+
+        return operation;
+      },
+      'Não foi possível registrar a operação do veículo devido a um conflito financeiro.',
+    );
   }
 
   /** Calcula o total a partir dos dados do abastecimento ou da manutenção, quando necessário. */
-  private resolveAmount(
-    dto: CreateVehicleOperationDto,
-  ): Prisma.Decimal | null {
+  private resolveAmount(dto: CreateVehicleOperationDto): Prisma.Decimal | null {
     if (dto.amount !== undefined) {
       return new Prisma.Decimal(dto.amount);
     }

@@ -3,7 +3,8 @@ import { Module } from '@nestjs/common';
 import { PrismaModule } from '../../infrastructure/database/prisma.module';
 import { TenantModule } from '../tenant/tenant.module';
 import { BillingModule } from '../billing/billing.module';
-import { CreditCardsModule } from "../credit-cards/credit-cards.module";
+import { TransactionsModule } from '../transactions/transactions.module';
+import { CreditCardsModule } from '../credit-cards/credit-cards.module';
 
 import { ManageVehiclesUseCase } from './application/use-cases/manage-vehicles.use-case';
 import { CreateVehicleOperationUseCase } from './application/use-cases/create-vehicle-operation.use-case';
@@ -19,7 +20,13 @@ import { VehiclesController } from './presentation/controllers/vehicles.controll
  * Os casos de uso concentram as regras de cadastro, operações e indicadores.
  */
 @Module({
-  imports: [PrismaModule, TenantModule, BillingModule, CreditCardsModule],
+  imports: [
+    PrismaModule,
+    TenantModule,
+    BillingModule,
+    CreditCardsModule,
+    TransactionsModule,
+  ],
   controllers: [VehiclesController],
   providers: [
     ManageVehiclesUseCase,

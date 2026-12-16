@@ -10,6 +10,7 @@ import {
   TransactionType,
 } from '@prisma/client';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
+import { CreateFinancialTransactionService } from './create-financial-transaction.service';
 import {
   CreateTransactionInput,
   CreateTransactionUseCase,
@@ -29,7 +30,7 @@ describe('CreateTransactionUseCase', () => {
   };
 
   const input: CreateTransactionInput = {
-  paymentMethod: FinancialPaymentMethod.PIX,
+    paymentMethod: FinancialPaymentMethod.PIX,
     tenantId: 'tenant-1',
     userId: 'user-1',
     accountId: 'account-1',
@@ -77,6 +78,7 @@ describe('CreateTransactionUseCase', () => {
 
     useCase = new CreateTransactionUseCase(
       prisma as unknown as PrismaService,
+      new CreateFinancialTransactionService(),
     );
   });
 
@@ -180,13 +182,13 @@ describe('CreateTransactionUseCase', () => {
   });
 
   it('rejeita valores inválidos sem iniciar a transação', async () => {
-    await expect(
-      useCase.execute({ ...input, amount: '0' }),
-    ).rejects.toThrow(BadRequestException);
+    await expect(useCase.execute({ ...input, amount: '0' })).rejects.toThrow(
+      BadRequestException,
+    );
 
-    await expect(
-      useCase.execute({ ...input, amount: '-10' }),
-    ).rejects.toThrow(BadRequestException);
+    await expect(useCase.execute({ ...input, amount: '-10' })).rejects.toThrow(
+      BadRequestException,
+    );
 
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
@@ -202,9 +204,7 @@ describe('CreateTransactionUseCase', () => {
   it('rejeita usuário sem vínculo ativo com a conta', async () => {
     tx.accountMember.findFirst.mockResolvedValue(null);
 
-    await expect(useCase.execute(input)).rejects.toThrow(
-      ForbiddenException,
-    );
+    await expect(useCase.execute(input)).rejects.toThrow(ForbiddenException);
 
     expect(tx.transaction.create).not.toHaveBeenCalled();
     expect(tx.ledgerEntry.create).not.toHaveBeenCalled();
@@ -223,9 +223,7 @@ describe('CreateTransactionUseCase', () => {
       type: TransactionType.EXPENSE,
     });
 
-    await expect(useCase.execute(input)).rejects.toThrow(
-      BadRequestException,
-    );
+    await expect(useCase.execute(input)).rejects.toThrow(BadRequestException);
 
     expect(tx.transaction.create).not.toHaveBeenCalled();
   });
