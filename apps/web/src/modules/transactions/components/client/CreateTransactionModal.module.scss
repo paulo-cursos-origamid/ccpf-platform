@@ -294,3 +294,22 @@
   }
 
 }
+
+
+/* Diferencia visualmente entradas sem alterar a identidade das despesas. */
+.income {
+  .sectionHeading > span {
+    border-color: rgba(var(--success-rgb), 0.28);
+    background: var(--success-soft);
+    color: var(--text-success);
+  }
+
+  .preview {
+    border-color: rgba(var(--success-rgb), 0.3);
+    background: var(--success-soft);
+  }
+
+  .previewHeader > strong {
+    color: var(--text-success);
+  }
+}

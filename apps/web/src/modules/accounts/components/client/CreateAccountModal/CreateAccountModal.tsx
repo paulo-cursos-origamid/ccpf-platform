@@ -3,7 +3,16 @@
 import { useState } from "react";
 
 import { CircleDollarSign, Coins, WalletCards } from "@/components/icons";
-import { Button, CurrencyInput, Field, Input, Select } from "@/components/ui/forms";
+import {
+  Button,
+  CurrencyInput,
+  Field,
+  FormActions,
+  FormGrid,
+  FormSection,
+  Input,
+  Select,
+} from "@/components/ui/forms";
 import { Modal } from "@/components/ui/overlay/Modal";
 
 import { useCreateAccount } from "@/modules/accounts/hooks";
@@ -101,76 +110,82 @@ export function CreateAccountModal({
       closeOnOverlayClick={!loading}
     >
       <form className={styles.form} onSubmit={handleSubmit}>
-        <p className={styles.description}>
-          Cadastre uma nova conta financeira.
-        </p>
-
-        <Field label="Nome" htmlFor="account-name" required>
-          <Input
-            id="account-name"
-            type="text"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder="Ex.: Conta principal"
-            disabled={loading}
-            autoFocus
-            leftIcon={<WalletCards size={18} strokeWidth={1.8} />}
-          />
-        </Field>
-
-        <Field label="Tipo" htmlFor="account-type" required>
-          <Select
-            id="account-type"
-            value={type}
-            onChange={(event) => setType(event.target.value as AccountType)}
-            disabled={loading}
-          >
-            {ACCOUNT_TYPE_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </Select>
-        </Field>
-
-        <div className={styles.row}>
-          <Field
-            label="Moeda"
-            htmlFor="account-currency"
-            required
-            className={styles.field}
-          >
+        <FormSection
+          number={1}
+          title="Identificação"
+          description="Defina como esta conta será identificada no financeiro."
+        >
+          <Field label="Nome" htmlFor="account-name" required>
             <Input
-              id="account-currency"
+              id="account-name"
               type="text"
-              value={currency}
-              onChange={(event) =>
-                setCurrency(event.target.value.toUpperCase())
-              }
-              placeholder="BRL"
-              maxLength={3}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="Ex.: Conta principal"
               disabled={loading}
-              leftIcon={<Coins size={18} strokeWidth={1.8} />}
+              autoFocus
+              leftIcon={<WalletCards size={18} strokeWidth={1.8} />}
             />
           </Field>
 
-          <Field
-            label="Saldo inicial"
-            htmlFor="account-initial-balance"
-            required
-            className={styles.field}
-          >
-            <CurrencyInput
-              id="account-initial-balance"
-              value={initialBalance}
-              onChange={setInitialBalance}
-              currency={currency.trim().toUpperCase()}
-              placeholder="R$ 0,00"
+          <Field label="Tipo" htmlFor="account-type" required>
+            <Select
+              id="account-type"
+              value={type}
+              onChange={(event) => setType(event.target.value as AccountType)}
               disabled={loading}
-              leftIcon={<CircleDollarSign size={18} strokeWidth={1.8} />}
-            />
+            >
+              {ACCOUNT_TYPE_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
           </Field>
-        </div>
+        </FormSection>
+
+        <FormSection
+          number={2}
+          title="Configuração financeira"
+          description="Informe a moeda e o saldo existente no momento do cadastro."
+        >
+          <FormGrid columns={2}>
+            <Field
+              label="Moeda"
+              htmlFor="account-currency"
+              required
+            >
+              <Input
+                id="account-currency"
+                type="text"
+                value={currency}
+                onChange={(event) =>
+                  setCurrency(event.target.value.toUpperCase())
+                }
+                placeholder="BRL"
+                maxLength={3}
+                disabled={loading}
+                leftIcon={<Coins size={18} strokeWidth={1.8} />}
+              />
+            </Field>
+
+            <Field
+              label="Saldo inicial"
+              htmlFor="account-initial-balance"
+              required
+            >
+              <CurrencyInput
+                id="account-initial-balance"
+                value={initialBalance}
+                onChange={setInitialBalance}
+                currency={currency.trim().toUpperCase()}
+                placeholder="R$ 0,00"
+                disabled={loading}
+                leftIcon={<CircleDollarSign size={18} strokeWidth={1.8} />}
+              />
+            </Field>
+          </FormGrid>
+        </FormSection>
 
         {error && (
           <div className={styles.error} role="alert">
@@ -178,7 +193,7 @@ export function CreateAccountModal({
           </div>
         )}
 
-        <div className={styles.actions}>
+        <FormActions>
           <Button
             type="button"
             variant="secondary"
@@ -191,7 +206,7 @@ export function CreateAccountModal({
           <Button type="submit" loading={loading} disabled={loading}>
             Criar conta
           </Button>
-        </div>
+        </FormActions>
       </form>
     </Modal>
   );

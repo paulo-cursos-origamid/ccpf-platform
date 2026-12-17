@@ -316,13 +316,17 @@ export function CreateTransactionModal({
       title={type === "INCOME" ? "Nova receita" : "Nova despesa"}
       closeOnOverlayClick={!loading}
     >
-      <form className={styles.form} onSubmit={handleSubmit}>
+      <form className={`${styles.form} ${type === "INCOME" ? styles.income : ""}`} onSubmit={handleSubmit}>
         <section className={styles.section}>
           <div className={styles.sectionHeading}>
             <span>01</span>
             <div>
-              <h3>Dados da movimentação</h3>
-              <p>Identifique a despesa e escolha como deseja registrá-la.</p>
+              <h3>{type === "INCOME" ? "Dados do recebimento" : "Dados da despesa"}</h3>
+              <p>
+                {type === "INCOME"
+                  ? "Registre a entrada de dinheiro e identifique sua origem."
+                  : "Identifique a despesa e escolha como deseja registrá-la."}
+              </p>
             </div>
           </div>
 
@@ -350,7 +354,11 @@ export function CreateTransactionModal({
           <Field
             label="Descrição"
             htmlFor="transaction-title"
-            helperText="Informe o nome que facilitará a identificação desta movimentação."
+            helperText={
+              type === "INCOME"
+                ? "Informe a origem do dinheiro, como salário, serviço ou venda."
+                : "Informe o que foi comprado ou qual despesa foi realizada."
+            }
             required
           >
             <Input
@@ -358,7 +366,7 @@ export function CreateTransactionModal({
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               maxLength={160}
-              placeholder="Ex.: Compra no mercado"
+              placeholder={type === "INCOME" ? "Ex.: Salário mensal" : "Ex.: Compra no mercado"}
               disabled={loading}
               required
             />
@@ -460,13 +468,17 @@ export function CreateTransactionModal({
           <div className={styles.sectionHeading}>
             <span>02</span>
             <div>
-              <h3>Pagamento e planejamento</h3>
-              <p>Configure a conta, a forma de pagamento ou as condições da despesa.</p>
+              <h3>{type === "INCOME" ? "Destino do recebimento" : "Pagamento e planejamento"}</h3>
+              <p>
+                {type === "INCOME"
+                  ? "Escolha a conta que receberá o dinheiro e como ele foi recebido."
+                  : "Configure a conta, a forma de pagamento ou as condições da despesa."}
+              </p>
             </div>
           </div>
 
           {usesBankAccount && (
-            <Field label="Conta financeira" htmlFor="transaction-account" required>
+            <Field label={type === "INCOME" ? "Conta de destino" : "Conta de pagamento"} htmlFor="transaction-account" required>
               <Select
                 id="transaction-account"
                 value={accountId}
@@ -668,12 +680,16 @@ export function CreateTransactionModal({
           <div className={styles.sectionHeading}>
             <span>03</span>
             <div>
-              <h3>Classificação</h3>
-              <p>Organize a movimentação para facilitar consultas e relatórios.</p>
+              <h3>{type === "INCOME" ? "Classificação da receita" : "Classificação da despesa"}</h3>
+              <p>
+                {type === "INCOME"
+                  ? "Classifique a origem da receita para facilitar o acompanhamento."
+                  : "Organize as despesas para facilitar consultas e relatórios."}
+              </p>
             </div>
           </div>
 
-          <Field label="Categoria" htmlFor="transaction-category" required>
+          <Field label={type === "INCOME" ? "Categoria da receita" : "Categoria da despesa"} htmlFor="transaction-category" required>
             <Select
               id="transaction-category"
               value={categoryId}
@@ -713,13 +729,17 @@ export function CreateTransactionModal({
           <div className={styles.sectionHeading}>
             <span>04</span>
             <div>
-              <h3>Informações adicionais</h3>
-              <p>Inclua observações que ajudem a identificar esta movimentação.</p>
+              <h3>{type === "INCOME" ? "Detalhes do recebimento" : "Informações adicionais"}</h3>
+              <p>
+                {type === "INCOME"
+                  ? "Adicione informações sobre a origem ou referência do recebimento."
+                  : "Inclua observações que ajudem a identificar esta movimentação."}
+              </p>
             </div>
           </div>
 
           <Field
-            label="Observações"
+            label={type === "INCOME" ? "Detalhes ou observações" : "Observações"}
             htmlFor="transaction-description"
             helperText="Campo opcional."
           >
@@ -729,7 +749,7 @@ export function CreateTransactionModal({
               onChange={(event) => setDescription(event.target.value)}
               maxLength={2000}
               rows={3}
-              placeholder="Referências, detalhes da compra ou outras informações."
+              placeholder={type === "INCOME" ? "Ex.: Referência do pagamento ou origem da receita." : "Referências, detalhes da compra ou outras informações."}
               disabled={loading}
             />
           </Field>
@@ -739,7 +759,7 @@ export function CreateTransactionModal({
           <div className={styles.previewHeader}>
             <div>
               <span>RESUMO</span>
-              <h3>Confira os dados</h3>
+              <h3>{type === "INCOME" ? "Confira sua receita" : "Confira sua despesa"}</h3>
             </div>
             <strong>
               {new Intl.NumberFormat("pt-BR", {
@@ -771,7 +791,7 @@ export function CreateTransactionModal({
                 : "Não informada"}
             </span>
             <span>
-              <strong>Conta ou cartão</strong>
+              <strong>{type === "INCOME" ? "Conta de destino" : "Conta ou cartão"}</strong>
               {usesBankAccount
                 ? accounts.find((account) => account.id === accountId)?.name ??
                   "Não selecionada"
@@ -779,13 +799,13 @@ export function CreateTransactionModal({
                   "Não selecionado"}
             </span>
             <span>
-              <strong>Categoria</strong>
+              <strong>{type === "INCOME" ? "Categoria da receita" : "Categoria da despesa"}</strong>
               {categories.find((category) => category.id === categoryId)?.name ??
                 "Não selecionada"}
             </span>
             {showPaymentMethod && (
               <span>
-                <strong>Forma de pagamento</strong>
+                <strong>{type === "INCOME" ? "Forma de recebimento" : "Forma de pagamento"}</strong>
                 {paymentMethod === "CASH"
                   ? "Dinheiro"
                   : paymentMethod === "PIX"
