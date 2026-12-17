@@ -1,5 +1,6 @@
 import { api } from "@/lib/api/client";
 import type { FinancialHistoryItem } from "../types/financial-history";
+import type { CategoryDomain } from "@/modules/categories/types";
 import type { PaymentMethodsSummary } from "../types/payment-method-summary";
 import type {
   CreateTransactionInput,
@@ -19,10 +20,11 @@ class TransactionsService {
     return api.get<FinancialHistoryItem[]>("/transactions/history");
   }
 
-  list(type?: TransactionType, month?: string) {
+  list(type?: TransactionType, month?: string, domain?: CategoryDomain) {
     const params = new URLSearchParams();
     if (type) params.set("type", type);
     if (month) params.set("month", month);
+    if (domain) params.set("domain", domain);
 
     const query = params.toString();
     return api.get<Transaction[]>(`/transactions${query ? `?${query}` : ""}`);

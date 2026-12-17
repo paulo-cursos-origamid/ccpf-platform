@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTenantStore } from "@/modules/tenant/stores";
 
 import { categoriesService } from "../../services/categories.service";
-import type { Category, CategoryType } from "../../types";
+import type { Category, CategoryDomain, CategoryType } from "../../types";
 
 interface UseCategoriesState {
   categories: Category[];
@@ -13,7 +13,7 @@ interface UseCategoriesState {
   error: unknown;
 }
 
-export function useCategories(type?: CategoryType) {
+export function useCategories(type?: CategoryType, domain?: CategoryDomain) {
   const activeTenantId = useTenantStore((state) => state.activeTenantId);
 
   const [state, setState] = useState<UseCategoriesState>({
@@ -35,7 +35,7 @@ export function useCategories(type?: CategoryType) {
     }));
 
     try {
-      const categories = await categoriesService.list(type);
+      const categories = await categoriesService.list(type, domain);
 
       setState({
         categories,
@@ -53,7 +53,7 @@ export function useCategories(type?: CategoryType) {
 
       throw error;
     }
-  }, [activeTenantId, type]);
+  }, [activeTenantId, type, domain]);
 
   useEffect(() => {
     let cancelled = false;
@@ -71,7 +71,7 @@ export function useCategories(type?: CategoryType) {
       }));
 
       try {
-        const categories = await categoriesService.list(type);
+        const categories = await categoriesService.list(type, domain);
 
         if (cancelled) return;
 
@@ -96,7 +96,7 @@ export function useCategories(type?: CategoryType) {
     return () => {
       cancelled = true;
     };
-  }, [activeTenantId, type]);
+  }, [activeTenantId, type, domain]);
 
   return {
     categories: state.categories,

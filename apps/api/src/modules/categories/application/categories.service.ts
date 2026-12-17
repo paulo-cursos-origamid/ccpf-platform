@@ -23,8 +23,8 @@ export class CategoriesService {
   ) {}
 
   /** Executa a operação list sobre o contexto informado. */
-  list(tenantId: string, type?: CategoryType) {
-    return this.repository.list(tenantId, type);
+  list(tenantId: string, type?: CategoryType, domain?: CategoryDomain) {
+    return this.repository.list(tenantId, type, domain);
   }
 
   /** Executa a operação get sobre o contexto informado. */
@@ -320,7 +320,10 @@ export class CategoriesService {
 
     if (input.domains !== undefined) {
       data.domains = [...new Set(input.domains)];
-    } else if (creating && domainFlagFields.some((field) => input[field] !== undefined)) {
+    } else if (
+      creating &&
+      domainFlagFields.some((field) => input[field] !== undefined)
+    ) {
       const domainByFlag = {
         isDomesticCategory: CategoryDomain.DOMESTIC,
         isHealthCategory: CategoryDomain.HEALTH,

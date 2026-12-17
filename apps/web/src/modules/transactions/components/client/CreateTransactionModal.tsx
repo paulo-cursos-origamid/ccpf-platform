@@ -6,7 +6,7 @@ import { Modal } from "@/components/ui/overlay/Modal";
 import { useAccounts } from "@/modules/accounts/hooks";
 import { useCategories } from "@/modules/categories/hooks";
 import { categoriesService } from "@/modules/categories/services/categories.service";
-import type { SubCategory } from "@/modules/categories/types";
+import type { CategoryDomain, SubCategory } from "@/modules/categories/types";
 import { useCreditCards } from "@/modules/credit-cards/hooks";
 import { creditCardsService } from "@/modules/credit-cards/services";
 import { recurringBillsService } from "@/modules/recurring-bills/services/recurring-bills.service";
@@ -28,6 +28,7 @@ interface Props {
   onClose: () => void;
   onCreated: (transaction: Transaction) => void;
   initialType?: TransactionType;
+  categoryDomain?: CategoryDomain;
 }
 
 export function CreateTransactionModal({
@@ -35,8 +36,11 @@ export function CreateTransactionModal({
   onClose,
   onCreated,
   initialType = "EXPENSE",
+  categoryDomain,
 }: Props) {
-  const [type, setType] = useState<TransactionType>(initialType);
+  const [type, setType] = useState<TransactionType>(
+    categoryDomain === "DOMESTIC" ? "EXPENSE" : initialType,
+  );
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState<number | null>(null);
   const [accountId, setAccountId] = useState("");
@@ -65,7 +69,7 @@ export function CreateTransactionModal({
   const [error, setError] = useState("");
 
   const { accounts } = useAccounts();
-  const { categories } = useCategories(type);
+  const { categories } = useCategories(type, categoryDomain);
   const { cards: creditCards, loading: creditCardsLoading } = useCreditCards();
   const activeCreditCards = creditCards.filter(
     (card) => card.status === "ACTIVE",
@@ -108,13 +112,13 @@ export function CreateTransactionModal({
 
   useEffect(() => {
     if (!open) return;
-    setType(initialType);
+    setType(categoryDomain === "DOMESTIC" ? "EXPENSE" : initialType);
     setExpenseRegistration("COMMON");
     setInstallmentMethod("BANK_ACCOUNT");
     setFirstDueDate(new Date().toISOString().slice(0, 10));
     setInstallmentCount("2");
     setCreditCardId("");
-  }, [open, initialType]);
+  }, [open, initialType, categoryDomain]);
 
   useEffect(() => {
     let cancelled = false;
@@ -257,7 +261,12 @@ export function CreateTransactionModal({
           categoryId,
           ...(subCategoryId ? { subCategoryId } : {}),
           ...(description.trim() ? { description: description.trim() } : {}),
+          ...(categoryDomain ? { categoryDomain } : {}),
         });
+
+        // Atualiza as telas que dependem das movimentações financeiras.
+        window.dispatchEvent(new Event("ccpf:financial-data-changed"));
+
         setTitle("");
         setAmount(null);
         setDescription("");
@@ -308,363 +317,514 @@ export function CreateTransactionModal({
       closeOnOverlayClick={!loading}
     >
       <form className={styles.form} onSubmit={handleSubmit}>
-        <Field label="Tipo" htmlFor="transaction-type" required>
-          <Select
-            id="transaction-type"
-            value={type}
-            onChange={(event) => {
-              const nextType = event.target.value as TransactionType;
-              setType(nextType);
-              setCategoryId("");
-              setSubCategoryId("");
-              setSubCategories([]);
-              if (nextType === "INCOME") setExpenseRegistration("COMMON");
-            }}
-            disabled={loading}
-          >
-            <option value="EXPENSE">Despesa</option>
-            <option value="INCOME">Receita</option>
-          </Select>
-        </Field>
-
-        <Field label="Descrição" htmlFor="transaction-title" required>
-          <Input
-            id="transaction-title"
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            maxLength={160}
-            placeholder="Ex.: Compra no mercado"
-            disabled={loading}
-            required
-          />
-        </Field>
-
-        {type === "EXPENSE" && (
-          <fieldset className={styles.expenseRegistration}>
-            <legend>Como deseja registrar esta despesa?</legend>
-            <div className={styles.expenseRegistrationOptions}>
-              {(
-                [
-                  [
-                    "COMMON",
-                    "Despesa comum",
-                    "Registrar a transação e atualizar o saldo.",
-                  ],
-                  [
-                    "RECURRING",
-                    "Conta recorrente",
-                    "Planejar vencimentos e confirmar cada pagamento.",
-                  ],
-                  [
-                    "INSTALLMENT",
-                    "Compra parcelada",
-                    "Planejar parcelas no cartão ou boleto/carnê.",
-                  ],
-                ] as const
-              ).map(([value, label, descriptionText]) => (
-                <label
-                  key={value}
-                  className={`${styles.expenseRegistrationOption} ${expenseRegistration === value ? styles.expenseRegistrationSelected : ""}`}
-                >
-                  <input
-                    type="radio"
-                    name="expense-registration"
-                    value={value}
-                    checked={expenseRegistration === value}
-                    onChange={() => setExpenseRegistration(value)}
-                    disabled={loading}
-                  />
-                  <span>
-                    <strong>{label}</strong>
-                    <small>{descriptionText}</small>
-                  </span>
-                </label>
-              ))}
+        <section className={styles.section}>
+          <div className={styles.sectionHeading}>
+            <span>01</span>
+            <div>
+              <h3>Dados da movimentação</h3>
+              <p>Identifique a despesa e escolha como deseja registrá-la.</p>
             </div>
-          </fieldset>
-        )}
+          </div>
 
-        <div className={styles.row}>
-          <Field
-            label={
-              type === "INCOME"
-                ? "Valor recebido (R$)"
-                : expenseRegistration === "INSTALLMENT"
-                  ? "Valor total da compra (R$)"
-                  : "Valor da despesa (R$)"
-            }
-            htmlFor="transaction-amount"
-            required
-          >
-            <CurrencyInput
-              id="transaction-amount"
-              name="amount"
-              value={amount}
-              onChange={setAmount}
-              currency="BRL"
-              placeholder="R$ 0,00"
-              disabled={loading}
-              required
-            />
-          </Field>
+          {categoryDomain !== "DOMESTIC" && (
+            <Field label="Tipo de movimentação" htmlFor="transaction-type" required>
+              <Select
+                id="transaction-type"
+                value={type}
+                onChange={(event) => {
+                  const nextType = event.target.value as TransactionType;
+                  setType(nextType);
+                  setCategoryId("");
+                  setSubCategoryId("");
+                  setSubCategories([]);
+                  if (nextType === "INCOME") setExpenseRegistration("COMMON");
+                }}
+                disabled={loading}
+              >
+                <option value="EXPENSE">Despesa</option>
+                <option value="INCOME">Receita</option>
+              </Select>
+            </Field>
+          )}
 
           <Field
-            label={
-              expenseRegistration === "INSTALLMENT"
-                ? "Data da compra"
-                : type === "INCOME"
-                  ? "Data do recebimento"
-                  : "Data da despesa"
-            }
-            htmlFor="transaction-date"
+            label="Descrição"
+            htmlFor="transaction-title"
+            helperText="Informe o nome que facilitará a identificação desta movimentação."
             required
           >
             <Input
-              id="transaction-date"
-              type="date"
-              value={date}
-              onChange={(event) => setDate(event.target.value)}
+              id="transaction-title"
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              maxLength={160}
+              placeholder="Ex.: Compra no mercado"
               disabled={loading}
               required
             />
           </Field>
-        </div>
 
-        {usesBankAccount && (
-          <Field label="Conta" htmlFor="transaction-account" required>
-            <Select
-              id="transaction-account"
-              value={accountId}
-              onChange={(event) => setAccountId(event.target.value)}
-              disabled={loading}
-              required
-            >
-              <option value="">Selecione uma conta</option>
-              {accounts
-                .filter((account) => account.status === "ACTIVE")
-                .map((account) => (
-                  <option key={account.id} value={account.id}>
-                    {account.name}
-                  </option>
+          {type === "EXPENSE" && (
+            <fieldset className={styles.expenseRegistration}>
+              <legend>Como deseja registrar esta despesa?</legend>
+              <div className={styles.expenseRegistrationOptions}>
+                {(
+                  [
+                    [
+                      "COMMON",
+                      "Despesa comum",
+                      "Registrar a transação e atualizar o saldo.",
+                    ],
+                    [
+                      "RECURRING",
+                      "Conta recorrente",
+                      "Planejar vencimentos e confirmar cada pagamento.",
+                    ],
+                    [
+                      "INSTALLMENT",
+                      "Compra parcelada",
+                      "Planejar parcelas no cartão ou boleto/carnê.",
+                    ],
+                  ] as const
+                ).map(([value, label, descriptionText]) => (
+                  <label
+                    key={value}
+                    className={`${styles.expenseRegistrationOption} ${expenseRegistration === value ? styles.expenseRegistrationSelected : ""}`}
+                  >
+                    <input
+                      type="radio"
+                      name="expense-registration"
+                      value={value}
+                      checked={expenseRegistration === value}
+                      onChange={() => setExpenseRegistration(value)}
+                      disabled={loading}
+                    />
+                    <span>
+                      <strong>{label}</strong>
+                      <small>{descriptionText}</small>
+                    </span>
+                  </label>
                 ))}
-            </Select>
-          </Field>
-        )}
+              </div>
+            </fieldset>
+          )}
 
-        {showPaymentMethod && (
-          <Field
-            label={type === "INCOME" ? "Forma de recebimento" : "Forma de pagamento"}
-            htmlFor="transaction-payment-method"
-            required
-          >
-            <Select
-              id="transaction-payment-method"
-              value={paymentMethod}
-              onChange={(event) =>
-                setPaymentMethod(event.target.value as FinancialPaymentMethod | "")
+          <div className={styles.row}>
+            <Field
+              label={
+                type === "INCOME"
+                  ? "Valor recebido (R$)"
+                  : expenseRegistration === "INSTALLMENT"
+                    ? "Valor total da compra (R$)"
+                    : "Valor da despesa (R$)"
               }
+              htmlFor="transaction-amount"
+              required
+            >
+              <CurrencyInput
+                id="transaction-amount"
+                name="amount"
+                value={amount}
+                onChange={setAmount}
+                currency="BRL"
+                placeholder="R$ 0,00"
+                disabled={loading}
+                required
+              />
+            </Field>
+
+            <Field
+              label={
+                expenseRegistration === "INSTALLMENT"
+                  ? "Data da compra"
+                  : type === "INCOME"
+                    ? "Data do recebimento"
+                    : "Data da despesa"
+              }
+              htmlFor="transaction-date"
+              required
+            >
+              <Input
+                id="transaction-date"
+                type="date"
+                value={date}
+                onChange={(event) => setDate(event.target.value)}
+                disabled={loading}
+                required
+              />
+            </Field>
+          </div>
+        </section>
+
+        <section className={styles.section}>
+          <div className={styles.sectionHeading}>
+            <span>02</span>
+            <div>
+              <h3>Pagamento e planejamento</h3>
+              <p>Configure a conta, a forma de pagamento ou as condições da despesa.</p>
+            </div>
+          </div>
+
+          {usesBankAccount && (
+            <Field label="Conta financeira" htmlFor="transaction-account" required>
+              <Select
+                id="transaction-account"
+                value={accountId}
+                onChange={(event) => setAccountId(event.target.value)}
+                disabled={loading}
+                required
+              >
+                <option value="">Selecione uma conta</option>
+                {accounts
+                  .filter((account) => account.status === "ACTIVE")
+                  .map((account) => (
+                    <option key={account.id} value={account.id}>
+                      {account.name}
+                    </option>
+                  ))}
+              </Select>
+            </Field>
+          )}
+
+          {showPaymentMethod && (
+            <Field
+              label={type === "INCOME" ? "Forma de recebimento" : "Forma de pagamento"}
+              htmlFor="transaction-payment-method"
+              required
+            >
+              <Select
+                id="transaction-payment-method"
+                value={paymentMethod}
+                onChange={(event) =>
+                  setPaymentMethod(event.target.value as FinancialPaymentMethod | "")
+                }
+                disabled={loading}
+                required
+              >
+                <option value="">Selecione uma opção</option>
+                <option value="CASH">Dinheiro</option>
+                <option value="PIX">Pix</option>
+                <option value="BANK_SLIP">Boleto</option>
+                <option value="DEBIT_CARD">Cartão de débito</option>
+              </Select>
+            </Field>
+          )}
+
+          {type === "EXPENSE" && expenseRegistration === "RECURRING" && (
+            <div className={styles.configurationCard}>
+              <Field
+                label="Dia do vencimento mensal"
+                htmlFor="recurring-due-day"
+                helperText="Dia em que cada ocorrência mensal deverá vencer."
+                required
+              >
+                <Input
+                  id="recurring-due-day"
+                  type="number"
+                  min={1}
+                  max={31}
+                  value={dueDay}
+                  onChange={(event) => setDueDay(Number(event.target.value))}
+                  disabled={loading}
+                  required
+                />
+              </Field>
+              <p>
+                A recorrência será cadastrada sem movimentar o saldo. Cada
+                ocorrência deverá ser confirmada quando for paga.
+              </p>
+            </div>
+          )}
+
+          {type === "EXPENSE" && expenseRegistration === "INSTALLMENT" && (
+            <>
+              <fieldset className={styles.installmentMethod}>
+                <legend>Modalidade da compra parcelada</legend>
+                <div className={styles.installmentMethodOptions}>
+                  <label
+                    className={
+                      installmentMethod === "BANK_ACCOUNT"
+                        ? styles.installmentMethodSelected
+                        : ""
+                    }
+                  >
+                    <input
+                      type="radio"
+                      name="installment-method"
+                      value="BANK_ACCOUNT"
+                      checked={installmentMethod === "BANK_ACCOUNT"}
+                      onChange={() => setInstallmentMethod("BANK_ACCOUNT")}
+                      disabled={loading}
+                    />
+                    <span>
+                      <strong>Boleto / carnê</strong>
+                      <small>Parcelas vinculadas à conta financeira.</small>
+                    </span>
+                  </label>
+                  <label
+                    className={
+                      installmentMethod === "CREDIT_CARD"
+                        ? styles.installmentMethodSelected
+                        : ""
+                    }
+                  >
+                    <input
+                      type="radio"
+                      name="installment-method"
+                      value="CREDIT_CARD"
+                      checked={installmentMethod === "CREDIT_CARD"}
+                      onChange={() => setInstallmentMethod("CREDIT_CARD")}
+                      disabled={loading}
+                    />
+                    <span>
+                      <strong>Cartão de crédito</strong>
+                      <small>Parcelas distribuídas nas faturas do cartão.</small>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+
+              {installmentMethod === "CREDIT_CARD" ? (
+                <Field
+                  label="Cartão de crédito"
+                  htmlFor="transaction-credit-card"
+                  required
+                >
+                  <Select
+                    id="transaction-credit-card"
+                    value={creditCardId}
+                    onChange={(event) => setCreditCardId(event.target.value)}
+                    disabled={loading || creditCardsLoading}
+                    required
+                  >
+                    <option value="">Selecione um cartão</option>
+                    {activeCreditCards.map((card) => (
+                      <option key={card.id} value={card.id}>
+                        {card.name}
+                        {card.lastFourDigits
+                          ? ` •••• ${card.lastFourDigits}`
+                          : ""}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              ) : (
+                <Field
+                  label="Primeiro vencimento"
+                  htmlFor="installment-first-due-date"
+                  required
+                >
+                  <Input
+                    id="installment-first-due-date"
+                    type="date"
+                    value={firstDueDate}
+                    onChange={(event) => setFirstDueDate(event.target.value)}
+                    disabled={loading}
+                    required
+                  />
+                </Field>
+              )}
+
+              <div className={styles.row}>
+                <Field
+                  label={
+                    installmentMethod === "CREDIT_CARD"
+                      ? "Quantidade de parcelas (1 a 120)"
+                      : "Quantidade de parcelas (2 a 120)"
+                  }
+                  htmlFor="transaction-installment-count"
+                  required
+                >
+                  <Input
+                    id="transaction-installment-count"
+                    type="number"
+                    min={installmentMethod === "CREDIT_CARD" ? 1 : 2}
+                    max={120}
+                    step={1}
+                    value={installmentCount}
+                    onChange={(event) => setInstallmentCount(event.target.value)}
+                    disabled={loading}
+                    required
+                  />
+                </Field>
+
+                <Field
+                  label="Valor estimado por parcela"
+                  htmlFor="transaction-installment-preview"
+                >
+                  <Input
+                    id="transaction-installment-preview"
+                    value={installmentPreview}
+                    readOnly
+                    placeholder="Informe o valor total e as parcelas"
+                  />
+                </Field>
+              </div>
+            </>
+          )}
+        </section>
+
+        <section className={styles.section}>
+          <div className={styles.sectionHeading}>
+            <span>03</span>
+            <div>
+              <h3>Classificação</h3>
+              <p>Organize a movimentação para facilitar consultas e relatórios.</p>
+            </div>
+          </div>
+
+          <Field label="Categoria" htmlFor="transaction-category" required>
+            <Select
+              id="transaction-category"
+              value={categoryId}
+              onChange={(event) => setCategoryId(event.target.value)}
               disabled={loading}
               required
             >
-              <option value="">Selecione uma opção</option>
-              <option value="CASH">Dinheiro</option>
-              <option value="PIX">Pix</option>
-              <option value="BANK_SLIP">Boleto</option>
-              <option value="DEBIT_CARD">Cartão de débito</option>
-            </Select>
-          </Field>
-        )}
-
-        {type === "EXPENSE" && expenseRegistration === "INSTALLMENT" && (
-          <fieldset className={styles.installmentMethod}>
-            <legend>Modalidade da compra parcelada</legend>
-            <div className={styles.installmentMethodOptions}>
-              <label
-                className={
-                  installmentMethod === "BANK_ACCOUNT"
-                    ? styles.installmentMethodSelected
-                    : ""
-                }
-              >
-                <input
-                  type="radio"
-                  name="installment-method"
-                  value="BANK_ACCOUNT"
-                  checked={installmentMethod === "BANK_ACCOUNT"}
-                  onChange={() => setInstallmentMethod("BANK_ACCOUNT")}
-                  disabled={loading}
-                />
-                Boleto / carnê
-              </label>
-              <label
-                className={
-                  installmentMethod === "CREDIT_CARD"
-                    ? styles.installmentMethodSelected
-                    : ""
-                }
-              >
-                <input
-                  type="radio"
-                  name="installment-method"
-                  value="CREDIT_CARD"
-                  checked={installmentMethod === "CREDIT_CARD"}
-                  onChange={() => setInstallmentMethod("CREDIT_CARD")}
-                  disabled={loading}
-                />
-                Cartão de crédito
-              </label>
-            </div>
-          </fieldset>
-        )}
-
-        <Field label="Categoria" htmlFor="transaction-category" required>
-          <Select
-            id="transaction-category"
-            value={categoryId}
-            onChange={(event) => setCategoryId(event.target.value)}
-            disabled={loading}
-            required
-          >
-            <option value="">Selecione uma categoria</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </Select>
-        </Field>
-
-        {subCategories.length > 0 && (
-          <Field label="Subcategoria" htmlFor="transaction-subcategory">
-            <Select
-              id="transaction-subcategory"
-              value={subCategoryId}
-              onChange={(event) => setSubCategoryId(event.target.value)}
-              disabled={loading}
-            >
-              <option value="">Nenhuma</option>
-              {subCategories.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
+              <option value="">Selecione uma categoria</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
                 </option>
               ))}
             </Select>
           </Field>
-        )}
 
-        {type === "EXPENSE" && expenseRegistration === "RECURRING" && (
-          <div className={styles.recurringOptions}>
-            <Field
-              label="Dia do vencimento mensal"
-              htmlFor="recurring-due-day"
-              required
-            >
-              <Input
-                id="recurring-due-day"
-                type="number"
-                min={1}
-                max={31}
-                value={dueDay}
-                onChange={(event) => setDueDay(Number(event.target.value))}
+          {subCategories.length > 0 && (
+            <Field label="Subcategoria" htmlFor="transaction-subcategory">
+              <Select
+                id="transaction-subcategory"
+                value={subCategoryId}
+                onChange={(event) => setSubCategoryId(event.target.value)}
                 disabled={loading}
-                required
-              />
+              >
+                <option value="">Nenhuma</option>
+                {subCategories.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                  </option>
+                ))}
+              </Select>
             </Field>
-            <p>
-              A recorrência será cadastrada sem movimentar o saldo. Confirme
-              cada pagamento na lista de contas recorrentes.
-            </p>
+          )}
+        </section>
+
+        <section className={styles.section}>
+          <div className={styles.sectionHeading}>
+            <span>04</span>
+            <div>
+              <h3>Informações adicionais</h3>
+              <p>Inclua observações que ajudem a identificar esta movimentação.</p>
+            </div>
           </div>
-        )}
 
-        {type === "EXPENSE" && expenseRegistration === "INSTALLMENT" && (
-          <>
-            {installmentMethod === "CREDIT_CARD" ? (
-              <Field
-                label="Cartão de crédito"
-                htmlFor="transaction-credit-card"
-                required
-              >
-                <Select
-                  id="transaction-credit-card"
-                  value={creditCardId}
-                  onChange={(event) => setCreditCardId(event.target.value)}
-                  disabled={loading || creditCardsLoading}
-                  required
-                >
-                  <option value="">Selecione um cartão</option>
-                  {activeCreditCards.map((card) => (
-                    <option key={card.id} value={card.id}>
-                      {card.name}
-                      {card.lastFourDigits
-                        ? ` •••• ${card.lastFourDigits}`
-                        : ""}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-            ) : (
-              <Field
-                label="Primeiro vencimento"
-                htmlFor="installment-first-due-date"
-                required
-              >
-                <Input
-                  id="installment-first-due-date"
-                  type="date"
-                  value={firstDueDate}
-                  onChange={(event) => setFirstDueDate(event.target.value)}
-                  disabled={loading}
-                  required
-                />
-              </Field>
+          <Field
+            label="Observações"
+            htmlFor="transaction-description"
+            helperText="Campo opcional."
+          >
+            <Textarea
+              id="transaction-description"
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              maxLength={2000}
+              rows={3}
+              placeholder="Referências, detalhes da compra ou outras informações."
+              disabled={loading}
+            />
+          </Field>
+        </section>
+
+        <aside className={styles.preview} aria-live="polite">
+          <div className={styles.previewHeader}>
+            <div>
+              <span>RESUMO</span>
+              <h3>Confira os dados</h3>
+            </div>
+            <strong>
+              {new Intl.NumberFormat("pt-BR", {
+                style: "currency",
+                currency: "BRL",
+              }).format(amount ?? 0)}
+            </strong>
+          </div>
+
+          <p className={styles.previewTitle}>
+            {title.trim() || "Descrição não preenchida"}
+          </p>
+
+          <div className={styles.previewDetails}>
+            <span>
+              <strong>Tipo de registro</strong>
+              {type === "INCOME"
+                ? "Receita"
+                : expenseRegistration === "COMMON"
+                  ? "Despesa comum"
+                  : expenseRegistration === "RECURRING"
+                    ? "Conta recorrente"
+                    : "Compra parcelada"}
+            </span>
+            <span>
+              <strong>Data</strong>
+              {date
+                ? new Date(`${date}T12:00:00`).toLocaleDateString("pt-BR")
+                : "Não informada"}
+            </span>
+            <span>
+              <strong>Conta ou cartão</strong>
+              {usesBankAccount
+                ? accounts.find((account) => account.id === accountId)?.name ??
+                  "Não selecionada"
+                : activeCreditCards.find((card) => card.id === creditCardId)?.name ??
+                  "Não selecionado"}
+            </span>
+            <span>
+              <strong>Categoria</strong>
+              {categories.find((category) => category.id === categoryId)?.name ??
+                "Não selecionada"}
+            </span>
+            {showPaymentMethod && (
+              <span>
+                <strong>Forma de pagamento</strong>
+                {paymentMethod === "CASH"
+                  ? "Dinheiro"
+                  : paymentMethod === "PIX"
+                    ? "Pix"
+                    : paymentMethod === "BANK_SLIP"
+                      ? "Boleto"
+                      : paymentMethod === "DEBIT_CARD"
+                        ? "Cartão de débito"
+                        : "Não selecionada"}
+              </span>
             )}
-            <Field
-              label={
-                installmentMethod === "CREDIT_CARD"
-                  ? "Quantidade de parcelas (1 a 120)"
-                  : "Quantidade de parcelas (2 a 120)"
-              }
-              htmlFor="transaction-installment-count"
-              required
-            >
-              <Input
-                id="transaction-installment-count"
-                type="number"
-                min={installmentMethod === "CREDIT_CARD" ? 1 : 2}
-                max={120}
-                step={1}
-                value={installmentCount}
-                onChange={(event) => setInstallmentCount(event.target.value)}
-                disabled={loading}
-                required
-              />
-            </Field>
-
-            <Field
-              label="Valor da parcela (estimado)"
-              htmlFor="transaction-installment-preview"
-            >
-              <Input
-                id="transaction-installment-preview"
-                value={installmentPreview}
-                readOnly
-                placeholder="Informe o valor total e as parcelas"
-              />
-            </Field>
-          </>
-        )}
-
-        <Field label="Observações" htmlFor="transaction-description">
-          <Textarea
-            id="transaction-description"
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-            maxLength={2000}
-            rows={3}
-            disabled={loading}
-          />
-        </Field>
+            {type === "EXPENSE" && expenseRegistration === "RECURRING" && (
+              <span>
+                <strong>Vencimento mensal</strong>
+                Todo dia {dueDay}
+              </span>
+            )}
+            {type === "EXPENSE" && expenseRegistration === "INSTALLMENT" && (
+              <>
+                <span>
+                  <strong>Parcelamento</strong>
+                  {installmentCount} parcelas
+                </span>
+                <span>
+                  <strong>Valor estimado da parcela</strong>
+                  {installmentPreview || "Aguardando valores válidos"}
+                </span>
+                {installmentMethod === "BANK_ACCOUNT" && (
+                  <span>
+                    <strong>Primeiro vencimento</strong>
+                    {firstDueDate
+                      ? new Date(`${firstDueDate}T12:00:00`).toLocaleDateString("pt-BR")
+                      : "Não informado"}
+                  </span>
+                )}
+              </>
+            )}
+          </div>
+        </aside>
 
         {error && (
           <p className={styles.error} role="alert">
@@ -675,7 +835,7 @@ export function CreateTransactionModal({
         <div className={styles.actions}>
           <Button
             type="button"
-            variant="secondary"
+            variant="outline"
             onClick={onClose}
             disabled={loading}
           >

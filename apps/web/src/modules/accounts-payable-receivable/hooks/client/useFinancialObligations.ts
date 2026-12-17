@@ -52,6 +52,7 @@ export function useFinancialObligations(
     limit = 20,
     startDate,
     endDate,
+    domain,
   } = query;
 
   const load = useCallback(async () => {
@@ -75,6 +76,7 @@ export function useFinancialObligations(
         limit,
         startDate,
         endDate,
+        domain,
       });
 
       setObligations(result.data);
@@ -91,7 +93,7 @@ export function useFinancialObligations(
     } finally {
       setLoading(false);
     }
-  }, [activeTenantId, type, status, page, limit, startDate, endDate]);
+  }, [activeTenantId, type, status, page, limit, startDate, endDate, domain]);
 
   useEffect(() => {
     void load();

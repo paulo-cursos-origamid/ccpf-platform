@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseEnumPipe,
   ParseUUIDPipe,
   Patch,
   Post,
@@ -14,9 +15,10 @@ import {
   ApiBearerAuth,
   ApiHeader,
   ApiOperation,
+  ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
-import { CategoryType } from '@prisma/client';
+import { CategoryDomain, CategoryType } from '@prisma/client';
 
 import {
   CurrentTenant,
@@ -49,11 +51,19 @@ export class CategoriesController {
   /** Executa a operação list sobre o contexto informado. */
   @Get()
   @ApiOperation({ summary: 'Listar categorias do Tenant ativo' })
+  @ApiQuery({
+    name: 'domain',
+    required: false,
+    enum: CategoryDomain,
+    description: 'Filtra categorias pelo domínio funcional.',
+  })
   list(
     @CurrentTenant() tenant: TenantContext,
     @Query('type') type?: CategoryType,
+    @Query('domain', new ParseEnumPipe(CategoryDomain, { optional: true }))
+    domain?: CategoryDomain,
   ) {
-    return this.categoriesService.list(tenant.tenantId, type);
+    return this.categoriesService.list(tenant.tenantId, type, domain);
   }
 
   /** Executa a operação get sobre o contexto informado. */

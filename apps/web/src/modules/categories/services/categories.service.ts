@@ -2,15 +2,19 @@ import { api } from "@/lib/api/client";
 import type {
   Category,
   CategoryType,
+  CategoryDomain,
   SubCategory,
   SaveCategoryInput,
   SaveSubCategoryInput,
 } from "../types";
 
 class CategoriesService {
-  list(type?: CategoryType) {
-    const query = type ? `?type=${type}` : "";
-    return api.get<Category[]>(`/categories${query}`);
+  list(type?: CategoryType, domain?: CategoryDomain) {
+    const params = new URLSearchParams();
+    if (type) params.set("type", type);
+    if (domain) params.set("domain", domain);
+    const query = params.toString();
+    return api.get<Category[]>(`/categories${query ? `?${query}` : ""}`);
   }
 
   get(id: string) {

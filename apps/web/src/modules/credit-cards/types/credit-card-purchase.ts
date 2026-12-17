@@ -1,3 +1,5 @@
+import type { CategoryDomain } from "@/modules/categories/types";
+
 /** Define o contrato de dados usado por `CreateCreditCardPurchaseInput`. */
 /**
  * Responsabilidade deste módulo: define os tipos compartilhados desta área.
@@ -8,6 +10,7 @@ export interface CreateCreditCardPurchaseInput {
   purchaseDate: string;
   installmentCount: number;
   categoryId: string;
+  categoryDomain?: CategoryDomain;
   subCategoryId?: string;
   description?: string;
 }

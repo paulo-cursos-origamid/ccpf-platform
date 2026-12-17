@@ -48,6 +48,7 @@ class FinancialObligationsService {
     if (params.limit !== undefined) query.set("limit", String(params.limit));
     if (params.startDate) query.set("startDate", params.startDate);
     if (params.endDate) query.set("endDate", params.endDate);
+    if (params.domain) query.set("domain", params.domain);
 
     const suffix = query.size ? `?${query.toString()}` : "";
 

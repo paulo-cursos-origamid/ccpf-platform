@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { TransactionType } from '@prisma/client';
+import { TransactionType, CategoryDomain } from '@prisma/client';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 
 /** Implementa o caso de uso List Transactions, aplicando as regras da operação e coordenando os componentes necessários. */
@@ -13,6 +13,7 @@ export class ListTransactionsUseCase {
     userId: string,
     type?: TransactionType,
     month?: string,
+    domain?: CategoryDomain,
   ) {
     const dateFilter = month
       ? (() => {
@@ -32,6 +33,7 @@ export class ListTransactionsUseCase {
         deletedAt: null,
         ...(type ? { type } : {}),
         ...(dateFilter ? { date: dateFilter } : {}),
+        ...(domain ? { category: { domains: { some: { domain } } } } : {}),
         account: {
           accountMembers: {
             some: { userId, status: 'ACTIVE' },

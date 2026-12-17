@@ -195,6 +195,14 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
     const obligations = await this.prisma.financialObligation.findMany({
       where: {
         tenantId,
+
+        ...(filters.domain
+          ? {
+              category: {
+                is: { domains: { some: { domain: filters.domain } } },
+              },
+            }
+          : {}),
         OR: [
           {
             account: {
@@ -242,25 +250,35 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
   async findManyPaginated(
     tenantId: string,
     userId: string,
-    filters: Parameters<FinancialObligationRepository["findManyPaginated"]>[2],
+    filters: Parameters<FinancialObligationRepository['findManyPaginated']>[2],
   ) {
     const page = Math.max(1, Math.floor(filters.page ?? 1));
     const limit = Math.min(100, Math.max(1, Math.floor(filters.limit ?? 20)));
 
-    const where: import("@prisma/client").Prisma.FinancialObligationWhereInput = {
-      tenantId,
-      OR: [
-        {
-          account: {
-            is: {
-              accountMembers: {
-                some: { userId, status: "ACTIVE" },
+    const where: import('@prisma/client').Prisma.FinancialObligationWhereInput =
+      {
+        tenantId,
+        ...(filters.domain
+          ? {
+              category: {
+                is: {
+                  domains: { some: { domain: filters.domain } },
+                },
+              },
+            }
+          : {}),
+        OR: [
+          {
+            account: {
+              is: {
+                accountMembers: {
+                  some: { userId, status: 'ACTIVE' },
+                },
               },
             },
           },
-        },
-        {
-          sourceType: {
+          {
+            sourceType: {
               in: [
                 PrismaFinancialObligationSourceType.CREDIT_CARD_INVOICE,
                 PrismaFinancialObligationSourceType.RECURRING_BILL_OCCURRENCE,
@@ -268,32 +286,32 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
                 PrismaFinancialObligationSourceType.VEHICLE_OPERATION,
               ],
             },
-          tenant: {
-            members: {
-              some: { userId, status: "ACTIVE" },
+            tenant: {
+              members: {
+                some: { userId, status: 'ACTIVE' },
+              },
             },
           },
-        },
-      ],
-      ...(filters.type ? { type: filters.type } : {}),
-      ...(filters.status ? { status: filters.status } : {}),
-      ...(filters.sourceType ? { sourceType: filters.sourceType } : {}),
-      ...(filters.accountId ? { accountId: filters.accountId } : {}),
-      ...(filters.startDate || filters.endDate
-        ? {
-            dueDate: {
-              ...(filters.startDate ? { gte: filters.startDate } : {}),
-              ...(filters.endDate ? { lte: filters.endDate } : {}),
-            },
-          }
-        : {}),
-    };
+        ],
+        ...(filters.type ? { type: filters.type } : {}),
+        ...(filters.status ? { status: filters.status } : {}),
+        ...(filters.sourceType ? { sourceType: filters.sourceType } : {}),
+        ...(filters.accountId ? { accountId: filters.accountId } : {}),
+        ...(filters.startDate || filters.endDate
+          ? {
+              dueDate: {
+                ...(filters.startDate ? { gte: filters.startDate } : {}),
+                ...(filters.endDate ? { lte: filters.endDate } : {}),
+              },
+            }
+          : {}),
+      };
 
     const [records, summaryRecords] = await Promise.all([
       this.prisma.financialObligation.findMany({
         where,
         include: { settlements: true },
-        orderBy: [{ dueDate: "asc" }, { createdAt: "desc" }],
+        orderBy: [{ dueDate: 'asc' }, { createdAt: 'desc' }],
         skip: (page - 1) * limit,
         take: limit,
       }),
@@ -313,15 +331,15 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
     ]);
 
     const toCents = (value: unknown): bigint => {
-      const decimal = String(value ?? "0");
-      const [whole, fraction = ""] = decimal.split(".");
-      const normalized = (fraction + "00").slice(0, 2);
+      const decimal = String(value ?? '0');
+      const [whole, fraction = ''] = decimal.split('.');
+      const normalized = (fraction + '00').slice(0, 2);
       return BigInt(whole) * 100n + BigInt(normalized);
     };
 
     const money = (value: bigint): string => {
       const absolute = value < 0n ? -value : value;
-      const formatted = `${absolute / 100n}.${String(absolute % 100n).padStart(2, "0")}`;
+      const formatted = `${absolute / 100n}.${String(absolute % 100n).padStart(2, '0')}`;
       return value < 0n ? `-${formatted}` : formatted;
     };
 
@@ -349,35 +367,29 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
     for (const item of summaryRecords) {
       const status = item.status as string;
 
-      if (status === "PENDING") pendingCount++;
-      if (status === "PARTIALLY_SETTLED") partiallySettledCount++;
-      if (status === "SETTLED") settledCount++;
-      if (status === "CANCELED") canceledCount++;
+      if (status === 'PENDING') pendingCount++;
+      if (status === 'PARTIALLY_SETTLED') partiallySettledCount++;
+      if (status === 'SETTLED') settledCount++;
+      if (status === 'CANCELED') canceledCount++;
 
       const principalSettled = item.settlements.reduce(
-        (total, settlement) =>
-          total + toCents(settlement.principalAmount),
+        (total, settlement) => total + toCents(settlement.principalAmount),
         0n,
       );
 
-      const remaining = [
-        toCents(item.amount) - principalSettled,
-        0n,
-      ].reduce((a, b) => a > b ? a : b);
+      const remaining = [toCents(item.amount) - principalSettled, 0n].reduce(
+        (a, b) => (a > b ? a : b),
+      );
 
-      const isOpen =
-        status === "PENDING" || status === "PARTIALLY_SETTLED";
+      const isOpen = status === 'PENDING' || status === 'PARTIALLY_SETTLED';
 
       if (
-        filters.sourceType ===
-        PrismaFinancialObligationSourceType.INSTALLMENT
+        filters.sourceType === PrismaFinancialObligationSourceType.INSTALLMENT
       ) {
         const dueDateKey = item.dueDate.toISOString().slice(0, 10);
 
-        if (status === "SETTLED" && item.settledAt) {
-          const settledDateKey = item.settledAt
-            .toISOString()
-            .slice(0, 10);
+        if (status === 'SETTLED' && item.settledAt) {
+          const settledDateKey = item.settledAt.toISOString().slice(0, 10);
 
           if (settledDateKey < dueDateKey) {
             earlyCount++;
@@ -518,13 +530,15 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
             );
           }
 
-          const isCardInvoice = current.sourceType === "CREDIT_CARD_INVOICE";
+          const isCardInvoice = current.sourceType === 'CREDIT_CARD_INVOICE';
 
           // A fatura não pode receber pagamentos, nem parciais, antes do fechamento.
           // A validação ocorre antes de qualquer efeito financeiro da liquidação.
           if (isCardInvoice) {
             if (!current.sourceId) {
-              throw new ConflictException("A obrigação não possui uma fatura de cartão associada.");
+              throw new ConflictException(
+                'A obrigação não possui uma fatura de cartão associada.',
+              );
             }
 
             const invoice = await tx.creditCardInvoice.findFirst({
@@ -536,16 +550,18 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
             });
 
             if (!invoice) {
-              throw new NotFoundException("Fatura de cartão não encontrada neste Espaço.");
+              throw new NotFoundException(
+                'Fatura de cartão não encontrada neste Espaço.',
+              );
             }
 
-            if (invoice.status === "PAID") {
-              throw new ConflictException("Esta fatura já está paga.");
+            if (invoice.status === 'PAID') {
+              throw new ConflictException('Esta fatura já está paga.');
             }
 
             if (this.isBeforeInvoiceClosingDate(invoice.closingDate)) {
               throw new BadRequestException(
-                "A fatura só poderá ser paga a partir da data de fechamento.",
+                'A fatura só poderá ser paga a partir da data de fechamento.',
               );
             }
           }
@@ -560,9 +576,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
             );
           }
 
-
-          const isVehicleOperation =
-            current.sourceType === 'VEHICLE_OPERATION';
+          const isVehicleOperation = current.sourceType === 'VEHICLE_OPERATION';
 
           // Operações de veículos não possuem conta de referência obrigatória;
           // a conta é escolhida no momento em que a obrigação é liquidada.
@@ -578,8 +592,10 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
             );
           }
 
-
-          if (!allowsAlternativeAccount && settlement.accountId !== current.accountId) {
+          if (
+            !allowsAlternativeAccount &&
+            settlement.accountId !== current.accountId
+          ) {
             throw new BadRequestException(
               'A conta utilizada deve ser a conta de referência do compromisso.',
             );
@@ -864,16 +880,17 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
               );
             }
 
-            const updatedVehicleOperation = await tx.vehicleOperation.updateMany({
-              where: {
-                id: current.sourceId,
-                tenantId: current.tenantId,
-                financialStatus: 'PENDING',
-              },
-              data: {
-                financialStatus: 'PAID',
-              },
-            });
+            const updatedVehicleOperation =
+              await tx.vehicleOperation.updateMany({
+                where: {
+                  id: current.sourceId,
+                  tenantId: current.tenantId,
+                  financialStatus: 'PENDING',
+                },
+                data: {
+                  financialStatus: 'PAID',
+                },
+              });
 
             if (updatedVehicleOperation.count !== 1) {
               throw new ConflictException(
@@ -940,16 +957,16 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
    * local deslocaria o dia para a véspera.
    */
   private isBeforeInvoiceClosingDate(closingDate: Date): boolean {
-    const parts = new Intl.DateTimeFormat("en-US", {
-      timeZone: "America/Sao_Paulo",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Sao_Paulo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
     }).formatToParts(new Date());
 
-    const year = parts.find((part) => part.type === "year")?.value ?? "";
-    const month = parts.find((part) => part.type === "month")?.value ?? "";
-    const day = parts.find((part) => part.type === "day")?.value ?? "";
+    const year = parts.find((part) => part.type === 'year')?.value ?? '';
+    const month = parts.find((part) => part.type === 'month')?.value ?? '';
+    const day = parts.find((part) => part.type === 'day')?.value ?? '';
 
     const todayKey = `${year}-${month}-${day}`;
     const closingDateKey = closingDate.toISOString().slice(0, 10);

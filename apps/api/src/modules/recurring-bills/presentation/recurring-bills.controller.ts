@@ -1,16 +1,20 @@
+import { CategoryDomain } from '@prisma/client';
 import {
   Body,
+  ParseEnumPipe,
   Controller,
   Get,
   Param,
   Post,
   Patch,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiHeader,
   ApiOperation,
+  ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
 
@@ -70,8 +74,18 @@ export class RecurringBillsController {
   @ApiOperation({
     summary: 'Listar contas recorrentes do Espaço ativo',
   })
-  list(@CurrentTenant() tenant: TenantContext) {
-    return this.listBills.execute(tenant.tenantId, tenant.userId);
+  @ApiQuery({
+    name: 'domain',
+    required: false,
+    enum: CategoryDomain,
+    description: 'Filtra contas recorrentes pelas categorias do domínio.',
+  })
+  list(
+    @CurrentTenant() tenant: TenantContext,
+    @Query('domain', new ParseEnumPipe(CategoryDomain, { optional: true }))
+    domain?: CategoryDomain,
+  ) {
+    return this.listBills.execute(tenant.tenantId, tenant.userId, domain);
   }
 
   /** Atualiza a ocorrência existente conforme os dados fornecidos. */

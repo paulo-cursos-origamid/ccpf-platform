@@ -11,7 +11,12 @@ import {
   CategoryWithRelations,
   SubCategoryData,
 } from '../../domain/repositories/category.repository';
-import { Category, CategoryDomain, CategoryType, SubCategory } from '@prisma/client';
+import {
+  Category,
+  CategoryDomain,
+  CategoryType,
+  SubCategory,
+} from '@prisma/client';
 
 /** Implementa o acesso persistente relacionado a Prisma Category, encapsulando consultas e comandos. */
 @Injectable()
@@ -22,10 +27,13 @@ export class PrismaCategoryRepository implements CategoryRepository {
   async list(
     tenantId: string,
     type?: CategoryType,
+    domain?: CategoryDomain,
   ): Promise<CategoryWithRelations[]> {
     return this.prisma.category.findMany({
       where: {
         tenantId,
+
+        ...(domain ? { domains: { some: { domain } } } : {}),
         deletedAt: null,
         ...(type ? { type } : {}),
       },
@@ -115,11 +123,21 @@ export class PrismaCategoryRepository implements CategoryRepository {
           ...(data.isVehicleCategory !== undefined
             ? { isVehicleCategory: data.isVehicleCategory }
             : {}),
-          ...(data.isDomesticCategory !== undefined ? { isDomesticCategory: data.isDomesticCategory } : {}),
-          ...(data.isHealthCategory !== undefined ? { isHealthCategory: data.isHealthCategory } : {}),
-          ...(data.isTransportCategory !== undefined ? { isTransportCategory: data.isTransportCategory } : {}),
-          ...(data.isInvestmentCategory !== undefined ? { isInvestmentCategory: data.isInvestmentCategory } : {}),
-          ...(data.isOtherCategory !== undefined ? { isOtherCategory: data.isOtherCategory } : {}),
+          ...(data.isDomesticCategory !== undefined
+            ? { isDomesticCategory: data.isDomesticCategory }
+            : {}),
+          ...(data.isHealthCategory !== undefined
+            ? { isHealthCategory: data.isHealthCategory }
+            : {}),
+          ...(data.isTransportCategory !== undefined
+            ? { isTransportCategory: data.isTransportCategory }
+            : {}),
+          ...(data.isInvestmentCategory !== undefined
+            ? { isInvestmentCategory: data.isInvestmentCategory }
+            : {}),
+          ...(data.isOtherCategory !== undefined
+            ? { isOtherCategory: data.isOtherCategory }
+            : {}),
           ...(data.parentId !== undefined ? { parentId: data.parentId } : {}),
         },
       });

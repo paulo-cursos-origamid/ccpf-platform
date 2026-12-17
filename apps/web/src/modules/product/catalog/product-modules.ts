@@ -49,6 +49,7 @@ export type ProductModuleCode =
   | "HISTORY"
   | "REPORTS"
   | "VEHICLES"
+  | "DOMESTIC"
   | "HEALTH"
   | "TRANSPORT"
   | "INVESTMENTS"
@@ -219,6 +220,17 @@ export const productModules: ProductModule[] = [
     href: "/dashboard/reports",
     feature: "BASIC_REPORTS",
     implemented: false,
+    tenantRequired: true,
+  },
+
+  {
+    code: "DOMESTIC",
+    label: "Doméstico",
+    section: "Domínios",
+    icon: Wallet,
+    href: "/dashboard/domestic",
+    feature: "DOMESTIC",
+    implemented: true,
     tenantRequired: true,
   },
 

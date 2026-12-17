@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client';
+import { Prisma, CategoryDomain } from '@prisma/client';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service';
 import { FinancialObligationEntity } from '../../domain/entities/financial-obligation.entity';
 import { FinancialObligationSettlementEntity } from '../../domain/entities/financial-obligation-settlement.entity';
@@ -111,8 +111,8 @@ describe('PrismaFinancialObligationRepository', () => {
       },
       creditCardInvoice: {
         findFirst: jest.fn().mockResolvedValue({
-          closingDate: new Date("2000-01-01T00:00:00.000Z"),
-          status: "OPEN",
+          closingDate: new Date('2000-01-01T00:00:00.000Z'),
+          status: 'OPEN',
         }),
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
       },
@@ -147,6 +147,54 @@ describe('PrismaFinancialObligationRepository', () => {
     repository = new PrismaFinancialObligationRepository(
       prisma as PrismaService,
     );
+  });
+
+  it('filtra obrigações pela categoria pertencente ao domínio DOMESTIC', async () => {
+    prisma.financialObligation.findMany.mockResolvedValue([]);
+
+    await repository.findMany('tenant-1', 'user-1', {
+      domain: CategoryDomain.DOMESTIC,
+    });
+
+    expect(prisma.financialObligation.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          tenantId: 'tenant-1',
+          category: {
+            is: {
+              domains: { some: { domain: CategoryDomain.DOMESTIC } },
+            },
+          },
+        }),
+      }),
+    );
+  });
+
+  it('aplica o filtro DOMESTIC tanto aos registros quanto ao resumo paginado', async () => {
+    prisma.financialObligation.findMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([]);
+
+    await repository.findManyPaginated('tenant-1', 'user-1', {
+      domain: CategoryDomain.DOMESTIC,
+      page: 1,
+      limit: 10,
+    });
+
+    expect(prisma.financialObligation.findMany).toHaveBeenCalledTimes(2);
+
+    for (const [query] of prisma.financialObligation.findMany.mock.calls) {
+      expect(query.where).toEqual(
+        expect.objectContaining({
+          tenantId: 'tenant-1',
+          category: {
+            is: {
+              domains: { some: { domain: CategoryDomain.DOMESTIC } },
+            },
+          },
+        }),
+      );
+    }
   });
 
   it('creates only the pending commitment', async () => {
@@ -194,7 +242,12 @@ describe('PrismaFinancialObligationRepository', () => {
           },
           {
             sourceType: {
-              in: ['CREDIT_CARD_INVOICE', 'RECURRING_BILL_OCCURRENCE', 'INSTALLMENT', 'VEHICLE_OPERATION'],
+              in: [
+                'CREDIT_CARD_INVOICE',
+                'RECURRING_BILL_OCCURRENCE',
+                'INSTALLMENT',
+                'VEHICLE_OPERATION',
+              ],
             },
             tenant: {
               members: {
@@ -228,7 +281,12 @@ describe('PrismaFinancialObligationRepository', () => {
           OR: expect.arrayContaining([
             expect.objectContaining({
               sourceType: {
-                in: ['CREDIT_CARD_INVOICE', 'RECURRING_BILL_OCCURRENCE', 'INSTALLMENT', 'VEHICLE_OPERATION'],
+                in: [
+                  'CREDIT_CARD_INVOICE',
+                  'RECURRING_BILL_OCCURRENCE',
+                  'INSTALLMENT',
+                  'VEHICLE_OPERATION',
+                ],
               },
               tenant: {
                 members: {
@@ -486,8 +544,8 @@ describe('PrismaFinancialObligationRepository', () => {
   it.each([
     FinancialObligationSourceType.INSTALLMENT,
     FinancialObligationSourceType.RECURRING_BILL_OCCURRENCE,
-  ])("allows an alternative account for %s settlements", async (sourceType) => {
-    const sourceId = "source-2";
+  ])('allows an alternative account for %s settlements', async (sourceType) => {
+    const sourceId = 'source-2';
     const sourced = new FinancialObligationEntity({
       ...obligation.toJSON(),
       sourceType,
@@ -497,10 +555,10 @@ describe('PrismaFinancialObligationRepository', () => {
     tx.financialObligation.findFirst.mockResolvedValueOnce(
       rawObligation({ sourceType, sourceId }),
     );
-    tx.account.findFirst.mockResolvedValueOnce({ id: "account-2" });
+    tx.account.findFirst.mockResolvedValueOnce({ id: 'account-2' });
 
-    const settlement = createSettlement("50.00", {
-      accountId: "account-2",
+    const settlement = createSettlement('50.00', {
+      accountId: 'account-2',
       paymentMethod: FinancialPaymentMethod.BANK_SLIP,
     });
 
@@ -509,8 +567,8 @@ describe('PrismaFinancialObligationRepository', () => {
     expect(tx.account.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({
-          id: "account-2",
-          tenantId: "tenant-1",
+          id: 'account-2',
+          tenantId: 'tenant-1',
           archivedAt: null,
         }),
       }),
@@ -518,35 +576,35 @@ describe('PrismaFinancialObligationRepository', () => {
     expect(tx.financialObligationSettlement.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
-          accountId: "account-2",
+          accountId: 'account-2',
           paymentMethod: FinancialPaymentMethod.BANK_SLIP,
         }),
       }),
     );
   });
 
-  it("blocks credit card invoice settlement before its closing date without financial side effects", async () => {
+  it('blocks credit card invoice settlement before its closing date without financial side effects', async () => {
     tx.financialObligation.findFirst.mockResolvedValueOnce(
       rawObligation({
         accountId: null,
-        sourceType: "CREDIT_CARD_INVOICE",
-        sourceId: "invoice-1",
+        sourceType: 'CREDIT_CARD_INVOICE',
+        sourceId: 'invoice-1',
       }),
     );
 
     tx.creditCardInvoice.findFirst.mockResolvedValueOnce({
       closingDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-      status: "OPEN",
+      status: 'OPEN',
     });
 
-    const settlement = createSettlement("50.00", {
-      accountId: "account-2",
+    const settlement = createSettlement('50.00', {
+      accountId: 'account-2',
     });
 
     await expect(
       repository.settle(cardInvoiceObligation(), { settlement }),
     ).rejects.toThrow(
-      "A fatura só poderá ser paga a partir da data de fechamento.",
+      'A fatura só poderá ser paga a partir da data de fechamento.',
     );
 
     expect(tx.account.findFirst).not.toHaveBeenCalled();
@@ -719,36 +777,49 @@ describe('PrismaFinancialObligationRepository', () => {
       }),
     );
   });
-  it("lists obligations with pagination, filters and financial summary", async () => {
+  it('lists obligations with pagination, filters and financial summary', async () => {
     const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
-    const startDate = new Date("2026-11-01T00:00:00.000Z");
-    const endDate = new Date("2026-11-30T23:59:59.999Z");
+    const startDate = new Date('2026-11-01T00:00:00.000Z');
+    const endDate = new Date('2026-11-30T23:59:59.999Z');
 
     const pageRecords = [
-      rawObligation({ id: "pending-1", amount: new Prisma.Decimal("100.00"), dueDate: yesterday }),
-      rawObligation({ id: "partial-1", amount: new Prisma.Decimal("80.00"), status: "PARTIALLY_SETTLED", dueDate: yesterday }),
+      rawObligation({
+        id: 'pending-1',
+        amount: new Prisma.Decimal('100.00'),
+        dueDate: yesterday,
+      }),
+      rawObligation({
+        id: 'partial-1',
+        amount: new Prisma.Decimal('80.00'),
+        status: 'PARTIALLY_SETTLED',
+        dueDate: yesterday,
+      }),
     ];
 
     const summaryRecords = [
-      rawObligation({ id: "pending-1", amount: new Prisma.Decimal("100.00"), dueDate: yesterday }),
       rawObligation({
-        id: "partial-1",
-        amount: new Prisma.Decimal("80.00"),
-        status: "PARTIALLY_SETTLED",
+        id: 'pending-1',
+        amount: new Prisma.Decimal('100.00'),
         dueDate: yesterday,
-        settlements: [{ principalAmount: new Prisma.Decimal("20.00") }],
       }),
       rawObligation({
-        id: "settled-1",
-        amount: new Prisma.Decimal("50.00"),
-        status: "SETTLED",
+        id: 'partial-1',
+        amount: new Prisma.Decimal('80.00'),
+        status: 'PARTIALLY_SETTLED',
         dueDate: yesterday,
-        settlements: [{ principalAmount: new Prisma.Decimal("50.00") }],
+        settlements: [{ principalAmount: new Prisma.Decimal('20.00') }],
       }),
       rawObligation({
-        id: "canceled-1",
-        amount: new Prisma.Decimal("30.00"),
-        status: "CANCELED",
+        id: 'settled-1',
+        amount: new Prisma.Decimal('50.00'),
+        status: 'SETTLED',
+        dueDate: yesterday,
+        settlements: [{ principalAmount: new Prisma.Decimal('50.00') }],
+      }),
+      rawObligation({
+        id: 'canceled-1',
+        amount: new Prisma.Decimal('30.00'),
+        status: 'CANCELED',
         dueDate: yesterday,
       }),
     ];
@@ -757,11 +828,11 @@ describe('PrismaFinancialObligationRepository', () => {
       .mockResolvedValueOnce(pageRecords)
       .mockResolvedValueOnce(summaryRecords);
 
-    const result = await repository.findManyPaginated("tenant-1", "user-1", {
+    const result = await repository.findManyPaginated('tenant-1', 'user-1', {
       type: FinancialObligationType.PAYABLE,
       status: undefined,
       sourceType: FinancialObligationSourceType.MANUAL,
-      accountId: "account-1",
+      accountId: 'account-1',
       startDate,
       endDate,
       page: 2,
@@ -782,9 +853,9 @@ describe('PrismaFinancialObligationRepository', () => {
       partiallySettledCount: 1,
       settledCount: 1,
       canceledCount: 1,
-      totalRemainingAmount: "160.00",
+      totalRemainingAmount: '160.00',
       overdueCount: 2,
-      overdueRemainingAmount: "160.00",
+      overdueRemainingAmount: '160.00',
     });
 
     expect(prisma.financialObligation.findMany).toHaveBeenCalledTimes(2);
@@ -794,19 +865,19 @@ describe('PrismaFinancialObligationRepository', () => {
       expect.objectContaining({
         skip: 10,
         take: 10,
-        orderBy: [{ dueDate: "asc" }, { createdAt: "desc" }],
+        orderBy: [{ dueDate: 'asc' }, { createdAt: 'desc' }],
         where: expect.objectContaining({
-          tenantId: "tenant-1",
+          tenantId: 'tenant-1',
           type: FinancialObligationType.PAYABLE,
           sourceType: FinancialObligationSourceType.MANUAL,
-          accountId: "account-1",
+          accountId: 'account-1',
           dueDate: { gte: startDate, lte: endDate },
           OR: expect.arrayContaining([
             {
               account: {
                 is: {
                   accountMembers: {
-                    some: { userId: "user-1", status: "ACTIVE" },
+                    some: { userId: 'user-1', status: 'ACTIVE' },
                   },
                 },
               },
@@ -820,10 +891,10 @@ describe('PrismaFinancialObligationRepository', () => {
       2,
       expect.objectContaining({
         where: expect.objectContaining({
-          tenantId: "tenant-1",
+          tenantId: 'tenant-1',
           type: FinancialObligationType.PAYABLE,
           sourceType: FinancialObligationSourceType.MANUAL,
-          accountId: "account-1",
+          accountId: 'account-1',
         }),
         select: expect.objectContaining({
           amount: true,
@@ -838,8 +909,7 @@ describe('PrismaFinancialObligationRepository', () => {
     );
   });
 
-
-  it("classifies installment payment status using due and settlement dates", async () => {
+  it('classifies installment payment status using due and settlement dates', async () => {
     const today = new Date();
     today.setUTCHours(0, 0, 0, 0);
 
@@ -851,49 +921,41 @@ describe('PrismaFinancialObligationRepository', () => {
 
     const summaryRecords = [
       rawObligation({
-        id: "installment-early",
-        amount: new Prisma.Decimal("50.00"),
-        status: "SETTLED",
+        id: 'installment-early',
+        amount: new Prisma.Decimal('50.00'),
+        status: 'SETTLED',
         dueDate: tomorrow,
         settledAt: today,
-        settlements: [
-          { principalAmount: new Prisma.Decimal("50.00") },
-        ],
+        settlements: [{ principalAmount: new Prisma.Decimal('50.00') }],
       }),
       rawObligation({
-        id: "installment-late-settled",
-        amount: new Prisma.Decimal("60.00"),
-        status: "SETTLED",
+        id: 'installment-late-settled',
+        amount: new Prisma.Decimal('60.00'),
+        status: 'SETTLED',
         dueDate: yesterday,
         settledAt: today,
-        settlements: [
-          { principalAmount: new Prisma.Decimal("60.00") },
-        ],
+        settlements: [{ principalAmount: new Prisma.Decimal('60.00') }],
       }),
       rawObligation({
-        id: "installment-late-open",
-        amount: new Prisma.Decimal("80.00"),
-        status: "PENDING",
+        id: 'installment-late-open',
+        amount: new Prisma.Decimal('80.00'),
+        status: 'PENDING',
         dueDate: yesterday,
       }),
       rawObligation({
-        id: "installment-current-partial",
-        amount: new Prisma.Decimal("100.00"),
-        status: "PARTIALLY_SETTLED",
+        id: 'installment-current-partial',
+        amount: new Prisma.Decimal('100.00'),
+        status: 'PARTIALLY_SETTLED',
         dueDate: tomorrow,
-        settlements: [
-          { principalAmount: new Prisma.Decimal("25.00") },
-        ],
+        settlements: [{ principalAmount: new Prisma.Decimal('25.00') }],
       }),
       rawObligation({
-        id: "installment-settled-on-due-date",
-        amount: new Prisma.Decimal("30.00"),
-        status: "SETTLED",
+        id: 'installment-settled-on-due-date',
+        amount: new Prisma.Decimal('30.00'),
+        status: 'SETTLED',
         dueDate: today,
         settledAt: today,
-        settlements: [
-          { principalAmount: new Prisma.Decimal("30.00") },
-        ],
+        settlements: [{ principalAmount: new Prisma.Decimal('30.00') }],
       }),
     ];
 
@@ -901,41 +963,42 @@ describe('PrismaFinancialObligationRepository', () => {
       .mockResolvedValueOnce([])
       .mockResolvedValueOnce(summaryRecords);
 
-    const result = await repository.findManyPaginated(
-      "tenant-1",
-      "user-1",
-      {
-        type: FinancialObligationType.PAYABLE,
-        sourceType: FinancialObligationSourceType.INSTALLMENT,
-        page: 1,
-        limit: 20,
-      },
-    );
+    const result = await repository.findManyPaginated('tenant-1', 'user-1', {
+      type: FinancialObligationType.PAYABLE,
+      sourceType: FinancialObligationSourceType.INSTALLMENT,
+      page: 1,
+      limit: 20,
+    });
 
     expect(result.summary.installmentPaymentStatus).toEqual({
       earlyCount: 1,
-      earlyAmount: "50.00",
+      earlyAmount: '50.00',
       onTimeCount: 1,
-      onTimeAmount: "30.00",
+      onTimeAmount: '30.00',
       overdueCount: 2,
-      overdueAmount: "140.00",
+      overdueAmount: '140.00',
       currentCount: 1,
-      currentAmount: "75.00",
+      currentAmount: '75.00',
     });
 
     expect(prisma.financialObligation.findMany).toHaveBeenNthCalledWith(
       1,
       expect.objectContaining({
         where: expect.objectContaining({
-          tenantId: "tenant-1",
+          tenantId: 'tenant-1',
           OR: expect.arrayContaining([
             expect.objectContaining({
               sourceType: {
-                in: ["CREDIT_CARD_INVOICE", "RECURRING_BILL_OCCURRENCE", "INSTALLMENT", "VEHICLE_OPERATION"],
+                in: [
+                  'CREDIT_CARD_INVOICE',
+                  'RECURRING_BILL_OCCURRENCE',
+                  'INSTALLMENT',
+                  'VEHICLE_OPERATION',
+                ],
               },
               tenant: {
                 members: {
-                  some: { userId: "user-1", status: "ACTIVE" },
+                  some: { userId: 'user-1', status: 'ACTIVE' },
                 },
               },
             }),
@@ -945,12 +1008,12 @@ describe('PrismaFinancialObligationRepository', () => {
     );
   });
 
-  it("normalizes pagination page and limit boundaries", async () => {
+  it('normalizes pagination page and limit boundaries', async () => {
     prisma.financialObligation.findMany
       .mockResolvedValueOnce([])
       .mockResolvedValueOnce([]);
 
-    const result = await repository.findManyPaginated("tenant-1", "user-1", {
+    const result = await repository.findManyPaginated('tenant-1', 'user-1', {
       page: -5,
       limit: 500,
     });
@@ -970,5 +1033,4 @@ describe('PrismaFinancialObligationRepository', () => {
       }),
     );
   });
-
 });

@@ -3,7 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { CategoryDomain, Prisma } from '@prisma/client';
 
 import { PrismaService } from '../../../../../infrastructure/database/prisma.service';
 import { TenantMemberRepository } from '../../../../tenant/domain/repositories/tenant-member.repository';
@@ -16,6 +16,7 @@ export interface CreateCreditCardPurchaseInput {
   userId: string;
   creditCardId: string;
   categoryId: string;
+  categoryDomain?: CategoryDomain;
   subCategoryId?: string;
   title: string;
   totalAmount: string;
@@ -111,6 +112,9 @@ export class CreateCreditCardPurchaseUseCase {
           id: input.categoryId,
           tenantId: input.tenantId,
           deletedAt: null,
+          ...(input.categoryDomain
+            ? { domains: { some: { domain: input.categoryDomain } } }
+            : {}),
         },
         select: {
           id: true,
@@ -119,9 +123,7 @@ export class CreateCreditCardPurchaseUseCase {
       });
 
       if (!category) {
-        throw new NotFoundException(
-          'Categoria não encontrada neste Espaço.',
-        );
+        throw new NotFoundException('Categoria não encontrada neste Espaço.');
       }
 
       if (category.type !== 'EXPENSE') {
@@ -193,10 +195,7 @@ export class CreateCreditCardPurchaseUseCase {
         cyclesByMonth.set(monthKey, schedule.cycle);
       }
 
-      const invoicesByMonth = new Map<
-        string,
-        { id: string; dueDate: Date }
-      >();
+      const invoicesByMonth = new Map<string, { id: string; dueDate: Date }>();
 
       for (const [monthKey, cycle] of cyclesByMonth) {
         const invoice = await tx.creditCardInvoice.upsert({
@@ -240,9 +239,7 @@ export class CreateCreditCardPurchaseUseCase {
           const invoice = invoicesByMonth.get(monthKey);
 
           if (!invoice) {
-            throw new Error(
-              'Fatura não encontrada para a parcela calculada.',
-            );
+            throw new Error('Fatura não encontrada para a parcela calculada.');
           }
 
           return {
@@ -298,10 +295,7 @@ export class CreateCreditCardPurchaseUseCase {
           },
         });
 
-        if (
-          existingObligation &&
-          existingObligation.status !== 'PENDING'
-        ) {
+        if (existingObligation && existingObligation.status !== 'PENDING') {
           throw new BadRequestException(
             'A obrigação desta fatura não está mais pendente e não pode receber novas compras.',
           );
@@ -311,8 +305,7 @@ export class CreateCreditCardPurchaseUseCase {
           `${String(cycle.referenceMonth.getUTCMonth() + 1).padStart(2, '0')}` +
           `/${cycle.referenceMonth.getUTCFullYear()}`;
 
-        const obligationTitle =
-          `Fatura ${card.name} ${referenceMonth}`;
+        const obligationTitle = `Fatura ${card.name} ${referenceMonth}`;
 
         const obligationData = {
           accountId: null,

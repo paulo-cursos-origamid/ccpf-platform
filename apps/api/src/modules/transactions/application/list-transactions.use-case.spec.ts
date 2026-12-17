@@ -1,4 +1,4 @@
-import { TransactionType } from '@prisma/client';
+import { TransactionType, CategoryDomain } from '@prisma/client';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 import { ListTransactionsUseCase } from './list-transactions.use-case';
 
@@ -13,6 +13,28 @@ describe('ListTransactionsUseCase', () => {
     useCase = new ListTransactionsUseCase({
       transaction: { findMany },
     } as unknown as PrismaService);
+  });
+
+  it('filtra transações pelas categorias do domínio DOMESTIC', async () => {
+    await useCase.execute(
+      'tenant-1',
+      'user-1',
+      undefined,
+      undefined,
+      CategoryDomain.DOMESTIC,
+    );
+
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          tenantId: 'tenant-1',
+          userId: 'user-1',
+          category: {
+            domains: { some: { domain: CategoryDomain.DOMESTIC } },
+          },
+        }),
+      }),
+    );
   });
 
   it('filtra pelo Espaço, usuário, exclusão lógica e vínculo ativo', async () => {

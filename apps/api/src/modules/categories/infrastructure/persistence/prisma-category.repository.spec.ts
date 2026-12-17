@@ -1,3 +1,4 @@
+import { CategoryDomain } from '@prisma/client';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 
 import { PrismaService } from '../../../../infrastructure/database/prisma.service';
@@ -107,6 +108,20 @@ describe('PrismaCategoryRepository — isolamento multi-tenant', () => {
 
     repository = new PrismaCategoryRepository(
       prisma as unknown as PrismaService,
+    );
+  });
+
+  it('filtra categorias pelo domínio DOMESTIC sem perder o isolamento do Espaço', async () => {
+    await repository.list(tenantA, undefined, CategoryDomain.DOMESTIC);
+
+    expect(prisma.category.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          tenantId: tenantA,
+          deletedAt: null,
+          domains: { some: { domain: CategoryDomain.DOMESTIC } },
+        },
+      }),
     );
   });
 
