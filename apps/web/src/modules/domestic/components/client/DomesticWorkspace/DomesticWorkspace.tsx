@@ -8,6 +8,27 @@
  * armazenamento financeiro próprio.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  CalendarDays,
+  House,
+  Receipt,
+  Repeat,
+  Wallet,
+} from "lucide-react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { Modal } from "@/components/ui/overlay/Modal";
 import {
   Button,
@@ -22,6 +43,7 @@ import { useCategories } from "@/modules/categories/hooks/client/useCategories";
 import { useTransactions } from "@/modules/transactions/hooks/client/useTransactions";
 import { useFinancialObligations } from "@/modules/accounts-payable-receivable/hooks/client/useFinancialObligations";
 import { financialObligationsService } from "@/modules/accounts-payable-receivable/services/financial-obligations.service";
+import { transactionsService } from "@/modules/transactions/services/transactions.service";
 import { recurringBillsService } from "@/modules/recurring-bills/services/recurring-bills.service";
 import { CreateTransactionModal } from "@/modules/transactions/components/client/CreateTransactionModal";
 import type { RecurringBill } from "@/modules/recurring-bills/types/recurring-bill";
@@ -31,6 +53,27 @@ const currency = new Intl.NumberFormat("pt-BR", {
   style: "currency",
   currency: "BRL",
 });
+
+type TabId = "overview" | "management" | "operations" | "history";
+
+const tabs: { id: TabId; label: string }[] = [
+  { id: "overview", label: "Visão geral" },
+  { id: "management", label: "Gerenciamento" },
+  { id: "operations", label: "Operações" },
+  { id: "history", label: "Histórico" },
+];
+
+// Paleta compartilhada pelos gráficos do painel Doméstico.
+const chartColors = [
+  "#1266ff",
+  "#7138ff",
+  "#0d9488",
+  "#d97706",
+  "#e05252",
+  "#64748b",
+  "#0891b2",
+  "#8b5cf6",
+];
 
 function todayDate() {
   const now = new Date();
@@ -59,6 +102,7 @@ function formatDate(value: string) {
 }
 
 export function DomesticWorkspace() {
+  const [activeTab, setActiveTab] = useState<TabId>("overview");
   const [month, setMonth] = useState(currentMonth());
   const [expenseModalOpen, setExpenseModalOpen] = useState(false);
   const [obligationModalOpen, setObligationModalOpen] = useState(false);
@@ -75,6 +119,10 @@ export function DomesticWorkspace() {
 
   const [recurringBills, setRecurringBills] = useState<RecurringBill[]>([]);
   const [recurringLoading, setRecurringLoading] = useState(true);
+  const [monthlyExpenses, setMonthlyExpenses] = useState<
+    { referenceMonth: string; label: string; total: number }[]
+  >([]);
+  const [monthlyLoading, setMonthlyLoading] = useState(false);
 
   const {
     transactions,
@@ -97,7 +145,7 @@ export function DomesticWorkspace() {
   } = useFinancialObligations({
     type: "PAYABLE",
     page: 1,
-    limit: 8,
+    limit: 100,
     domain: "DOMESTIC",
   });
 
@@ -176,6 +224,148 @@ export function DomesticWorkspace() {
     [transactions],
   );
 
+  useEffect(() => {
+    let active = true;
+
+    async function loadMonthlyExpenses() {
+      const [year, monthNumber] = month.split("-").map(Number);
+
+      if (!year || !monthNumber) return;
+
+      const references = Array.from({ length: 6 }, (_, index) => {
+        const date = new Date(year, monthNumber - 1 - (5 - index), 1);
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+      });
+
+      setMonthlyLoading(true);
+
+      try {
+        const result = await Promise.all(
+          references.map(async (referenceMonth) => {
+            const entries = await transactionsService.list(
+              "EXPENSE",
+              referenceMonth,
+              "DOMESTIC",
+            );
+
+            const total = entries.reduce(
+              (sum, transaction) => sum + amount(transaction.amount),
+              0,
+            );
+
+            const label = new Intl.DateTimeFormat("pt-BR", {
+              month: "short",
+            }).format(new Date(`${referenceMonth}-01T12:00:00`));
+
+            return { referenceMonth, label, total };
+          }),
+        );
+
+        if (active) setMonthlyExpenses(result);
+      } catch {
+        if (active) setMonthlyExpenses([]);
+      } finally {
+        if (active) setMonthlyLoading(false);
+      }
+    }
+
+    void loadMonthlyExpenses();
+
+    return () => {
+      active = false;
+    };
+  }, [month]);
+
+  const expenseByCategory = useMemo(() => {
+    const grouped = new Map<string, number>();
+
+    transactions.forEach((transaction) => {
+      const category = categories.find(
+        (item) => item.id === transaction.categoryId,
+      );
+      const name = category?.name ?? "Outra categoria";
+
+      grouped.set(
+        name,
+        (grouped.get(name) ?? 0) + amount(transaction.amount),
+      );
+    });
+
+    return Array.from(grouped.entries())
+      .map(([name, value]) => ({ name, value }))
+      .filter((item) => item.value > 0)
+      .sort((left, right) => right.value - left.value);
+  }, [transactions, categories]);
+
+  const pendingObligations = useMemo(
+    () =>
+      obligations
+        .filter(
+          (item) =>
+            item.status === "PENDING" ||
+            item.status === "PARTIALLY_SETTLED",
+        )
+        .sort(
+          (left, right) =>
+            new Date(left.dueDate).getTime() -
+            new Date(right.dueDate).getTime(),
+        ),
+    [obligations],
+  );
+
+  const recentTransactions = useMemo(
+    () =>
+      [...transactions].sort(
+        (left, right) =>
+          new Date(right.date).getTime() -
+          new Date(left.date).getTime(),
+      ),
+    [transactions],
+  );
+
+  // O histórico reúne registros de despesas, compromissos e liquidações.
+  // Cada evento utiliza a data e o valor retornados pelos módulos financeiros.
+  const historyItems = useMemo(() => {
+    const transactionEvents = transactions.map((transaction) => ({
+      id: `transaction-${transaction.id}`,
+      date: transaction.date,
+      title: transaction.title,
+      description: "Despesa registrada",
+      value: amount(transaction.amount),
+      type: "transaction" as const,
+    }));
+
+    const obligationEvents = obligations.flatMap((item) => {
+      const createdEvent = [{
+        id: `obligation-${item.id}`,
+        date: item.createdAt,
+        title: item.title,
+        description: "Compromisso cadastrado",
+        value: amount(item.amount),
+        type: "obligation" as const,
+      }];
+
+      const settlementEvents = (item.settlements ?? []).map((settlement) => ({
+        id: `settlement-${settlement.id}`,
+        date: settlement.settledAt,
+        title: item.title,
+        description: "Pagamento de compromisso",
+        value: amount(settlement.settledAmount),
+        type: "settlement" as const,
+      }));
+
+      return [...createdEvent, ...settlementEvents];
+    });
+
+    return [...transactionEvents, ...obligationEvents]
+      .filter((item) => Number.isFinite(Date.parse(item.date)))
+      .sort(
+        (left, right) =>
+          new Date(right.date).getTime() -
+          new Date(left.date).getTime(),
+      );
+  }, [transactions, obligations]);
+
   async function handleCreateObligation(
     event: React.FormEvent<HTMLFormElement>,
   ) {
@@ -246,11 +436,11 @@ export function DomesticWorkspace() {
     <main className={styles.workspace}>
       <header className={styles.header}>
         <div className={styles.heading}>
-          <span className={styles.eyebrow}>DOMÍNIO</span>
+          <span className={styles.eyebrow}>DOMÍNIO FINANCEIRO</span>
           <h1>Doméstico</h1>
           <p>
-            Organize as despesas, compromissos, compras parceladas e contas
-            recorrentes da sua casa.
+            Acompanhe os gastos da casa, organize os compromissos e tenha
+            controle sobre as despesas familiares.
           </p>
         </div>
 
@@ -261,7 +451,8 @@ export function DomesticWorkspace() {
               className={`${styles.actionButton} ${styles.primaryAction}`}
               onClick={() => setExpenseModalOpen(true)}
             >
-              + Nova despesa
+              <Receipt size={16} />
+              Nova despesa
             </button>
             <button
               type="button"
@@ -278,12 +469,13 @@ export function DomesticWorkspace() {
                 setObligationModalOpen(true);
               }}
             >
-              + Novo compromisso
+              <Wallet size={16} />
+              Novo compromisso
             </button>
           </div>
 
           <label className={styles.monthPicker}>
-            <span>Período das movimentações</span>
+            <span>Período de referência</span>
             <input
               type="month"
               value={month}
@@ -293,126 +485,606 @@ export function DomesticWorkspace() {
         </div>
       </header>
 
-      <section
-        className={styles.metrics}
-        aria-label="Resumo financeiro doméstico"
-      >
-        <article className={styles.metric}>
-          <span>Despesas do período</span>
-          <strong>
-            {transactionsLoading ? "Carregando..." : currency.format(totalExpenses)}
-          </strong>
-          <small>{transactions.length} movimentações no período</small>
-        </article>
+      <nav className={styles.tabs} aria-label="Seções do Doméstico">
+        {tabs.map((tab) => (
+          <button
+            type="button"
+            key={tab.id}
+            className={activeTab === tab.id ? styles.activeTab : ""}
+            aria-current={activeTab === tab.id ? "page" : undefined}
+            onClick={() => setActiveTab(tab.id)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </nav>
 
-        <article className={styles.metric}>
-          <span>Compromissos em aberto</span>
-          <strong>
-            {obligationsLoading
-              ? "Carregando..."
-              : currency.format(amount(summary.totalRemainingAmount))}
-          </strong>
-          <small>
-            {summary.pendingCount + summary.partiallySettledCount} pendências
-          </small>
-        </article>
+      {activeTab === "overview" ? (
+        <>
+          <section className={styles.metrics} aria-label="Indicadores domésticos">
+            <article className={styles.metricCard}>
+              <span className={styles.metricLabel}>Despesas do período</span>
+              <strong>
+                {transactionsLoading ? "Carregando..." : currency.format(totalExpenses)}
+              </strong>
+              <small>{transactions.length} despesas registradas</small>
+              <span className={styles.metricIcon}>
+                <Receipt size={19} />
+              </span>
+            </article>
 
-        <article className={styles.metric}>
-          <span>Contas recorrentes</span>
-          <strong>{recurringLoading ? "..." : recurringBills.length}</strong>
-          <small>Recorrências domésticas ativas</small>
-        </article>
-      </section>
+            <article className={styles.metricCard}>
+              <span className={styles.metricLabel}>Compromissos em aberto</span>
+              <strong>
+                {obligationsLoading
+                  ? "Carregando..."
+                  : currency.format(amount(summary.totalRemainingAmount))}
+              </strong>
+              <small>
+                {summary.pendingCount + summary.partiallySettledCount} pendências
+              </small>
+              <span className={styles.metricIcon}>
+                <Wallet size={19} />
+              </span>
+            </article>
 
-      <section className={styles.columns}>
-        <article className={styles.panel}>
-          <div className={styles.panelHeader}>
-            <div>
-              <h2>Compromissos pendentes</h2>
-              <p>Obrigações domésticas registradas no financeiro.</p>
-            </div>
-            <span className={styles.counter}>{obligations.length}</span>
-          </div>
+            <article className={styles.metricCard}>
+              <span className={styles.metricLabel}>Despesas em atraso</span>
+              <strong>
+                {obligationsLoading
+                  ? "Carregando..."
+                  : currency.format(amount(summary.overdueRemainingAmount))}
+              </strong>
+              <small>{summary.overdueCount} compromissos vencidos</small>
+              <span className={styles.metricIcon}>
+                <AlertTriangle size={19} />
+              </span>
+            </article>
 
-          {obligationsLoading ? (
-            <p className={styles.empty}>Carregando compromissos...</p>
-          ) : obligations.length === 0 ? (
-            <p className={styles.empty}>
-              Nenhum compromisso doméstico encontrado.
-            </p>
-          ) : (
-            <ul className={styles.list}>
-              {obligations.map((item) => (
-                <li key={item.id}>
-                  <div>
-                    <strong>{item.title}</strong>
-                    <small>Vencimento: {formatDate(item.dueDate)}</small>
-                  </div>
-                  <strong>{currency.format(amount(item.amount))}</strong>
-                </li>
-              ))}
-            </ul>
-          )}
-        </article>
+            <article className={styles.metricCard}>
+              <span className={styles.metricLabel}>Contas recorrentes</span>
+              <strong>{recurringLoading ? "..." : recurringBills.length}</strong>
+              <small>Recorrências domésticas ativas</small>
+              <span className={styles.metricIcon}>
+                <Repeat size={19} />
+              </span>
+            </article>
+          </section>
 
-        <article className={styles.panel}>
-          <div className={styles.panelHeader}>
-            <div>
-              <h2>Categorias domésticas</h2>
-              <p>Classificações disponíveis para despesas da casa.</p>
-            </div>
-            <span className={styles.counter}>{categories.length}</span>
-          </div>
-
-          {categoriesLoading ? (
-            <p className={styles.empty}>Carregando categorias...</p>
-          ) : categories.length === 0 ? (
-            <p className={styles.empty}>
-              Nenhuma categoria doméstica encontrada.
-            </p>
-          ) : (
-            <ul className={styles.categoryList}>
-              {categories.map((category) => (
-                <li key={category.id}>{category.name}</li>
-              ))}
-            </ul>
-          )}
-        </article>
-      </section>
-
-      <section className={styles.panel}>
-        <div className={styles.panelHeader}>
-          <div>
-            <h2>Movimentações do período</h2>
-            <p>
-              Despesas vinculadas a categorias do domínio Doméstico.
-            </p>
-          </div>
-          <span className={styles.counter}>{transactions.length}</span>
-        </div>
-
-        {transactionsLoading ? (
-          <p className={styles.empty}>Carregando movimentações...</p>
-        ) : transactions.length === 0 ? (
-          <p className={styles.empty}>
-            Nenhuma movimentação doméstica neste período.
-          </p>
-        ) : (
-          <ul className={styles.list}>
-            {transactions.map((transaction) => (
-              <li key={transaction.id}>
+          <section className={styles.overviewGrid}>
+            <article className={styles.panel}>
+              <div className={styles.panelHeader}>
                 <div>
-                  <strong>{transaction.title}</strong>
-                  <small>{formatDate(transaction.date)}</small>
+                  <h2>Despesas por categoria</h2>
+                  <p>Distribuição das despesas no período selecionado</p>
                 </div>
-                <strong className={styles.expense}>
-                  − {currency.format(amount(transaction.amount))}
-                </strong>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+                <span className={styles.countBadge}>
+                  {expenseByCategory.length} categorias
+                </span>
+              </div>
+
+              {transactionsLoading ? (
+                <p className={styles.emptyState}>Carregando categorias...</p>
+              ) : expenseByCategory.length === 0 ? (
+                <p className={styles.emptyState}>
+                  Ainda não existem despesas domésticas neste período.
+                </p>
+              ) : (
+                <div className={styles.expenseChartLayout}>
+                  <div className={styles.expenseChart}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={expenseByCategory}
+                          dataKey="value"
+                          nameKey="name"
+                          innerRadius={57}
+                          outerRadius={83}
+                          paddingAngle={3}
+                        >
+                          {expenseByCategory.map((item, index) => (
+                            <Cell
+                              key={item.name}
+                              fill={chartColors[index % chartColors.length]}
+                            />
+                          ))}
+                        </Pie>
+                        <Tooltip
+                          formatter={(value) => currency.format(Number(value ?? 0))}
+                        />
+                      </PieChart>
+                    </ResponsiveContainer>
+                    <div className={styles.expenseChartCenter}>
+                      <strong>{currency.format(totalExpenses)}</strong>
+                      <span>Total registrado</span>
+                    </div>
+                  </div>
+
+                  <div className={styles.expenseChartLegend}>
+                    {expenseByCategory.map((item, index) => (
+                      <div className={styles.expenseChartLegendItem} key={item.name}>
+                        <span
+                          className={styles.chartLegendDot}
+                          style={{
+                            backgroundColor:
+                              chartColors[index % chartColors.length],
+                          }}
+                        />
+                        <span>{item.name}</span>
+                        <strong>{currency.format(item.value)}</strong>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </article>
+
+            <article className={styles.panel}>
+              <div className={styles.panelHeader}>
+                <div>
+                  <h2>Evolução das despesas</h2>
+                  <p>Valores registrados nos últimos seis meses</p>
+                </div>
+                <span className={styles.countBadge}>6 meses</span>
+              </div>
+
+              {monthlyLoading ? (
+                <p className={styles.emptyState}>Carregando evolução mensal...</p>
+              ) : monthlyExpenses.length === 0 ||
+                monthlyExpenses.every((item) => item.total === 0) ? (
+                <p className={styles.emptyState}>
+                  Ainda não há dados suficientes para apresentar a evolução.
+                </p>
+              ) : (
+                <div className={styles.monthlyChart}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={monthlyExpenses}
+                      margin={{ top: 12, right: 8, left: 4, bottom: 4 }}
+                    >
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        vertical={false}
+                        stroke="var(--border-secondary)"
+                      />
+                      <XAxis
+                        dataKey="label"
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{ fill: "var(--text-secondary)", fontSize: 11 }}
+                      />
+                      <YAxis
+                        axisLine={false}
+                        tickLine={false}
+                        width={72}
+                        tick={{ fill: "var(--text-secondary)", fontSize: 10 }}
+                        tickFormatter={(value) =>
+                          `R$ ${Number(value).toLocaleString("pt-BR")}`
+                        }
+                      />
+                      <Tooltip
+                        formatter={(value) => currency.format(Number(value ?? 0))}
+                        labelFormatter={(label) => `Mês: ${label}`}
+                      />
+                      <Bar
+                        dataKey="total"
+                        name="Despesas"
+                        fill="#1266ff"
+                        radius={[5, 5, 0, 0]}
+                        maxBarSize={42}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </article>
+          </section>
+
+          <section className={styles.overviewGrid}>
+            <article className={styles.panel}>
+              <div className={styles.panelHeader}>
+                <div>
+                  <h2>Próximos compromissos</h2>
+                  <p>Contas pendentes organizadas por vencimento</p>
+                </div>
+                <button
+                  type="button"
+                  className={styles.textAction}
+                  onClick={() => setActiveTab("operations")}
+                >
+                  Ver todos <ArrowRight size={15} />
+                </button>
+              </div>
+
+              {obligationsLoading ? (
+                <p className={styles.emptyState}>Carregando compromissos...</p>
+              ) : pendingObligations.length === 0 ? (
+                <p className={styles.emptyState}>
+                  Nenhum compromisso pendente encontrado.
+                </p>
+              ) : (
+                <div className={styles.commitmentList}>
+                  {pendingObligations.slice(0, 5).map((item) => (
+                    <div className={styles.commitmentRow} key={item.id}>
+                      <span className={styles.operationIcon}>
+                        <CalendarDays size={17} />
+                      </span>
+                      <div className={styles.operationInfo}>
+                        <strong>{item.title}</strong>
+                        <small>
+                          {item.counterparty || "Compromisso doméstico"} · Vence{" "}
+                          {formatDate(item.dueDate)}
+                        </small>
+                      </div>
+                      <strong className={styles.operationAmount}>
+                        {currency.format(
+                          Math.max(
+                            0,
+                            amount(item.amount) -
+                              (item.settlements ?? []).reduce(
+                                (sum, settlement) =>
+                                  sum + amount(settlement.principalAmount),
+                                0,
+                              ),
+                          ),
+                        )}
+                      </strong>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </article>
+
+            <article className={styles.panel}>
+              <div className={styles.panelHeader}>
+                <div>
+                  <h2>Movimentações recentes</h2>
+                  <p>Últimas despesas registradas no período</p>
+                </div>
+                <button
+                  type="button"
+                  className={styles.textAction}
+                  onClick={() => setActiveTab("history")}
+                >
+                  Ver histórico <ArrowRight size={15} />
+                </button>
+              </div>
+
+              {transactionsLoading ? (
+                <p className={styles.emptyState}>Carregando movimentações...</p>
+              ) : recentTransactions.length === 0 ? (
+                <p className={styles.emptyState}>
+                  Ainda não existem despesas neste período.
+                </p>
+              ) : (
+                <div className={styles.operationList}>
+                  {recentTransactions.slice(0, 5).map((transaction) => (
+                    <div className={styles.operationRow} key={transaction.id}>
+                      <span className={styles.operationIcon}>
+                        <Receipt size={17} />
+                      </span>
+                      <div className={styles.operationInfo}>
+                        <strong>{transaction.title}</strong>
+                        <small>
+                          {categories.find(
+                            (category) => category.id === transaction.categoryId,
+                          )?.name ?? "Categoria"}{" "}
+                          · {formatDate(transaction.date)}
+                        </small>
+                      </div>
+                      <strong className={styles.operationAmount}>
+                        {currency.format(amount(transaction.amount))}
+                      </strong>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </article>
+          </section>
+
+          <footer className={styles.footerNote}>
+            <span>
+              <House size={14} /> Dados financeiros do Espaço ativo
+            </span>
+            <span>Referência: {formatDate(`${month}-01T12:00:00`)}</span>
+          </footer>
+        </>
+      ) : null}
+
+      {activeTab === "management" ? (
+        <>
+          <section className={styles.panel}>
+            <div className={styles.panelHeader}>
+              <div>
+                <h2>Contas financeiras</h2>
+                <p>Contas disponíveis para registrar e pagar despesas domésticas</p>
+              </div>
+              <a href="/dashboard/accounts" className={styles.textAction}>
+                Gerenciar contas <ArrowRight size={15} />
+              </a>
+            </div>
+
+            {accounts.length === 0 ? (
+              <p className={styles.emptyState}>
+                Nenhuma conta financeira cadastrada neste Espaço.
+              </p>
+            ) : (
+              <div className={styles.accountGrid}>
+                {accounts.map((account) => (
+                  <article className={styles.accountCard} key={account.id}>
+                    <div className={styles.accountTop}>
+                      <span className={styles.operationIcon}>
+                        <Wallet size={18} />
+                      </span>
+                      <span
+                        className={`${styles.accountBadge} ${
+                          account.status === "ACTIVE"
+                            ? styles.accountActive
+                            : styles.accountInactive
+                        }`}
+                      >
+                        {account.status === "ACTIVE" ? "Ativa" : "Inativa"}
+                      </span>
+                    </div>
+                    <h3>{account.name}</h3>
+                    <p>Saldo disponível na conta</p>
+                    <strong className={styles.accountBalance}>
+                      {currency.format(amount(account.balance))}
+                    </strong>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className={styles.panel}>
+            <div className={styles.panelHeader}>
+              <div>
+                <h2>Categorias domésticas</h2>
+                <p>Classificações utilizadas para organizar as despesas da casa</p>
+              </div>
+              <a href="/dashboard/categories" className={styles.textAction}>
+                Gerenciar categorias <ArrowRight size={15} />
+              </a>
+            </div>
+
+            {categoriesLoading ? (
+              <p className={styles.emptyState}>Carregando categorias...</p>
+            ) : categories.length === 0 ? (
+              <p className={styles.emptyState}>
+                Nenhuma categoria vinculada ao domínio Doméstico.
+              </p>
+            ) : (
+              <div className={styles.categoryGrid}>
+                {categories.map((category, index) => (
+                  <div className={styles.categoryCard} key={category.id}>
+                    <span
+                      className={styles.categoryDot}
+                      style={{
+                        backgroundColor:
+                          chartColors[index % chartColors.length],
+                      }}
+                    />
+                    <span>{category.name}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </>
+      ) : null}
+
+      {activeTab === "operations" ? (
+        <>
+          <section className={styles.panel}>
+            <div className={styles.panelHeader}>
+              <div>
+                <h2>Despesas registradas</h2>
+                <p>Movimentações do período selecionado</p>
+              </div>
+              <span className={styles.countBadge}>
+                {transactions.length} registros
+              </span>
+            </div>
+
+            {transactionsLoading ? (
+              <p className={styles.emptyState}>Carregando despesas...</p>
+            ) : transactions.length === 0 ? (
+              <p className={styles.emptyState}>
+                Nenhuma despesa doméstica neste período.
+              </p>
+            ) : (
+              <div className={styles.tableWrap}>
+                <table className={styles.table}>
+                  <thead>
+                    <tr>
+                      <th>Data</th>
+                      <th>Descrição</th>
+                      <th>Categoria</th>
+                      <th>Conta</th>
+                      <th>Valor</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {recentTransactions.map((transaction) => (
+                      <tr key={transaction.id}>
+                        <td>{formatDate(transaction.date)}</td>
+                        <td>
+                          <strong>{transaction.title}</strong>
+                        </td>
+                        <td>
+                          {categories.find(
+                            (category) => category.id === transaction.categoryId,
+                          )?.name ?? "Categoria"}
+                        </td>
+                        <td>
+                          {accounts.find(
+                            (account) => account.id === transaction.accountId,
+                          )?.name ?? "Conta"}
+                        </td>
+                        <td className={styles.expenseAmount}>
+                          {currency.format(amount(transaction.amount))}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          <section className={styles.panel}>
+            <div className={styles.panelHeader}>
+              <div>
+                <h2>Compromissos financeiros</h2>
+                <p>Obrigações domésticas e respectivos estados</p>
+              </div>
+              <span className={styles.countBadge}>
+                {obligations.length} registros
+              </span>
+            </div>
+
+            {obligationsLoading ? (
+              <p className={styles.emptyState}>Carregando compromissos...</p>
+            ) : obligations.length === 0 ? (
+              <p className={styles.emptyState}>
+                Nenhum compromisso doméstico encontrado.
+              </p>
+            ) : (
+              <div className={styles.commitmentList}>
+                {obligations.map((item) => {
+                  const statusLabel =
+                    item.status === "SETTLED"
+                      ? "Liquidado"
+                      : item.status === "PARTIALLY_SETTLED"
+                        ? "Parcial"
+                        : item.status === "CANCELED"
+                          ? "Cancelado"
+                          : "Pendente";
+
+                  const settledPrincipal = (item.settlements ?? []).reduce(
+                    (sum, settlement) =>
+                      sum + amount(settlement.principalAmount),
+                    0,
+                  );
+
+                  return (
+                    <div className={styles.commitmentRow} key={item.id}>
+                      <span className={styles.operationIcon}>
+                        <CalendarDays size={17} />
+                      </span>
+                      <div className={styles.operationInfo}>
+                        <strong>{item.title}</strong>
+                        <small>
+                          {item.counterparty || "Sem favorecido"} ·{" "}
+                          {formatDate(item.dueDate)}
+                        </small>
+                      </div>
+                      <span
+                        className={`${styles.statusBadge} ${
+                          item.status === "SETTLED"
+                            ? styles.statusSettled
+                            : item.status === "CANCELED"
+                              ? styles.statusCanceled
+                              : item.status === "PARTIALLY_SETTLED"
+                                ? styles.statusPartial
+                                : styles.statusPending
+                        }`}
+                      >
+                        {statusLabel}
+                      </span>
+                      <strong className={styles.operationAmount}>
+                        {currency.format(
+                          Math.max(0, amount(item.amount) - settledPrincipal),
+                        )}
+                      </strong>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          <section className={styles.panel}>
+            <div className={styles.panelHeader}>
+              <div>
+                <h2>Contas recorrentes</h2>
+                <p>Despesas domésticas programadas para repetição</p>
+              </div>
+              <span className={styles.countBadge}>
+                {recurringBills.length} ativas
+              </span>
+            </div>
+
+            {recurringLoading ? (
+              <p className={styles.emptyState}>Carregando recorrências...</p>
+            ) : recurringBills.length === 0 ? (
+              <p className={styles.emptyState}>
+                Nenhuma conta recorrente doméstica ativa.
+              </p>
+            ) : (
+              <div className={styles.commitmentList}>
+                {recurringBills.map((bill) => (
+                  <div className={styles.commitmentRow} key={bill.id}>
+                    <span className={styles.operationIcon}>
+                      <Repeat size={17} />
+                    </span>
+                    <div className={styles.operationInfo}>
+                      <strong>{bill.title}</strong>
+                      <small>
+                        {bill.category.name} · Vence todo dia {bill.dueDay}
+                      </small>
+                    </div>
+                    <strong className={styles.operationAmount}>
+                      {currency.format(amount(bill.expectedAmount))}
+                    </strong>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </>
+      ) : null}
+
+      {activeTab === "history" ? (
+        <section className={styles.panel}>
+          <div className={styles.panelHeader}>
+            <div>
+              <h2>Histórico de atividades</h2>
+              <p>
+                Despesas, compromissos e pagamentos registrados no Doméstico
+              </p>
+            </div>
+            <span className={styles.countBadge}>
+              {historyItems.length} eventos
+            </span>
+          </div>
+
+          {transactionsLoading || obligationsLoading ? (
+            <p className={styles.emptyState}>Carregando histórico...</p>
+          ) : historyItems.length === 0 ? (
+            <p className={styles.emptyState}>
+              Ainda não existem atividades para apresentar.
+            </p>
+          ) : (
+            <div className={styles.timeline}>
+              {historyItems.slice(0, 50).map((item) => (
+                <article className={styles.timelineItem} key={item.id}>
+                  <time>{formatDate(item.date)}</time>
+                  <span className={styles.timelineMarker} />
+                  <div className={styles.timelineContent}>
+                    <div>
+                      <strong>{item.title}</strong>
+                      <p>{item.description}</p>
+                    </div>
+                    <strong>{currency.format(item.value)}</strong>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      ) : null}
 
       <CreateTransactionModal
         open={expenseModalOpen}
