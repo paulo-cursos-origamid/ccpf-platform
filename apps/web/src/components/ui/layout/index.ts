@@ -1,8 +1,9 @@
 /**
- * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ * Responsabilidade deste módulo: centralizar as exportações dos componentes
+ * reutilizáveis de layout da aplicação.
  */
 export * from "./Card";
+export * from "./Loading";
 // export * from "./Divider";
 // export * from "./EmptyState";
-// export * from "./Loading";
 // export * from "./Spinner";

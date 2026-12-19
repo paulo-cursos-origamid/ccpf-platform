@@ -1,33 +1,27 @@
 /**
- * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ * Responsabilidade: proteger as rotas privadas e aguardar a inicialização
+ * da sessão antes de apresentar o conteúdo financeiro da aplicação.
  */
 "use client";
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
+import { Loading } from "@/components/ui/layout";
 import { useIdentityStore } from "../../../stores/identity.store";
 
-/** Define o contrato de dados usado por `AuthBoundaryProps`. */
 interface AuthBoundaryProps {
   children: React.ReactNode;
 }
 
-/** Componente React `AuthBoundary` que renderiza a interface responsável por esta parte da tela. */
 export function AuthBoundary({ children }: AuthBoundaryProps) {
   const router = useRouter();
 
   const loading = useIdentityStore((state) => state.loading);
-
   const initialized = useIdentityStore((state) => state.initialized);
-
-  const isAuthenticated = useIdentityStore((state) => state.isAuthenticated);
-
-  console.log("AuthBoundary state", {
-    initialized,
-    loading,
-    isAuthenticated,
-  });
+  const isAuthenticated = useIdentityStore(
+    (state) => state.isAuthenticated,
+  );
 
   useEffect(() => {
     if (initialized && !loading && !isAuthenticated) {
@@ -35,8 +29,9 @@ export function AuthBoundary({ children }: AuthBoundaryProps) {
     }
   }, [initialized, loading, isAuthenticated, router]);
 
+  // Mantém a mesma animação global enquanto a API valida a sessão.
   if (!initialized || loading) {
-    return <div>Carregando...</div>;
+    return <Loading />;
   }
 
   if (!isAuthenticated) {
