@@ -1,4 +1,5 @@
 "use client";
+import { FormActions } from "@/components/ui/forms";
 
 /**
  * Tela funcional do domínio Veículos.
@@ -388,7 +389,7 @@ function VehicleForm({
           Observações
           <textarea name="notes" rows={3} defaultValue={vehicle?.notes ?? ""} />
         </label>
-        <div className={styles.formActions}>
+        <FormActions className={styles.formActions}>
           <button
             type="button"
             className={styles.secondaryButton}
@@ -403,7 +404,7 @@ function VehicleForm({
           >
             {saving ? "Salvando..." : "Salvar veículo"}
           </button>
-        </div>
+        </FormActions>
       </form>
     </section>
   );
@@ -908,7 +909,7 @@ function OperationForm({
           </>
         ) : null}
 
-        <div className={styles.formActions}>
+        <FormActions className={styles.formActions}>
           <button
             type="button"
             className={styles.secondaryButton}
@@ -926,7 +927,7 @@ function OperationForm({
           >
             {saving ? "Registrando..." : "Registrar operação"}
           </button>
-        </div>
+        </FormActions>
       </form>
     </section>
   );

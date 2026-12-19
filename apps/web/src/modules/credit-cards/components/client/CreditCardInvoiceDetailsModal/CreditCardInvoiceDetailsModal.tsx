@@ -1,4 +1,5 @@
 "use client";
+import { FormGrid, FormActions } from "@/components/ui/forms";
 
 import { useEffect, useState, type FormEvent } from "react";
 
@@ -529,7 +530,7 @@ export function CreditCardInvoiceDetailsModal({
                         submitPurchaseEdit(event, purchase.id)
                       }
                     >
-                      <div className={styles.formGrid}>
+                      <FormGrid columns={2} className={styles.formGrid}>
                         <label>
                           <span>Valor total (R$)</span>
                           <CurrencyInput
@@ -555,7 +556,7 @@ export function CreditCardInvoiceDetailsModal({
                             required
                           />
                         </label>
-                      </div>
+                      </FormGrid>
 
                       {purchaseEditError && (
                         <p className={styles.error} role="alert">
@@ -563,7 +564,7 @@ export function CreditCardInvoiceDetailsModal({
                         </p>
                       )}
 
-                      <div className={styles.actions}>
+                      <FormActions className={styles.actions}>
                         <Button
                           type="button"
                           variant="outline"
@@ -578,7 +579,7 @@ export function CreditCardInvoiceDetailsModal({
                         <Button type="submit" disabled={updatingPurchase}>
                           {updatingPurchase ? "Salvando..." : "Salvar alterações"}
                         </Button>
-                      </div>
+                      </FormActions>
                     </form>
                   )}
 
@@ -662,7 +663,7 @@ export function CreditCardInvoiceDetailsModal({
             </div>
 
             <form className={styles.form} onSubmit={submitPayment}>
-              <div className={styles.formGrid}>
+              <FormGrid columns={2} className={styles.formGrid}>
                 <Field label="Conta de saída" htmlFor="invoice-payment-account" required>
                   <Select
                     id="invoice-payment-account"
@@ -756,7 +757,7 @@ export function CreditCardInvoiceDetailsModal({
                     disabled={saving}
                   />
                 </Field>
-              </div>
+              </FormGrid>
 
               <Field label="Observações" htmlFor="invoice-payment-description">
                 <Textarea
@@ -807,7 +808,7 @@ export function CreditCardInvoiceDetailsModal({
                 </p>
               )}
 
-              <div className={styles.actions}>
+              <FormActions className={styles.actions}>
                 <Button
                   type="button"
                   variant="outline"
@@ -827,7 +828,7 @@ export function CreditCardInvoiceDetailsModal({
                 >
                   Registrar pagamento
                 </Button>
-              </div>
+              </FormActions>
             </form>
           </section>
         )}

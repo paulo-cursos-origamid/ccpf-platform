@@ -13,4 +13,18 @@ export type FormSectionProps = {
   number?: number | string;
   children: ReactNode;
   className?: string;
+
+  /** Variante sem cartão visual para formulários com estilo próprio. */
+  variant?: "default" | "plain";
+
+  /**
+   * Permite adaptar cada parte visual da seção sem duplicar
+   * sua estrutura ou interferir nas regras do formulário.
+   */
+  headerClassName?: string;
+  numberClassName?: string;
+  headingClassName?: string;
+  titleClassName?: string;
+  descriptionClassName?: string;
+  contentClassName?: string;
 };

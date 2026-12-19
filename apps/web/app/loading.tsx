@@ -24,7 +24,7 @@ export default function Loading() {
           z-index: 9999;
           display: grid;
           place-items: center;
-          background: var(--background-primary, #f8fafc);
+          background: var(--surface-primary, #f8fafc);
           color: var(--text-primary, #172033);
           font-family: inherit;
         }
@@ -48,8 +48,8 @@ export default function Loading() {
           position: absolute;
           inset: 0;
           border: 3px solid transparent;
-          border-top-color: var(--primary, #3978df);
-          border-right-color: var(--primary, #3978df);
+          border-top-color: var(--accent-primary, #047857);
+          border-right-color: var(--accent-primary, #047857);
           border-radius: 50%;
           animation: ccpf-spin .9s linear infinite;
         }
@@ -59,11 +59,11 @@ export default function Loading() {
           height: 54px;
           place-items: center;
           border-radius: 17px;
-          background: var(--primary, #3978df);
-          color: white;
+          background: var(--accent-primary, #047857);
+          color: var(--text-on-accent, #ffffff);
           font-size: 27px;
           font-weight: 800;
-          box-shadow: 0 8px 24px rgba(57, 120, 223, .22);
+          box-shadow: 0 8px 24px rgba(var(--accent-primary-rgb), .22);
           animation: ccpf-pulse 1.8s ease-in-out infinite;
         }
         .ccpf-loading-content h1 {
@@ -89,7 +89,7 @@ export default function Loading() {
           width: 38%;
           height: 100%;
           border-radius: inherit;
-          background: var(--primary, #3978df);
+          background: var(--accent-primary, #047857);
           animation: ccpf-progress 1.5s ease-in-out infinite;
         }
         .ccpf-loading-content small {

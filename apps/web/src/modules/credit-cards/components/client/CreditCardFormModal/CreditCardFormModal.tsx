@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { Button, CurrencyInput, Field, Input, Select } from "@/components/ui/forms";
+import { Button, CurrencyInput, Field, FormActions, FormGrid, FormSection, Input, Select } from "@/components/ui/forms";
 import { Modal } from "@/components/ui/overlay/Modal";
 
 import {
@@ -142,11 +142,15 @@ export function CreditCardFormModal({
       closeOnOverlayClick={!loading}
     >
       <form className={styles.form} onSubmit={handleSubmit}>
-        <p className={styles.description}>
-          {card
-            ? "Atualize os dados cadastrais do cartão."
-            : "Cadastre um cartão de crédito para acompanhar suas faturas e compras."}
-        </p>
+        <FormSection
+          title="Identificação do cartão"
+          description={
+            card
+              ? "Atualize os dados cadastrais do cartão."
+              : "Cadastre um cartão de crédito para acompanhar suas faturas e compras."
+          }
+          number="01"
+        >
 
         <Field label="Nome do cartão" htmlFor="credit-card-name" required>
           <Input
@@ -160,7 +164,7 @@ export function CreditCardFormModal({
           />
         </Field>
 
-        <div className={styles.row}>
+        <FormGrid columns={2} gap="md">
           <Field label="Bandeira" htmlFor="credit-card-brand" required className={styles.field}>
             <Select
               id="credit-card-brand"
@@ -189,9 +193,15 @@ export function CreditCardFormModal({
               disabled={loading}
             />
           </Field>
-        </div>
+        </FormGrid>
+        </FormSection>
 
-        <Field label="Limite de crédito" htmlFor="credit-card-limit" required>
+        <FormSection
+          title="Limite e ciclo da fatura"
+          description="Defina o limite disponível e as datas de fechamento e vencimento."
+          number="02"
+        >
+          <Field label="Limite de crédito" htmlFor="credit-card-limit" required>
           <CurrencyInput
             id="credit-card-limit"
             value={creditLimit}
@@ -201,7 +211,7 @@ export function CreditCardFormModal({
           />
         </Field>
 
-        <div className={styles.row}>
+        <FormGrid columns={2} gap="md">
           <Field label="Dia de fechamento" htmlFor="credit-card-closing-day" required className={styles.field}>
             <Input
               id="credit-card-closing-day"
@@ -225,7 +235,8 @@ export function CreditCardFormModal({
               disabled={loading}
             />
           </Field>
-        </div>
+        </FormGrid>
+        </FormSection>
 
         {errorMessage && (
           <div className={styles.error} role="alert">
@@ -233,14 +244,14 @@ export function CreditCardFormModal({
           </div>
         )}
 
-        <div className={styles.actions}>
+        <FormActions className={styles.actions}>
           <Button type="button" variant="secondary" onClick={handleClose} disabled={loading}>
             Cancelar
           </Button>
           <Button type="submit" loading={loading} disabled={loading}>
             {card ? "Salvar alterações" : "Cadastrar cartão"}
           </Button>
-        </div>
+        </FormActions>
       </form>
     </Modal>
   );

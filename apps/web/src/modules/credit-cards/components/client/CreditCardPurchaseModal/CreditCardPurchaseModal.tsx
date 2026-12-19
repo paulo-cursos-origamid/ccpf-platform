@@ -1,4 +1,5 @@
 "use client";
+import { FormActions } from "@/components/ui/forms";
 
 import { useEffect, useMemo, useState } from "react";
 
@@ -324,14 +325,14 @@ export function CreditCardPurchaseModal({
           </div>
         )}
 
-        <div className={styles.actions}>
+        <FormActions className={styles.actions}>
           <Button type="button" variant="secondary" onClick={handleClose} disabled={loading}>
             Cancelar
           </Button>
           <Button type="submit" loading={loading} disabled={loading || categoriesLoading}>
             Registrar compra
           </Button>
-        </div>
+        </FormActions>
       </form>
     </Modal>
   );

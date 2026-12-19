@@ -1,4 +1,5 @@
 "use client";
+import { FormActions, FormSection } from "@/components/ui/forms";
 
 import { useEffect, useState } from "react";
 import { Button, CurrencyInput, Field, Input, Select, Textarea } from "@/components/ui/forms";
@@ -313,22 +314,21 @@ export function CreateTransactionModal({
     <Modal
       open={open}
       onClose={() => !loading && onClose()}
-      title={type === "INCOME" ? "Nova receita" : "Nova despesa"}
+          title={type === "INCOME" ? "Nova receita" : "Nova despesa"}
       closeOnOverlayClick={!loading}
-    >
+        >
       <form className={`${styles.form} ${type === "INCOME" ? styles.income : ""}`} onSubmit={handleSubmit}>
-        <section className={styles.section}>
-          <div className={styles.sectionHeading}>
-            <span>01</span>
-            <div>
-              <h3>{type === "INCOME" ? "Dados do recebimento" : "Dados da despesa"}</h3>
-              <p>
-                {type === "INCOME"
+        <FormSection
+          number="01"
+          title={type === "INCOME" ? "Dados do recebimento" : "Dados da despesa"}
+          description={type === "INCOME"
                   ? "Registre a entrada de dinheiro e identifique sua origem."
                   : "Identifique a despesa e escolha como deseja registrá-la."}
-              </p>
-            </div>
-          </div>
+          variant="plain"
+          className={styles.section}
+          headerClassName={styles.sectionHeading}
+        >
+
 
           {categoryDomain !== "DOMESTIC" && (
             <Field label="Tipo de movimentação" htmlFor="transaction-type" required>
@@ -462,20 +462,19 @@ export function CreateTransactionModal({
               />
             </Field>
           </div>
-        </section>
+        </FormSection>
 
-        <section className={styles.section}>
-          <div className={styles.sectionHeading}>
-            <span>02</span>
-            <div>
-              <h3>{type === "INCOME" ? "Destino do recebimento" : "Pagamento e planejamento"}</h3>
-              <p>
-                {type === "INCOME"
+        <FormSection
+          number="02"
+          title={type === "INCOME" ? "Destino do recebimento" : "Pagamento e planejamento"}
+          description={type === "INCOME"
                   ? "Escolha a conta que receberá o dinheiro e como ele foi recebido."
                   : "Configure a conta, a forma de pagamento ou as condições da despesa."}
-              </p>
-            </div>
-          </div>
+          variant="plain"
+          className={styles.section}
+          headerClassName={styles.sectionHeading}
+        >
+
 
           {usesBankAccount && (
             <Field label={type === "INCOME" ? "Conta de destino" : "Conta de pagamento"} htmlFor="transaction-account" required>
@@ -674,20 +673,19 @@ export function CreateTransactionModal({
               </div>
             </>
           )}
-        </section>
+        </FormSection>
 
-        <section className={styles.section}>
-          <div className={styles.sectionHeading}>
-            <span>03</span>
-            <div>
-              <h3>{type === "INCOME" ? "Classificação da receita" : "Classificação da despesa"}</h3>
-              <p>
-                {type === "INCOME"
+        <FormSection
+          number="03"
+          title={type === "INCOME" ? "Classificação da receita" : "Classificação da despesa"}
+          description={type === "INCOME"
                   ? "Classifique a origem da receita para facilitar o acompanhamento."
                   : "Organize as despesas para facilitar consultas e relatórios."}
-              </p>
-            </div>
-          </div>
+          variant="plain"
+          className={styles.section}
+          headerClassName={styles.sectionHeading}
+        >
+
 
           <Field label={type === "INCOME" ? "Categoria da receita" : "Categoria da despesa"} htmlFor="transaction-category" required>
             <Select
@@ -723,20 +721,19 @@ export function CreateTransactionModal({
               </Select>
             </Field>
           )}
-        </section>
+        </FormSection>
 
-        <section className={styles.section}>
-          <div className={styles.sectionHeading}>
-            <span>04</span>
-            <div>
-              <h3>{type === "INCOME" ? "Detalhes do recebimento" : "Informações adicionais"}</h3>
-              <p>
-                {type === "INCOME"
+        <FormSection
+          number="04"
+          title={type === "INCOME" ? "Detalhes do recebimento" : "Informações adicionais"}
+          description={type === "INCOME"
                   ? "Adicione informações sobre a origem ou referência do recebimento."
                   : "Inclua observações que ajudem a identificar esta movimentação."}
-              </p>
-            </div>
-          </div>
+          variant="plain"
+          className={styles.section}
+          headerClassName={styles.sectionHeading}
+        >
+
 
           <Field
             label={type === "INCOME" ? "Detalhes ou observações" : "Observações"}
@@ -753,7 +750,7 @@ export function CreateTransactionModal({
               disabled={loading}
             />
           </Field>
-        </section>
+        </FormSection>
 
         <aside className={styles.preview} aria-live="polite">
           <div className={styles.previewHeader}>
@@ -852,7 +849,7 @@ export function CreateTransactionModal({
           </p>
         )}
 
-        <div className={styles.actions}>
+        <FormActions className={styles.actions}>
           <Button
             type="button"
             variant="outline"
@@ -882,7 +879,7 @@ export function CreateTransactionModal({
                   ? "Salvar receita"
                   : "Salvar despesa"}
           </Button>
-        </div>
+        </FormActions>
       </form>
     </Modal>
   );

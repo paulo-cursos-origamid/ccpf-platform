@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { UserRound } from "@/components/icons";
-import { Button, Field, Select } from "@/components/ui/forms";
+import { Button, Field, FormActions, FormGrid, FormSection, Select } from "@/components/ui/forms";
 import { Modal } from "@/components/ui/overlay/Modal";
 
 import {
@@ -132,11 +132,13 @@ export function AddAccountMemberModal({
       closeOnOverlayClick={!loading}
     >
       <form className={styles.form} onSubmit={handleSubmit}>
-        <p className={styles.description}>
-          Conceda acesso a outro usuário nesta conta.
-        </p>
-
-        <Field
+        <FormSection
+          title="Acesso à conta"
+          description="Conceda acesso a outro usuário nesta conta."
+          number="01"
+        >
+          <FormGrid columns={2} gap="md">
+            <Field
           label="Usuário"
           htmlFor="add-account-member-user"
           required
@@ -186,7 +188,9 @@ export function AddAccountMemberModal({
               </option>
             ))}
           </Select>
-        </Field>
+            </Field>
+          </FormGrid>
+        </FormSection>
 
         {!usersLoading && !userListError && availableUsers.length === 0 && (
           <div className={styles.info} role="status">
@@ -200,7 +204,7 @@ export function AddAccountMemberModal({
           </div>
         )}
 
-        <div className={styles.actions}>
+        <FormActions className={styles.actions}>
           <Button
             type="button"
             variant="secondary"
@@ -217,7 +221,7 @@ export function AddAccountMemberModal({
           >
             Adicionar membro
           </Button>
-        </div>
+        </FormActions>
       </form>
     </Modal>
   );

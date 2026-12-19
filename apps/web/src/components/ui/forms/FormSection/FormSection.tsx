@@ -18,26 +18,33 @@ export function FormSection({
   number,
   children,
   className,
+  variant = "default",
+  headerClassName,
+  numberClassName,
+  headingClassName,
+  titleClassName,
+  descriptionClassName,
+  contentClassName,
 }: FormSectionProps) {
   return (
-    <section className={cn(styles.section, className)}>
-      <header className={styles.header}>
+    <section className={cn(styles.section, variant === "plain" && styles.plain, className)}>
+      <header className={cn(styles.header, headerClassName)}>
         {number !== undefined && (
-          <span className={styles.number} aria-hidden="true">
+          <span className={cn(styles.number, numberClassName)} aria-hidden="true">
             {number}
           </span>
         )}
 
-        <div className={styles.heading}>
-          <h3 className={styles.title}>{title}</h3>
+        <div className={cn(styles.heading, headingClassName)}>
+          <h3 className={cn(styles.title, titleClassName)}>{title}</h3>
 
           {description && (
-            <p className={styles.description}>{description}</p>
+            <p className={cn(styles.description, descriptionClassName)}>{description}</p>
           )}
         </div>
       </header>
 
-      <div className={styles.content}>{children}</div>
+      <div className={cn(styles.content, contentClassName)}>{children}</div>
     </section>
   );
 }

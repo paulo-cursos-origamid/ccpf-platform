@@ -1,4 +1,5 @@
 "use client";
+import { FormActions } from "@/components/ui/forms";
 
 import { useState } from "react";
 
@@ -179,7 +180,7 @@ function EditUserForm({
         </div>
       )}
 
-      <div className={styles.actions}>
+      <FormActions className={styles.actions}>
         <button
           type="button"
           onClick={onClose}
@@ -191,7 +192,7 @@ function EditUserForm({
         <button type="submit" disabled={loading}>
           {loading ? "Salvando..." : "Salvar"}
         </button>
-      </div>
+      </FormActions>
     </form>
   );
 }

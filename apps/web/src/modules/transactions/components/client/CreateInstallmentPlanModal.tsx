@@ -1,4 +1,5 @@
 "use client";
+import { FormGrid, FormActions } from "@/components/ui/forms";
 
 import { useEffect, useState } from "react";
 import { Button, Field, Input, Select, Textarea } from "@/components/ui/forms";
@@ -206,7 +207,7 @@ export function CreateInstallmentPlanModal({ open, onClose, onCreated }: Props) 
           </Field>
         )}
 
-        <div className={styles.formGrid}>
+        <FormGrid columns={2} className={styles.formGrid}>
           <Field label="Data da compra" htmlFor="plan-purchase-date" required>
             <Input
               id="plan-purchase-date"
@@ -226,7 +227,7 @@ export function CreateInstallmentPlanModal({ open, onClose, onCreated }: Props) 
               required
             />
           </Field>
-        </div>
+        </FormGrid>
 
         <Field label="Quantidade de parcelas" htmlFor="plan-count" required>
           <Select
@@ -272,14 +273,14 @@ export function CreateInstallmentPlanModal({ open, onClose, onCreated }: Props) 
 
         {error && <p className={styles.error}>{error}</p>}
 
-        <div className={styles.actions}>
+        <FormActions className={styles.actions}>
           <Button type="button" variant="outline" onClick={onClose} disabled={loading}>
             Cancelar
           </Button>
           <Button type="submit" loading={loading} disabled={loading}>
             Salvar planejamento
           </Button>
-        </div>
+        </FormActions>
       </form>
     </Modal>
   );

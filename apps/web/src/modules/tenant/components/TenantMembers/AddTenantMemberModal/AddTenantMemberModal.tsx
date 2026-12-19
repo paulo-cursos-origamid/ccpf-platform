@@ -1,12 +1,13 @@
+"use client";
+
 /**
  * Responsabilidade deste módulo: organiza o componente e a interface desta área.
  */
-"use client";
 
 import { useState } from "react";
 
 import { UserRound } from "@/components/icons";
-import { Button, Field, Select } from "@/components/ui/forms";
+import { Button, Field, FormActions, Select } from "@/components/ui/forms";
 import { Modal } from "@/components/ui/overlay/Modal";
 import { CreateTenantMemberUserModal } from "./CreateTenantMemberUserModal";
 
@@ -279,7 +280,7 @@ export function AddTenantMemberModal({
             </div>
           )}
 
-          <div className={styles.actions}>
+          <FormActions className={styles.actions}>
             <Button
               type="button"
               variant="secondary"
@@ -296,7 +297,7 @@ export function AddTenantMemberModal({
             >
               Adicionar membro
             </Button>
-          </div>
+          </FormActions>
         </form>
       </Modal>
 

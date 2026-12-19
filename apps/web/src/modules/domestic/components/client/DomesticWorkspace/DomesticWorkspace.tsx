@@ -1,4 +1,5 @@
 "use client";
+import { FormGrid, FormActions, FormSection } from "@/components/ui/forms";
 
 /**
  * Workspace do domínio Doméstico.
@@ -1104,14 +1105,15 @@ export function DomesticWorkspace() {
         closeOnOverlayClick={!obligationSaving}
       >
         <form className={styles.form} onSubmit={handleCreateObligation}>
-          <section className={styles.formSection}>
-            <div className={styles.sectionHeading}>
-              <span>01</span>
-              <div>
-                <h3>Dados do compromisso</h3>
-                <p>Identifique a despesa e quem receberá o pagamento.</p>
-              </div>
-            </div>
+          <FormSection
+              number="01"
+              title="Dados do compromisso"
+              description="Identifique a despesa e quem receberá o pagamento."
+              variant="plain"
+              className={styles.formSection}
+              headerClassName={styles.sectionHeading}
+            >
+
 
             <Field
               label="Descrição do compromisso"
@@ -1143,18 +1145,19 @@ export function DomesticWorkspace() {
                 disabled={obligationSaving}
               />
             </Field>
-          </section>
+          </FormSection>
 
-          <section className={styles.formSection}>
-            <div className={styles.sectionHeading}>
-              <span>02</span>
-              <div>
-                <h3>Valores e vencimento</h3>
-                <p>Informe o valor previsto e a data em que a despesa vence.</p>
-              </div>
-            </div>
+          <FormSection
+              number="02"
+              title="Valores e vencimento"
+              description="Informe o valor previsto e a data em que a despesa vence."
+              variant="plain"
+              className={styles.formSection}
+              headerClassName={styles.sectionHeading}
+            >
 
-            <div className={styles.formGrid}>
+
+            <FormGrid columns={2} className={styles.formGrid}>
               <Field
                 label="Valor previsto (R$)"
                 htmlFor="domestic-obligation-amount"
@@ -1186,17 +1189,18 @@ export function DomesticWorkspace() {
                   disabled={obligationSaving}
                 />
               </Field>
-            </div>
-          </section>
+            </FormGrid>
+          </FormSection>
 
-          <section className={styles.formSection}>
-            <div className={styles.sectionHeading}>
-              <span>03</span>
-              <div>
-                <h3>Classificação financeira</h3>
-                <p>Escolha de qual conta sairá o pagamento e como classificá-lo.</p>
-              </div>
-            </div>
+          <FormSection
+              number="03"
+              title="Classificação financeira"
+              description="Escolha de qual conta sairá o pagamento e como classificá-lo."
+              variant="plain"
+              className={styles.formSection}
+              headerClassName={styles.sectionHeading}
+            >
+
 
             <Field
               label="Conta financeira"
@@ -1246,16 +1250,17 @@ export function DomesticWorkspace() {
                 ))}
               </Select>
             </Field>
-          </section>
+          </FormSection>
 
-          <section className={styles.formSection}>
-            <div className={styles.sectionHeading}>
-              <span>04</span>
-              <div>
-                <h3>Informações adicionais</h3>
-                <p>Registre detalhes úteis para a consulta futura.</p>
-              </div>
-            </div>
+          <FormSection
+              number="04"
+              title="Informações adicionais"
+              description="Registre detalhes úteis para a consulta futura."
+              variant="plain"
+              className={styles.formSection}
+              headerClassName={styles.sectionHeading}
+            >
+
 
             <Field
               label="Observações"
@@ -1272,7 +1277,7 @@ export function DomesticWorkspace() {
                 disabled={obligationSaving}
               />
             </Field>
-          </section>
+          </FormSection>
 
           <aside className={styles.preview} aria-live="polite">
             <div className={styles.previewHeader}>
@@ -1319,7 +1324,7 @@ export function DomesticWorkspace() {
             </p>
           )}
 
-          <div className={styles.formActions}>
+          <FormActions className={styles.formActions}>
             <Button
               type="button"
               variant="outline"
@@ -1339,7 +1344,7 @@ export function DomesticWorkspace() {
             >
               Salvar compromisso
             </Button>
-          </div>
+          </FormActions>
         </form>
       </Modal>
     </main>

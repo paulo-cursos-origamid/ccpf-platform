@@ -56,3 +56,19 @@
   gap: var(--spacing-md);
   min-width: 0;
 }
+
+
+/**
+ * Remove o cartão visual padrão quando o formulário consumidor
+ * já possui identidade visual e espaçamento próprios.
+ */
+.plain {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+
+  > .content {
+    display: contents;
+  }
+}
