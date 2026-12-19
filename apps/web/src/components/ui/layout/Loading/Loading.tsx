@@ -1,9 +1,11 @@
 /**
  * Responsabilidade: apresentar a animação global de carregamento do CCPF.
  *
- * Este componente é compartilhado pelo loading de navegação do Next.js
- * e pelo AuthBoundary, que aguarda a inicialização da sessão na API.
+ * Reutiliza as moedas financeiras originais da identidade visual do login,
+ * mantendo a mesma animação durante a navegação e a inicialização da sessão.
  */
+import { AnimatedCoins } from "@/components/ui/AnimatedBackground";
+
 import styles from "./Loading.module.scss";
 
 export function Loading() {
@@ -14,9 +16,8 @@ export function Loading() {
       aria-label="Carregando CCPF"
     >
       <section className={styles.content} aria-live="polite">
-        <div className={styles.symbol}>
-          <div className={styles.orbit} />
-          <div className={styles.core}>C</div>
+        <div className={styles.coinStage}>
+          <AnimatedCoins variant="loading" />
         </div>
 
         <h1>CCPF</h1>
@@ -24,14 +25,6 @@ export function Loading() {
         <p className={styles.description}>
           Preparando seu ambiente financeiro
         </p>
-
-        <div className={styles.track}>
-          <span className={styles.progress} />
-        </div>
-
-        <small className={styles.hint}>
-          Carregando sua experiência...
-        </small>
       </section>
     </main>
   );

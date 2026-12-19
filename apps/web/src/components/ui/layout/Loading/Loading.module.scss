@@ -1,6 +1,6 @@
 /**
- * Estilos da animação compartilhada de carregamento.
- * As cores utilizam os tokens semânticos para acompanhar os temas do CCPF.
+ * Estilos da tela global de carregamento.
+ * Os desenhos e movimentos das moedas pertencem ao AnimatedCoins.
  */
 
 .loading {
@@ -9,6 +9,7 @@
   z-index: 9999;
   display: grid;
   place-items: center;
+  overflow: hidden;
   background: var(--surface-primary, #f8fafc);
   color: var(--text-primary, #172033);
   font-family: inherit;
@@ -30,89 +31,17 @@
   }
 }
 
-.symbol {
-  position: relative;
+.coinStage {
   display: grid;
-  width: 76px;
-  height: 76px;
+  width: 100%;
   place-items: center;
-  margin-bottom: 20px;
-}
-
-.orbit {
-  position: absolute;
-  inset: 0;
-  border: 3px solid transparent;
-  border-top-color: var(--accent-primary, #047857);
-  border-right-color: var(--accent-primary, #047857);
-  border-radius: 50%;
-  animation: spin 0.9s linear infinite;
-}
-
-.core {
-  display: grid;
-  width: 54px;
-  height: 54px;
-  place-items: center;
-  border-radius: 17px;
-  background: var(--accent-primary, #047857);
-  color: var(--text-on-accent, #ffffff);
-  font-size: 27px;
-  font-weight: 800;
-  box-shadow: 0 8px 24px rgba(var(--accent-primary-rgb, 4, 120, 87), 0.22);
-  animation: pulse 1.8s ease-in-out infinite;
+  margin-bottom: 12px;
 }
 
 .description {
-  margin: 9px 0 25px;
+  margin: 9px 0 0;
   color: var(--text-secondary, #64748b);
   font-size: 13px;
-}
-
-.track {
-  width: 100%;
-  height: 4px;
-  overflow: hidden;
-  border-radius: 10px;
-  background: var(--border-secondary, #e2e8f0);
-}
-
-.progress {
-  display: block;
-  width: 38%;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--accent-primary, #047857);
-  animation: progress-motion 1.5s ease-in-out infinite;
-}
-
-.hint {
-  margin-top: 13px;
-  color: var(--text-secondary, #64748b);
-  font-size: 11px;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes pulse {
-  50% {
-    transform: scale(0.94);
-    opacity: 0.85;
-  }
-}
-
-@keyframes progress-motion {
-  0% {
-    transform: translateX(-110%);
-  }
-
-  100% {
-    transform: translateX(280%);
-  }
 }
 
 @keyframes appear {
@@ -128,7 +57,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loading * {
-    animation-duration: 0.01ms !important;
+  .content {
+    animation: none;
   }
 }
