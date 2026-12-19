@@ -1,4 +1,5 @@
 "use client";
+import { FormActions } from "@/components/ui/forms";
 
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -131,7 +132,7 @@ export function CreateTenantModal({ open, onClose }: Props) {
           </div>
         )}
 
-        <div className={styles.actions}>
+        <FormActions className={styles.actions}>
           <button
             className={styles.cancel}
             type="button"
@@ -147,7 +148,7 @@ export function CreateTenantModal({ open, onClose }: Props) {
           >
             {loading ? "Criando..." : "Criar espaço"}
           </button>
-        </div>
+        </FormActions>
       </form>
     </Modal>
   );

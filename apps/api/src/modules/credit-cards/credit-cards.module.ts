@@ -17,6 +17,9 @@ import { PayCreditCardInvoiceUseCase } from './application/use-cases/pay-credit-
 import { ListCreditCardInvoicesUseCase } from './application/use-cases/list-credit-card-invoices/list-credit-card-invoices.use-case';
 import { GetCreditCardInvoiceUseCase } from './application/use-cases/get-credit-card-invoice/get-credit-card-invoice.use-case';
 import { GetCreditCardDashboardUseCase } from './application/use-cases/get-credit-card-dashboard/get-credit-card-dashboard.use-case';
+import { CloseDueCreditCardInvoicesUseCase } from './application/use-cases/close-due-credit-card-invoices/close-due-credit-card-invoices.use-case';
+import { CloseDueCreditCardInvoicesScheduler } from './application/use-cases/close-due-credit-card-invoices/close-due-credit-card-invoices.scheduler';
+
 
 /** Registra e conecta os componentes Nest associados ao módulo Credit Cards. */
 @Module({
@@ -38,6 +41,8 @@ import { GetCreditCardDashboardUseCase } from './application/use-cases/get-credi
     ListCreditCardInvoicesUseCase,
     GetCreditCardInvoiceUseCase,
     GetCreditCardDashboardUseCase,
+    CloseDueCreditCardInvoicesUseCase,
+    CloseDueCreditCardInvoicesScheduler,
   ],
   exports: [
     CreateCreditCardUseCase,

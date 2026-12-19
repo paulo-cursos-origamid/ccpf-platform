@@ -1,4 +1,5 @@
 import { api } from "@/lib/api/client";
+import type { CategoryDomain } from "@/modules/categories/types";
 import type {
   CreateRecurringBillInput,
   RecurringBill,
@@ -7,8 +8,9 @@ import type {
 } from "../types/recurring-bill";
 
 class RecurringBillsService {
-  list() {
-    return api.get<RecurringBill[]>("/recurring-bills");
+  list(domain?: CategoryDomain) {
+    const query = domain ? `?domain=${encodeURIComponent(domain)}` : "";
+    return api.get<RecurringBill[]>(`/recurring-bills${query}`);
   }
 
   create(data: CreateRecurringBillInput) {

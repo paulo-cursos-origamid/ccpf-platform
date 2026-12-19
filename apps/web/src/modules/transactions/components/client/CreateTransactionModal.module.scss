@@ -2,7 +2,138 @@
 .form {
   display: flex;
   flex-direction: column;
+  gap: var(--spacing-lg);
+  width: min(100%, 560px);
+  min-width: 0;
+}
+
+.section {
+  display: grid;
   gap: var(--spacing-md);
+  padding-bottom: var(--spacing-lg);
+  border-bottom: 1px solid var(--border-secondary);
+
+  &:last-of-type {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-xs);
+
+  > span {
+    display: grid;
+    flex: 0 0 auto;
+    width: 1.8rem;
+    height: 1.8rem;
+    place-items: center;
+    border: 1px solid var(--border-primary);
+    border-radius: 0.55rem;
+    background: var(--surface-tertiary);
+    color: var(--accent-primary);
+    font-size: 0.7rem;
+    font-weight: 750;
+  }
+
+  h3 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: var(--spacing-xs) 0 0;
+    color: var(--text-muted);
+    font-size: 0.74rem;
+    line-height: 1.45;
+  }
+}
+
+.configurationCard {
+  display: grid;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  background: var(--surface-tertiary);
+
+  > p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--font-sxs);
+    line-height: 1.5;
+  }
+}
+
+.preview {
+  display: grid;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  border: 1px solid var(--border-primary);
+  border-radius: 0.75rem;
+  background: var(--surface-tertiary);
+}
+
+.previewHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+
+  span {
+    color: var(--text-muted);
+    font-size: 0.65rem;
+    font-weight: 750;
+    letter-spacing: 0.12em;
+  }
+
+  h3 {
+    margin: var(--spacing-xs) 0 0;
+    color: var(--text-primary);
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+
+  > strong {
+    color: var(--text-primary);
+    font-size: 1.15rem;
+    font-weight: 750;
+    text-align: right;
+  }
+}
+
+.previewTitle {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.previewDetails {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-md);
+
+  span {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    overflow-wrap: anywhere;
+  }
+
+  strong {
+    color: var(--text-muted);
+    font-size: 0.68rem;
+    font-weight: 650;
+  }
 }
 
 .row {
@@ -27,7 +158,8 @@
 
 /* Define regras responsivas aplicadas ao intervalo visual correspondente. */
 @media (max-width: 480px) {
-  .row {
+  .row,
+  .previewDetails {
     grid-template-columns: 1fr;
   }
 
@@ -161,4 +293,23 @@
     grid-template-columns: 1fr;
   }
 
+}
+
+
+/* Diferencia visualmente entradas sem alterar a identidade das despesas. */
+.income {
+  .sectionHeading > span {
+    border-color: rgba(var(--success-rgb), 0.28);
+    background: var(--success-soft);
+    color: var(--text-success);
+  }
+
+  .preview {
+    border-color: rgba(var(--success-rgb), 0.3);
+    background: var(--success-soft);
+  }
+
+  .previewHeader > strong {
+    color: var(--text-success);
+  }
 }

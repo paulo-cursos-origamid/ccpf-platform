@@ -144,7 +144,8 @@ export class FinancialObligationEntity {
       this._settlements
         .filter((settlement) => !settlement.reversedAt)
         .reduce(
-          (total, settlement) => total + this.toCents(settlement.principalAmount),
+          (total, settlement) =>
+            total + this.toCents(settlement.principalAmount),
           0n,
         ),
     );
@@ -155,7 +156,8 @@ export class FinancialObligationEntity {
       this._settlements
         .filter((settlement) => !settlement.reversedAt)
         .reduce(
-          (total, settlement) => total + this.toCents(settlement.discountAmount),
+          (total, settlement) =>
+            total + this.toCents(settlement.discountAmount),
           0n,
         ),
     );
@@ -163,8 +165,7 @@ export class FinancialObligationEntity {
 
   get remainingAmount(): string {
     const remaining =
-      this.toCents(this.amount) -
-      this.toCents(this.settledPrincipalAmount);
+      this.toCents(this.amount) - this.toCents(this.settledPrincipalAmount);
 
     return this.formatCents(remaining > 0n ? remaining : 0n);
   }
@@ -244,14 +245,18 @@ export class FinancialObligationEntity {
       this._status !== FinancialObligationStatus.PENDING &&
       this._status !== FinancialObligationStatus.PARTIALLY_SETTLED
     ) {
-      throw new Error('Only open financial obligations can receive settlements');
+      throw new Error(
+        'Only open financial obligations can receive settlements',
+      );
     }
 
     if (
       settlement.obligationId !== this.id ||
       settlement.tenantId !== this.tenantId
     ) {
-      throw new Error('Settlement does not belong to this financial obligation');
+      throw new Error(
+        'Settlement does not belong to this financial obligation',
+      );
     }
 
     const reduction = this.toCents(settlement.principalAmount);
@@ -310,7 +315,8 @@ export class FinancialObligationEntity {
       this._sourceType === FinancialObligationSourceType.CREDIT_CARD_INVOICE;
 
     const isRecurringOccurrence =
-      this._sourceType === FinancialObligationSourceType.RECURRING_BILL_OCCURRENCE;
+      this._sourceType ===
+      FinancialObligationSourceType.RECURRING_BILL_OCCURRENCE;
 
     const isVehicleOperation =
       this._sourceType === FinancialObligationSourceType.VEHICLE_OPERATION;
@@ -326,7 +332,15 @@ export class FinancialObligationEntity {
       throw new Error('Financial obligation account is required');
     }
 
-    if ((isCardInvoice || isVehicleOperation) && accountId) {
+    // Mantém mensagens específicas para cada origem, preservando o contrato
+    // de validação das faturas de cartão e das operações de veículos.
+    if (isCardInvoice && accountId) {
+      throw new Error(
+        'Credit card invoice obligations cannot reference a bank account',
+      );
+    }
+
+    if (isVehicleOperation && accountId) {
       throw new Error(
         'This financial obligation source cannot reference a bank account',
       );
@@ -362,7 +376,9 @@ export class FinancialObligationEntity {
     const hasSourceId = this._sourceId !== null;
 
     if (isManual === hasSourceId) {
-      throw new Error('Financial obligation source type and identifier are inconsistent');
+      throw new Error(
+        'Financial obligation source type and identifier are inconsistent',
+      );
     }
   }
 

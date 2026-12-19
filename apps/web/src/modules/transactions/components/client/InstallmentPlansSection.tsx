@@ -1,4 +1,5 @@
 "use client";
+import { FormActions } from "@/components/ui/forms";
 
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { Button, Field, Input, Select } from "@/components/ui/forms";
@@ -161,7 +162,7 @@ function PayInstallmentModal({
             </p>
           )}
 
-          <div className={styles.actions}>
+          <FormActions className={styles.actions}>
             <Button
               type="button"
               variant="outline"
@@ -173,7 +174,7 @@ function PayInstallmentModal({
             <Button type="submit" disabled={saving || !paidDate}>
               {saving ? "Registrando..." : "Confirmar pagamento"}
             </Button>
-          </div>
+          </FormActions>
         </form>
       )}
     </Modal>

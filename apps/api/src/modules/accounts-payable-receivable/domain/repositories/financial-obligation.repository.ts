@@ -1,3 +1,4 @@
+import { CategoryDomain } from '@prisma/client';
 import { FinancialObligationEntity } from '../entities/financial-obligation.entity';
 import { FinancialObligationSettlementEntity } from '../entities/financial-obligation-settlement.entity';
 import { FinancialObligationStatus } from '../enums/financial-obligation-status.enum';
@@ -10,6 +11,7 @@ export interface FinancialObligationFilters {
   status?: FinancialObligationStatus;
   sourceType?: FinancialObligationSourceType;
   accountId?: string;
+  domain?: CategoryDomain;
   startDate?: Date;
   endDate?: Date;
   page?: number;
@@ -62,15 +64,32 @@ export interface SettleFinancialObligationOptions {
 /** Implementa o acesso persistente relacionado a Financial Obligation, encapsulando consultas e comandos. */
 export abstract class FinancialObligationRepository {
   /** Cria a ocorrência a partir dos dados fornecidos e devolve a entidade resultante. */
-  abstract create(obligation: FinancialObligationEntity): Promise<FinancialObligationEntity>;
+  abstract create(
+    obligation: FinancialObligationEntity,
+  ): Promise<FinancialObligationEntity>;
   /** Cria or Find By Source após validar os dados recebidos. */
-  abstract createOrFindBySource(obligation: FinancialObligationEntity): Promise<FinancialObligationEntity>;
+  abstract createOrFindBySource(
+    obligation: FinancialObligationEntity,
+  ): Promise<FinancialObligationEntity>;
   /** Executa a operação find By Id sobre o contexto informado. */
-  abstract findById(id: string, tenantId: string, userId: string): Promise<FinancialObligationEntity | null>;
+  abstract findById(
+    id: string,
+    tenantId: string,
+    userId: string,
+  ): Promise<FinancialObligationEntity | null>;
   /** Executa a operação find By Source sobre o contexto informado. */
-  abstract findBySource(tenantId: string, userId: string, sourceType: FinancialObligationSourceType, sourceId: string): Promise<FinancialObligationEntity | null>;
+  abstract findBySource(
+    tenantId: string,
+    userId: string,
+    sourceType: FinancialObligationSourceType,
+    sourceId: string,
+  ): Promise<FinancialObligationEntity | null>;
   /** Lista as ocorrências que satisfaçam os filtros informados. */
-  abstract findMany(tenantId: string, userId: string, filters: FinancialObligationFilters): Promise<FinancialObligationEntity[]>;
+  abstract findMany(
+    tenantId: string,
+    userId: string,
+    filters: FinancialObligationFilters,
+  ): Promise<FinancialObligationEntity[]>;
   /** Executa a operação find Many Paginated sobre o contexto informado. */
   abstract findManyPaginated(
     tenantId: string,
@@ -78,7 +97,9 @@ export abstract class FinancialObligationRepository {
     filters: FinancialObligationFilters,
   ): Promise<PaginatedFinancialObligations>;
   /** Atualiza a ocorrência existente conforme os dados fornecidos. */
-  abstract update(obligation: FinancialObligationEntity): Promise<FinancialObligationEntity>;
+  abstract update(
+    obligation: FinancialObligationEntity,
+  ): Promise<FinancialObligationEntity>;
   /** Cancela a ocorrência, respeitando as regras de estado vigentes. */
   abstract cancel(obligation: FinancialObligationEntity): Promise<void>;
   /** Registra a liquidação da obrigação e atualiza seu estado. */

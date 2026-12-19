@@ -1,4 +1,5 @@
 "use client";
+import { FormActions } from "@/components/ui/forms";
 
 import { useState, type FormEvent } from "react";
 import {
@@ -198,7 +199,7 @@ export function CreateTransferModal({
           </p>
         )}
 
-        <div className={styles.actions}>
+        <FormActions className={styles.actions}>
           <Button
             type="button"
             variant="secondary"
@@ -215,7 +216,7 @@ export function CreateTransferModal({
           >
             Confirmar transferência
           </Button>
-        </div>
+        </FormActions>
       </form>
     </Modal>
   );

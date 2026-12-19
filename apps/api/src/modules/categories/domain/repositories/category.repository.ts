@@ -1,4 +1,10 @@
-import { Category, CategoryDomain, CategoryType, Prisma, SubCategory } from '@prisma/client';
+import {
+  Category,
+  CategoryDomain,
+  CategoryType,
+  Prisma,
+  SubCategory,
+} from '@prisma/client';
 
 /** Define o tipo usado por category With Relations na aplicação. */
 export type CategoryWithRelations = Prisma.CategoryGetPayload<{
@@ -42,6 +48,7 @@ export abstract class CategoryRepository {
   abstract list(
     tenantId: string,
     type?: CategoryType,
+    domain?: CategoryDomain,
   ): Promise<CategoryWithRelations[]>;
 
   /** Executa a operação find By Id sobre o contexto informado. */

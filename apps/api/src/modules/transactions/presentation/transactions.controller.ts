@@ -16,7 +16,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { TransactionType } from '@prisma/client';
+import { TransactionType, CategoryDomain } from '@prisma/client';
 import { JwtAuthGuard } from '../../identity/infrastructure/auth';
 import { CurrentTenant, TenantContextGuard } from '../../tenant/presentation';
 import type { TenantContext } from '../../tenant/presentation';
@@ -148,6 +148,12 @@ export class TransactionsController {
     description: 'Filtra por INCOME ou EXPENSE.',
   })
   @ApiQuery({ name: 'month', required: false, example: '2026-11' })
+  @ApiQuery({
+    name: 'domain',
+    required: false,
+    enum: CategoryDomain,
+    description: 'Filtra transações pelas categorias do domínio.',
+  })
   @ApiResponse({ status: 200, description: 'Transações listadas com sucesso.' })
   @ApiResponse({ status: 401, description: 'Não autenticado.' })
   @ApiResponse({ status: 403, description: 'Sem acesso ao Espaço ativo.' })
@@ -160,6 +166,7 @@ export class TransactionsController {
       tenant.userId,
       query.type,
       query.month,
+      query.domain,
     );
   }
 

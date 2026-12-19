@@ -1,3 +1,4 @@
+import { CategoryDomain } from '@prisma/client';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional, OmitType } from '@nestjs/swagger';
 import {
@@ -176,7 +177,8 @@ export class SettleFinancialObligationDto {
 
   @ApiProperty({
     enum: FinancialPaymentMethod,
-    description: "Forma utilizada nesta liquidação. Cartão de crédito deve usar o fluxo específico de conversão da recorrência.",
+    description:
+      'Forma utilizada nesta liquidação. Cartão de crédito deve usar o fluxo específico de conversão da recorrência.',
   })
   @IsEnum(FinancialPaymentMethod)
   paymentMethod!: FinancialPaymentMethod;
@@ -207,6 +209,15 @@ export class PaginatedFinancialObligationsQuery {
   @IsOptional()
   @IsEnum(FinancialObligationStatus)
   status?: FinancialObligationStatus;
+
+  @ApiPropertyOptional({
+    enum: CategoryDomain,
+    description:
+      'Filtra compromissos pela categoria pertencente ao domínio funcional.',
+  })
+  @IsOptional()
+  @IsEnum(CategoryDomain)
+  domain?: CategoryDomain;
   @IsOptional()
   @IsEnum(FinancialObligationSourceType)
   sourceType?: FinancialObligationSourceType;
@@ -329,25 +340,25 @@ export class FinancialObligationInstallmentPaymentStatusDto {
   @ApiProperty({ example: 3 })
   earlyCount!: number;
 
-  @ApiProperty({ example: "450.00" })
+  @ApiProperty({ example: '450.00' })
   earlyAmount!: string;
 
   @ApiProperty({ example: 1 })
   onTimeCount!: number;
 
-  @ApiProperty({ example: "30.00" })
+  @ApiProperty({ example: '30.00' })
   onTimeAmount!: string;
 
   @ApiProperty({ example: 2 })
   overdueCount!: number;
 
-  @ApiProperty({ example: "180.00" })
+  @ApiProperty({ example: '180.00' })
   overdueAmount!: string;
 
   @ApiProperty({ example: 5 })
   currentCount!: number;
 
-  @ApiProperty({ example: "750.00" })
+  @ApiProperty({ example: '750.00' })
   currentAmount!: string;
 }
 

@@ -1,5 +1,7 @@
+import { CategoryDomain } from '@prisma/client';
 import {
   IsDateString,
+  IsEnum,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -35,6 +37,10 @@ export class CreateCreditCardPurchaseDto {
   @IsString()
   @IsNotEmpty()
   categoryId!: string;
+
+  @IsOptional()
+  @IsEnum(CategoryDomain)
+  categoryDomain?: CategoryDomain;
 
   @IsOptional()
   @IsString()

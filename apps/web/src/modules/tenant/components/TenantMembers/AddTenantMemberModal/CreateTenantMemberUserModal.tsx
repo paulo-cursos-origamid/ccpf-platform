@@ -1,4 +1,5 @@
 "use client";
+import { FormActions } from "@/components/ui/forms";
 
 import { useState } from "react";
 
@@ -132,7 +133,7 @@ export function CreateTenantMemberUserModal({
           </div>
         )}
 
-        <div className={styles.actions}>
+        <FormActions className={styles.actions}>
           <Button
             type="button"
             variant="secondary"
@@ -144,7 +145,7 @@ export function CreateTenantMemberUserModal({
           <Button type="submit" loading={loading} disabled={loading}>
             Criar usuário
           </Button>
-        </div>
+        </FormActions>
       </form>
     </Modal>
   );

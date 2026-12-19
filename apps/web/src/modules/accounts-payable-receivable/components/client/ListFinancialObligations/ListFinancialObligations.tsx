@@ -11,7 +11,7 @@ import {
   WalletCards,
   XCircle,
 } from "@/components/icons";
-import { Button, Field, Input, Textarea } from "@/components/ui/forms";
+import { FormGrid, Button, Field, Input, Textarea } from "@/components/ui/forms";
 import { Modal } from "@/components/ui/overlay/Modal";
 import { useAccounts } from "@/modules/accounts/hooks";
 import type { Account } from "@/modules/accounts/types";
@@ -272,7 +272,7 @@ function ObligationEditor({
           </button>
         </div>
 
-        <div className={styles.formGrid}>
+        <FormGrid columns={2} className={styles.formGrid}>
           <Field label="Descrição" htmlFor="obligation-title" required>
             <Input
               id="obligation-title"
@@ -378,7 +378,7 @@ function ObligationEditor({
               placeholder="Opcional"
             />
           </Field>
-        </div>
+        </FormGrid>
 
         {error && (
           <p className={styles.formError} role="alert">
@@ -603,7 +603,7 @@ function SettleObligationModal({
             <strong>Saldo restante: {money.format(remainingCents / 100)}</strong>
           </div>
 
-          <div className={styles.formGrid}>
+          <FormGrid columns={2} className={styles.formGrid}>
             <Field label="Principal amortizado (R$)" htmlFor="settlement-principal" required>
               <Input
                 id="settlement-principal"
@@ -674,7 +674,7 @@ function SettleObligationModal({
                 placeholder="Opcional"
               />
             </Field>
-          </div>
+          </FormGrid>
 
           <div className={styles.settlementSummary}>
             <span>Valor movimentado: <strong>{money.format(cashMovementCents / 100)}</strong></span>

@@ -3,7 +3,7 @@ import {
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Prisma, CategoryDomain } from '@prisma/client';
 
 import { PrismaService } from '../../../../../infrastructure/database/prisma.service';
 import { TenantMemberRepository } from '../../../../tenant/domain/repositories/tenant-member.repository';
@@ -28,7 +28,11 @@ describe('CreateCreditCardPurchaseUseCase', () => {
     };
     creditCardInvoice: { upsert: jest.Mock };
     creditCardInstallment: { createMany: jest.Mock; aggregate: jest.Mock };
-    financialObligation: { findUnique: jest.Mock; create: jest.Mock; update: jest.Mock };
+    financialObligation: {
+      findUnique: jest.Mock;
+      create: jest.Mock;
+      update: jest.Mock;
+    };
     transaction: { create: jest.Mock };
     ledgerEntry: { create: jest.Mock };
     account: { updateMany: jest.Mock };
@@ -108,8 +112,9 @@ describe('CreateCreditCardPurchaseUseCase', () => {
             tx.creditCardInstallment.createMany.mock.calls[0][0].data;
 
           const amount = installments
-            .filter((item: { invoiceId: string }) =>
-              item.invoiceId === where.invoiceId,
+            .filter(
+              (item: { invoiceId: string }) =>
+                item.invoiceId === where.invoiceId,
             )
             .reduce(
               (total: Prisma.Decimal, item: { amount: Prisma.Decimal }) =>
@@ -140,6 +145,23 @@ describe('CreateCreditCardPurchaseUseCase', () => {
     useCase = new CreateCreditCardPurchaseUseCase(
       prisma as unknown as PrismaService,
       tenantMembers as unknown as TenantMemberRepository,
+    );
+  });
+
+  it('valida se a categoria da compra pertence ao domínio DOMESTIC quando informado', async () => {
+    await useCase.execute({
+      ...input,
+      categoryDomain: CategoryDomain.DOMESTIC,
+    });
+
+    expect(tx.category.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          id: input.categoryId,
+          tenantId: input.tenantId,
+          domains: { some: { domain: CategoryDomain.DOMESTIC } },
+        }),
+      }),
     );
   });
 
@@ -190,8 +212,8 @@ describe('CreateCreditCardPurchaseUseCase', () => {
 
     expect(installments).toHaveLength(3);
     expect(
-      installments.map((item: { installmentNumber: number }) =>
-        item.installmentNumber,
+      installments.map(
+        (item: { installmentNumber: number }) => item.installmentNumber,
       ),
     ).toEqual([1, 2, 3]);
 
@@ -202,9 +224,7 @@ describe('CreateCreditCardPurchaseUseCase', () => {
     ).toEqual(['33.34', '33.33', '33.33']);
 
     expect(
-      installments.map((item: { dueDate: Date }) =>
-        item.dueDate.toISOString(),
-      ),
+      installments.map((item: { dueDate: Date }) => item.dueDate.toISOString()),
     ).toEqual([
       '2026-12-10T00:00:00.000Z',
       '2027-01-10T00:00:00.000Z',
@@ -229,20 +249,21 @@ describe('CreateCreditCardPurchaseUseCase', () => {
     expect(tx.ledgerEntry.create).not.toHaveBeenCalled();
     expect(tx.account.updateMany).not.toHaveBeenCalled();
 
-    const obligations =
-      tx.financialObligation.create.mock.calls.map((call: any[]) => call[0].data);
+    const obligations = tx.financialObligation.create.mock.calls.map(
+      (call: any[]) => call[0].data,
+    );
 
     expect(obligations).toHaveLength(3);
 
     expect(
-      obligations.map((item: { dueDate: Date }) =>
-        item.dueDate.toISOString(),
-      ),
+      obligations.map((item: { dueDate: Date }) => item.dueDate.toISOString()),
     ).toEqual(expectedDueDates);
 
-    expect(obligations.map((item: { amount: Prisma.Decimal }) =>
-      item.amount.toFixed(2),
-    )).toEqual(['33.34', '33.33', '33.33']);
+    expect(
+      obligations.map((item: { amount: Prisma.Decimal }) =>
+        item.amount.toFixed(2),
+      ),
+    ).toEqual(['33.34', '33.33', '33.33']);
 
     expect(obligations[0]).toEqual(
       expect.objectContaining({
@@ -296,9 +317,7 @@ describe('CreateCreditCardPurchaseUseCase', () => {
       status: 'PARTIALLY_SETTLED',
     });
 
-    await expect(useCase.execute(input)).rejects.toThrow(
-      BadRequestException,
-    );
+    await expect(useCase.execute(input)).rejects.toThrow(BadRequestException);
 
     expect(tx.financialObligation.update).not.toHaveBeenCalled();
     expect(tx.creditCardInstallment.createMany).toHaveBeenCalledTimes(1);

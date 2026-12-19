@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { TransactionType } from '@prisma/client';
+import { TransactionType, CategoryDomain } from '@prisma/client';
 import { IsEnum, IsOptional, Matches } from 'class-validator';
 
 /** Encapsula a responsabilidade de Transactions Query Dto dentro da aplicação. */
@@ -21,4 +21,12 @@ export class TransactionsQueryDto {
   @IsOptional()
   @IsEnum(TransactionType)
   type?: TransactionType;
+
+  @ApiPropertyOptional({
+    description: 'Filtra pelo domínio funcional da categoria.',
+    enum: CategoryDomain,
+  })
+  @IsOptional()
+  @IsEnum(CategoryDomain)
+  domain?: CategoryDomain;
 }

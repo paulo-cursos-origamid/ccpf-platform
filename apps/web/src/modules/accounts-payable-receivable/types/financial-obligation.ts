@@ -1,3 +1,5 @@
+import type { CategoryDomain } from "@/modules/categories/types";
+
 /** Define o tipo de dados usado por `FinancialObligationType`. */
 /**
  * Responsabilidade deste módulo: define os tipos compartilhados desta área.
@@ -105,6 +107,7 @@ export interface ListFinancialObligationsParams {
   limit?: number;
   startDate?: string;
   endDate?: string;
+  domain?: CategoryDomain;
 }
 
 /** Define o contrato de dados usado por `CreateFinancialObligationInput`. */

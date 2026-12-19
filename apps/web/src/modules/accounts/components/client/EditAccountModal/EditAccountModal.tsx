@@ -2,7 +2,15 @@
 
 import { useState } from "react";
 
-import { Button, Field, Select, TextInput } from "@/components/ui/forms";
+import {
+  Button,
+  Field,
+  FormActions,
+  FormGrid,
+  FormSection,
+  Select,
+  TextInput,
+} from "@/components/ui/forms";
 import { Modal } from "@/components/ui/overlay/Modal";
 
 import { useUpdateAccount } from "@/modules/accounts/hooks";
@@ -113,45 +121,49 @@ export function EditAccountModal({
       closeOnOverlayClick={!loading}
     >
       <form className={styles.form} onSubmit={handleSubmit}>
-        <p className={styles.description}>
-          Atualize os dados cadastrais da conta.
-        </p>
-
-        <Field
-          label="Nome da conta"
-          htmlFor="edit-account-name"
-          required
+        <FormSection
+          number={1}
+          title="Dados cadastrais"
+          description="Atualize o nome e o tipo da conta. Os dados financeiros não são alterados por este cadastro."
         >
-          <TextInput
-            id="edit-account-name"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            disabled={loading}
-            placeholder="Nome da conta"
-            autoComplete="off"
-          />
-        </Field>
+          <FormGrid columns={2}>
+            <Field
+              label="Nome da conta"
+              htmlFor="edit-account-name"
+              required
+            >
+              <TextInput
+                id="edit-account-name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                disabled={loading}
+                placeholder="Nome da conta"
+                autoComplete="off"
+              />
+            </Field>
 
-        <Field
-          label="Tipo da conta"
-          htmlFor="edit-account-type"
-          required
-        >
-          <Select
-            id="edit-account-type"
-            value={type}
-            onChange={(event) =>
-              setType(event.target.value as AccountType)
-            }
-            disabled={loading}
-          >
-            {ACCOUNT_TYPE_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </Select>
-        </Field>
+            <Field
+              label="Tipo da conta"
+              htmlFor="edit-account-type"
+              required
+            >
+              <Select
+                id="edit-account-type"
+                value={type}
+                onChange={(event) =>
+                  setType(event.target.value as AccountType)
+                }
+                disabled={loading}
+              >
+                {ACCOUNT_TYPE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </FormGrid>
+        </FormSection>
 
         {errorMessage && (
           <div className={styles.error} role="alert">
@@ -159,7 +171,7 @@ export function EditAccountModal({
           </div>
         )}
 
-        <div className={styles.actions}>
+        <FormActions>
           <Button
             type="button"
             variant="secondary"
@@ -176,7 +188,7 @@ export function EditAccountModal({
           >
             Salvar alterações
           </Button>
-        </div>
+        </FormActions>
       </form>
     </Modal>
   );

@@ -5,6 +5,7 @@ import { TenantModule } from '../tenant/tenant.module';
 import { BillingModule } from '../billing/billing.module';
 import { AccountsPayableReceivableModule } from '../accounts-payable-receivable/accounts-payable-receivable.module';
 import { CreateTransactionUseCase } from './application/create-transaction.use-case';
+import { CreateFinancialTransactionService } from './application/create-financial-transaction.service';
 import { CreateTransferUseCase } from './application/create-transfer.use-case';
 import { ListTransfersUseCase } from './application/list-transfers.use-case';
 import { ListTransactionsUseCase } from './application/list-transactions.use-case';
@@ -40,6 +41,7 @@ import { GetMonthlyClosingBalanceUseCase } from './application/get-monthly-closi
   ],
   providers: [
     CreateTransactionUseCase,
+    CreateFinancialTransactionService,
     CreateTransferUseCase,
     ListTransfersUseCase,
     ListTransactionsUseCase,
@@ -54,5 +56,6 @@ import { GetMonthlyClosingBalanceUseCase } from './application/get-monthly-closi
     GetPaymentMethodsSummaryUseCase,
     GetMonthlyClosingBalanceUseCase,
   ],
+  exports: [CreateFinancialTransactionService],
 })
 export class TransactionsModule {}

@@ -1,4 +1,5 @@
 "use client";
+import { FormActions } from "@/components/ui/forms";
 
 import { useState } from "react";
 
@@ -77,7 +78,7 @@ function ProfileFields({
           />
         </Field>
 
-        <div className={styles.actions}>
+        <FormActions className={styles.actions}>
           <Button
             type="submit"
             loading={loading}
@@ -85,7 +86,7 @@ function ProfileFields({
           >
             Salvar alterações
           </Button>
-        </div>
+        </FormActions>
       </form>
     </>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { FormActions } from "@/components/ui/forms";
 
 import { Fragment, useMemo, useState, type FormEvent } from "react";
 
@@ -746,7 +747,7 @@ export function ManageCategories() {
             </div>
           )}
 
-          <div className={styles.formActions}>
+          <FormActions className={styles.formActions}>
             <Button
               type="button"
               variant="secondary"
@@ -758,7 +759,7 @@ export function ManageCategories() {
             <Button type="submit" loading={categorySaving}>
               {editingCategory ? "Salvar alterações" : "Criar categoria"}
             </Button>
-          </div>
+          </FormActions>
         </form>
       </Modal>
 
@@ -848,7 +849,7 @@ export function ManageCategories() {
             </div>
           )}
 
-          <div className={styles.formActions}>
+          <FormActions className={styles.formActions}>
             <Button
               type="button"
               variant="secondary"
@@ -860,7 +861,7 @@ export function ManageCategories() {
             <Button type="submit" loading={subcategorySaving}>
               {editingSubcategory ? "Salvar alterações" : "Criar subcategoria"}
             </Button>
-          </div>
+          </FormActions>
         </form>
       </Modal>
     </>

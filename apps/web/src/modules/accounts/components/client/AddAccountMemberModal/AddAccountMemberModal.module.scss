@@ -5,12 +5,6 @@
   gap: var(--spacing-lg);
 }
 
-.description {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-sm);
-}
-
 .userField {
   position: relative;
   display: flex;
@@ -48,21 +42,5 @@
 }
 
 .actions {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: var(--spacing-md);
   margin-top: var(--spacing-sm);
-}
-
-/* Define regras responsivas aplicadas ao intervalo visual correspondente. */
-@media (max-width: 600px) {
-  .actions {
-    flex-direction: column-reverse;
-    align-items: stretch;
-  }
-
-  .actions > button {
-    width: 100%;
-  }
 }

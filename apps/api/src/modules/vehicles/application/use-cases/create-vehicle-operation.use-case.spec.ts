@@ -1,4 +1,8 @@
-import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import {
   FinancialPaymentMethod,
   LedgerEntryType,
@@ -8,6 +12,7 @@ import {
   VehicleOperationStatus,
 } from '@prisma/client';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service';
+import { CreateFinancialTransactionService } from '../../../transactions/application/create-financial-transaction.service';
 import { CreateVehicleOperationUseCase } from './create-vehicle-operation.use-case';
 
 // Exercita as regras operacionais e a integração financeira dentro da transação serializável.
@@ -15,6 +20,7 @@ describe('CreateVehicleOperationUseCase', () => {
   let prisma: any;
   let tx: any;
   let useCase: CreateVehicleOperationUseCase;
+  let createCreditCardPurchase: { execute: jest.Mock };
 
   const vehicle = {
     id: 'vehicle-1',
@@ -22,7 +28,7 @@ describe('CreateVehicleOperationUseCase', () => {
     fuelType: VehicleFuelType.FLEX,
   };
 
-  const category = { id: 'category-1' };
+  const category = { id: 'category-1', type: TransactionType.EXPENSE };
   const account = { id: 'account-1' };
   const operation = { id: 'operation-1', vehicleId: 'vehicle-1' };
 
@@ -74,20 +80,53 @@ describe('CreateVehicleOperationUseCase', () => {
       $transaction: jest.fn(async (callback) => callback(tx)),
     };
 
-    useCase = new CreateVehicleOperationUseCase(prisma as PrismaService);
+    createCreditCardPurchase = {
+      execute: jest.fn().mockResolvedValue({ id: 'purchase-1' }),
+    };
+
+    useCase = new CreateVehicleOperationUseCase(
+      prisma as PrismaService,
+      new CreateFinancialTransactionService(),
+      createCreditCardPurchase as any,
+    );
   });
 
-  it('rejeita cartão de crédito e orienta usar o módulo de Cartões', async () => {
+  it('registra abastecimento no cartão e integra as parcelas sem duplicar a despesa', async () => {
     const dto = {
       ...baseDto(),
       paymentMethod: FinancialPaymentMethod.CREDIT_CARD,
+      creditCardId: 'card-1',
+      installmentCount: 3,
     };
 
-    await expect(
-      useCase.execute('tenant-1', 'user-1', dto as any),
-    ).rejects.toThrow(BadRequestException);
+    await useCase.execute('tenant-1', 'user-1', dto as any);
 
-    expect(prisma.$transaction).not.toHaveBeenCalled();
+    expect(createCreditCardPurchase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tenantId: 'tenant-1',
+        userId: 'user-1',
+        creditCardId: 'card-1',
+        categoryId: 'category-1',
+        title: 'Abastecimento',
+        totalAmount: '200.00',
+        installmentCount: 3,
+      }),
+      undefined,
+      tx,
+    );
+
+    expect(tx.vehicleOperation.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        creditCardPurchaseId: 'purchase-1',
+        financialStatus: 'PAID',
+        transactionId: null,
+      }),
+    });
+
+    expect(tx.financialObligation.create).not.toHaveBeenCalled();
+    expect(tx.transaction.create).not.toHaveBeenCalled();
+    expect(tx.ledgerEntry.create).not.toHaveBeenCalled();
+    expect(tx.account.updateMany).not.toHaveBeenCalled();
   });
 
   it('exige conta e forma de pagamento em conjunto', async () => {
@@ -95,7 +134,9 @@ describe('CreateVehicleOperationUseCase', () => {
 
     await expect(
       useCase.execute('tenant-1', 'user-1', dto as any),
-    ).rejects.toThrow('Para pagar a operação no cadastro, informe a conta e a forma de pagamento.');
+    ).rejects.toThrow(
+      'Para pagar a operação no cadastro, informe a conta e a forma de pagamento.',
+    );
 
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
@@ -214,7 +255,9 @@ describe('CreateVehicleOperationUseCase', () => {
 
     await expect(
       useCase.execute('tenant-1', 'user-1', baseDto() as any),
-    ).rejects.toThrow('Selecione uma categoria de despesas vinculada ao domínio Veículos.');
+    ).rejects.toThrow(
+      'Selecione uma categoria de despesas vinculada ao domínio Veículos.',
+    );
 
     expect(tx.category.findFirst).toHaveBeenCalledWith({
       where: {
@@ -292,6 +335,7 @@ describe('CreateVehicleOperationUseCase', () => {
         type: LedgerEntryType.DEBIT,
         referenceId: 'transaction-1',
         referenceType: LedgerReferenceType.TRANSACTION,
+        description: 'Abastecimento',
       }),
     });
 
@@ -339,7 +383,9 @@ describe('CreateVehicleOperationUseCase', () => {
 
     await expect(
       useCase.execute('tenant-1', 'user-1', dto as any),
-    ).rejects.toThrow('Uma operação cancelada não pode gerar uma obrigação financeira.');
+    ).rejects.toThrow(
+      'Uma operação cancelada não pode gerar uma obrigação financeira.',
+    );
 
     expect(tx.vehicleOperation.create).not.toHaveBeenCalled();
     expect(tx.financialObligation.create).not.toHaveBeenCalled();
