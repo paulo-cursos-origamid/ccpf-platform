@@ -39,16 +39,75 @@ export class CreateVehicleOperationUseCase {
     userId: string,
     dto: CreateVehicleOperationDto,
   ) {
-    // A categoria classifica a obrigação. Conta e forma de pagamento só
-    // são necessárias quando o usuário deseja baixar a despesa imediatamente.
+    // Os campos accountAmount e creditCardAmount ativam o pagamento dividido.
+    // Sem eles, o contrato legado (conta, cartão ou obrigação pendente) continua válido.
+    const hasSplitPayment =
+      dto.accountAmount !== undefined || dto.creditCardAmount !== undefined;
     const isCreditCardPayment =
+      !hasSplitPayment &&
       dto.paymentMethod === FinancialPaymentMethod.CREDIT_CARD;
     const hasAccount = dto.accountId !== undefined;
     const hasPaymentMethod = dto.paymentMethod !== undefined;
-    const hasImmediatePayment =
-      hasAccount && hasPaymentMethod && !isCreditCardPayment;
 
-    if (isCreditCardPayment) {
+    let splitAccountAmount: Prisma.Decimal | null = null;
+    let splitCreditCardAmount: Prisma.Decimal | null = null;
+
+    if (hasSplitPayment) {
+      splitAccountAmount = new Prisma.Decimal(dto.accountAmount ?? 0);
+      splitCreditCardAmount = new Prisma.Decimal(dto.creditCardAmount ?? 0);
+
+      if (
+        !splitAccountAmount.isFinite() ||
+        !splitCreditCardAmount.isFinite() ||
+        splitAccountAmount.isNegative() ||
+        splitCreditCardAmount.isNegative()
+      ) {
+        throw new BadRequestException(
+          'Os valores dos pagamentos devem ser números válidos e não negativos.',
+        );
+      }
+
+      if (dto.paymentMethod === FinancialPaymentMethod.CREDIT_CARD) {
+        throw new BadRequestException(
+          'No pagamento dividido, informe a forma de pagamento da conta e os dados do cartão separadamente.',
+        );
+      }
+
+      if (splitAccountAmount.gt(0)) {
+        if (!dto.accountId || !dto.paymentMethod) {
+          throw new BadRequestException(
+            'Para a parte paga pela conta, informe a conta e a forma de pagamento.',
+          );
+        }
+      } else if (hasAccount || hasPaymentMethod) {
+        throw new BadRequestException(
+          'Não informe conta ou forma de pagamento quando o valor pago pela conta for zero.',
+        );
+      }
+
+      if (splitCreditCardAmount.gt(0)) {
+        if (!dto.creditCardId) {
+          throw new BadRequestException(
+            'Selecione o cartão para a parte paga no crédito.',
+          );
+        }
+
+        if (
+          dto.installmentCount !== undefined &&
+          (!Number.isInteger(dto.installmentCount) ||
+            dto.installmentCount < 1 ||
+            dto.installmentCount > 48)
+        ) {
+          throw new BadRequestException(
+            'Informe uma quantidade de parcelas entre 1 e 48.',
+          );
+        }
+      } else if (dto.creditCardId || dto.installmentCount !== undefined) {
+        throw new BadRequestException(
+          'Não informe dados do cartão quando o valor pago no crédito for zero.',
+        );
+      }
+    } else if (isCreditCardPayment) {
       if (!dto.creditCardId) {
         throw new BadRequestException('Selecione o cartão de crédito.');
       }
@@ -83,7 +142,78 @@ export class CreateVehicleOperationUseCase {
       }
     }
 
+    const hasMaintenanceItems = Boolean(dto.maintenanceItems?.length);
+
+    if (
+      dto.maintenanceItems !== undefined &&
+      dto.type !== VehicleOperationType.MAINTENANCE
+    ) {
+      throw new BadRequestException(
+        'Os serviços e peças só podem ser informados em operações de manutenção.',
+      );
+    }
+
+    // Evita manter dois valores concorrentes: quando há serviços detalhados,
+    // custos e previsões devem ser informados nos próprios itens.
+    if (
+      hasMaintenanceItems &&
+      (dto.partsCost !== undefined ||
+        dto.laborCost !== undefined ||
+        dto.nextMaintenanceDate !== undefined ||
+        dto.nextMaintenanceOdometer !== undefined)
+    ) {
+      throw new BadRequestException(
+        'Informe custos e previsões nos serviços de manutenção, sem repetir os campos legados da operação.',
+      );
+    }
+
+    const maintenanceTotals = hasMaintenanceItems
+      ? this.resolveMaintenanceTotals(dto.maintenanceItems!)
+      : null;
+
     const amount = this.resolveAmount(dto);
+
+    // Se o cliente enviar o total explicitamente, ele precisa corresponder
+    // ao detalhamento. Assim evitamos divergência entre a manutenção e o financeiro.
+    if (
+      maintenanceTotals &&
+      dto.amount !== undefined &&
+      amount &&
+      !amount.equals(maintenanceTotals.total)
+    ) {
+      throw new BadRequestException(
+        'O valor informado deve corresponder à soma da mão de obra e das peças dos serviços de manutenção.',
+      );
+    }
+
+    if (hasSplitPayment) {
+      if (!amount || amount.lessThanOrEqualTo(0)) {
+        throw new BadRequestException(
+          'Informe um valor total maior que zero para o pagamento dividido.',
+        );
+      }
+
+      const splitTotal = splitAccountAmount!.add(splitCreditCardAmount!);
+
+      if (!splitTotal.equals(amount)) {
+        throw new BadRequestException(
+          'A soma dos pagamentos pela conta e pelo cartão deve ser igual ao valor total da operação.',
+        );
+      }
+    }
+
+    const accountPaymentAmount = hasSplitPayment
+      ? splitAccountAmount!
+      : amount;
+    const creditCardPaymentAmount = hasSplitPayment
+      ? splitCreditCardAmount!
+      : amount;
+    const hasImmediatePayment = hasSplitPayment
+      ? splitAccountAmount!.gt(0)
+      : hasAccount && hasPaymentMethod && !isCreditCardPayment;
+    const hasCardPayment = hasSplitPayment
+      ? splitCreditCardAmount!.gt(0)
+      : isCreditCardPayment;
 
     if (isCreditCardPayment && (!amount || amount.lessThanOrEqualTo(0))) {
       throw new BadRequestException(
@@ -103,7 +233,11 @@ export class CreateVehicleOperationUseCase {
       );
     }
 
-    if (dto.type === 'MAINTENANCE' && !dto.maintenanceType) {
+    if (
+      dto.type === 'MAINTENANCE' &&
+      !dto.maintenanceType &&
+      !hasMaintenanceItems
+    ) {
       throw new BadRequestException('Informe a categoria da manutenção.');
     }
 
@@ -175,7 +309,7 @@ export class CreateVehicleOperationUseCase {
         let transactionId: string | null = null;
         let creditCardPurchaseId: string | null = null;
         let financialStatus: VehicleFinancialStatus = amount
-          ? isCreditCardPayment
+          ? hasImmediatePayment || hasCardPayment
             ? VehicleFinancialStatus.PAID
             : VehicleFinancialStatus.PENDING
           : VehicleFinancialStatus.NOT_APPLICABLE;
@@ -237,7 +371,7 @@ export class CreateVehicleOperationUseCase {
           );
         }
 
-        if (hasImmediatePayment && amount && category) {
+        if (hasImmediatePayment && accountPaymentAmount && category) {
           // O serviço compartilhado centraliza os efeitos financeiros.
           // A transação Prisma recebida mantém o lançamento atômico à operação do veículo.
           const transaction = await this.financialTransaction.execute(tx, {
@@ -247,7 +381,7 @@ export class CreateVehicleOperationUseCase {
             categoryId: category.id,
             subCategoryId: dto.subCategoryId,
             title: dto.title,
-            amount,
+            amount: accountPaymentAmount,
             type: TransactionType.EXPENSE,
             paymentMethod: dto.paymentMethod!,
             date: new Date(dto.date),
@@ -261,7 +395,7 @@ export class CreateVehicleOperationUseCase {
 
         // Registra a compra e suas parcelas no módulo de Cartões, usando a mesma transação da operação do veículo.
         // Assim, uma falha na fatura também desfaz o registro do veículo.
-        if (isCreditCardPayment && amount && category) {
+        if (hasCardPayment && creditCardPaymentAmount && category) {
           const createCreditCardPurchase = this.createCreditCardPurchase;
 
           if (!createCreditCardPurchase) {
@@ -277,7 +411,7 @@ export class CreateVehicleOperationUseCase {
               creditCardId: dto.creditCardId!,
               categoryId: category.id,
               title: dto.title,
-              totalAmount: amount.toFixed(2),
+              totalAmount: creditCardPaymentAmount.toFixed(2),
               purchaseDate: dto.date,
               installmentCount: dto.installmentCount ?? 1,
               description:
@@ -315,19 +449,79 @@ export class CreateVehicleOperationUseCase {
             pricePerLiter: this.resolvePricePerLiter(dto),
             fullTank: dto.fullTank,
             station: dto.station,
-            maintenanceType: dto.maintenanceType,
+            // Mantém os campos legados preenchidos quando há um único serviço.
+            // O detalhamento completo permanece nos registros de manutenção.
+            maintenanceType:
+              dto.maintenanceType ??
+              (dto.maintenanceItems?.length === 1
+                ? dto.maintenanceItems[0].maintenanceType
+                : null),
             workshop: dto.workshop,
-            partsCost: dto.partsCost,
-            laborCost: dto.laborCost,
+            partsCost: maintenanceTotals?.partsCost ?? dto.partsCost,
+            laborCost: maintenanceTotals?.laborCost ?? dto.laborCost,
             nextMaintenanceDate: dto.nextMaintenanceDate
               ? new Date(dto.nextMaintenanceDate)
-              : null,
-            nextMaintenanceOdometer: dto.nextMaintenanceOdometer,
+              : dto.maintenanceItems?.length === 1 &&
+                  dto.maintenanceItems[0].nextMaintenanceDate
+                ? new Date(dto.maintenanceItems[0].nextMaintenanceDate)
+                : null,
+            nextMaintenanceOdometer:
+              dto.nextMaintenanceOdometer ??
+              (dto.maintenanceItems?.length === 1
+                ? dto.maintenanceItems[0].nextMaintenanceOdometer
+                : undefined),
             warrantyUntil: dto.warrantyUntil
               ? new Date(dto.warrantyUntil)
               : null,
             expenseCategory: dto.expenseCategory,
             transactionId,
+            // A gravação aninhada mantém operação, serviços e peças atômicos.
+            // Se qualquer etapa financeira falhar, toda a transação é desfeita.
+            maintenanceItems: dto.maintenanceItems?.length
+              ? {
+                  create: dto.maintenanceItems.map((item) => ({
+                    tenant: {
+                      connect: { id: tenantId },
+                    },
+                    maintenanceType: item.maintenanceType,
+                    title: item.title,
+                    description: item.description,
+                    laborCost: new Prisma.Decimal(item.laborCost ?? 0),
+                    nextMaintenanceDate: item.nextMaintenanceDate
+                      ? new Date(item.nextMaintenanceDate)
+                      : null,
+                    nextMaintenanceOdometer: item.nextMaintenanceOdometer,
+                    laborWarrantyUntil: item.laborWarrantyUntil
+                      ? new Date(item.laborWarrantyUntil)
+                      : null,
+                    laborWarrantyUntilOdometer:
+                      item.laborWarrantyUntilOdometer,
+                    laborWarrantyTerms: item.laborWarrantyTerms,
+                    parts: item.parts?.length
+                      ? {
+                          create: item.parts.map((part) => ({
+                            tenant: {
+                              connect: { id: tenantId },
+                            },
+                            name: part.name,
+                            manufacturer: part.manufacturer,
+                            partNumber: part.partNumber,
+                            supplier: part.supplier,
+                            quantity: new Prisma.Decimal(part.quantity ?? 1),
+                            unitCost: new Prisma.Decimal(part.unitCost ?? 0),
+                            warrantyUntil: part.warrantyUntil
+                              ? new Date(part.warrantyUntil)
+                              : null,
+                            warrantyUntilOdometer:
+                              part.warrantyUntilOdometer,
+                            warrantyTerms: part.warrantyTerms,
+                            notes: part.notes,
+                          })),
+                        }
+                      : undefined,
+                  })),
+                }
+              : undefined,
           },
         });
 
@@ -337,8 +531,8 @@ export class CreateVehicleOperationUseCase {
         if (
           amount &&
           !hasImmediatePayment &&
-          category &&
-          !isCreditCardPayment
+          !hasCardPayment &&
+          category
         ) {
           await tx.financialObligation.create({
             data: {
@@ -396,6 +590,10 @@ export class CreateVehicleOperationUseCase {
       );
     }
 
+    if (dto.type === 'MAINTENANCE' && dto.maintenanceItems?.length) {
+      return this.resolveMaintenanceTotals(dto.maintenanceItems).total;
+    }
+
     if (
       dto.type === 'MAINTENANCE' &&
       (dto.partsCost !== undefined || dto.laborCost !== undefined)
@@ -406,6 +604,40 @@ export class CreateVehicleOperationUseCase {
     }
 
     return null;
+  }
+
+  /**
+   * Consolida os custos dos serviços.
+   * Cada linha de peça é arredondada para centavos antes da soma,
+   * conforme a precisão monetária do valor unitário persistido.
+   */
+  private resolveMaintenanceTotals(
+    items: NonNullable<CreateVehicleOperationDto['maintenanceItems']>,
+  ): {
+    partsCost: Prisma.Decimal;
+    laborCost: Prisma.Decimal;
+    total: Prisma.Decimal;
+  } {
+    let partsCost = new Prisma.Decimal(0);
+    let laborCost = new Prisma.Decimal(0);
+
+    for (const item of items) {
+      laborCost = laborCost.add(item.laborCost ?? 0);
+
+      for (const part of item.parts ?? []) {
+        const lineCost = new Prisma.Decimal(part.quantity ?? 1)
+          .mul(new Prisma.Decimal(part.unitCost ?? 0))
+          .toDecimalPlaces(2);
+
+        partsCost = partsCost.add(lineCost);
+      }
+    }
+
+    return {
+      partsCost,
+      laborCost,
+      total: partsCost.add(laborCost),
+    };
   }
 
   /** Deriva o preço por litro quando o usuário informa litros e valor total. */

@@ -207,6 +207,99 @@ describe('CreateVehicleOperationUseCase', () => {
     });
   });
 
+  it('persiste serviços e peças dentro da mesma operação de manutenção', async () => {
+    const dto = {
+      ...baseDto(),
+      type: 'MAINTENANCE',
+      amount: undefined,
+      maintenanceType: undefined,
+      partsCost: undefined,
+      laborCost: undefined,
+      nextMaintenanceDate: undefined,
+      nextMaintenanceOdometer: undefined,
+      categoryId: 'category-1',
+      maintenanceItems: [
+        {
+          maintenanceType: 'OIL_CHANGE',
+          title: 'Troca de óleo',
+          laborCost: 100,
+          nextMaintenanceOdometer: 50000,
+          laborWarrantyUntil: '2027-06-30T00:00:00.000Z',
+          laborWarrantyTerms: 'Garantia da mão de obra',
+          parts: [
+            {
+              name: 'Óleo 5W30',
+              manufacturer: 'Fabricante A',
+              quantity: 4,
+              unitCost: 50,
+              warrantyUntilOdometer: 60000,
+            },
+            {
+              name: 'Filtro de óleo',
+              quantity: 1,
+              unitCost: 100,
+            },
+          ],
+        },
+      ],
+    };
+
+    await useCase.execute('tenant-1', 'user-1', dto as any);
+
+    expect(tx.vehicleOperation.create).toHaveBeenCalledTimes(1);
+    const operationData = tx.vehicleOperation.create.mock.calls[0][0].data;
+
+    expect(operationData.amount.toString()).toBe('400');
+    expect(operationData.partsCost.toString()).toBe('300');
+    expect(operationData.laborCost.toString()).toBe('100');
+    expect(operationData.maintenanceType).toBe('OIL_CHANGE');
+    expect(operationData.nextMaintenanceOdometer).toBe(50000);
+
+    const persistedItem = operationData.maintenanceItems.create[0];
+    expect(persistedItem.tenantId).toBe('tenant-1');
+    expect(persistedItem.laborCost.toString()).toBe('100');
+    expect(persistedItem.parts.create).toHaveLength(2);
+    expect(persistedItem.parts.create[0].quantity.toString()).toBe('4');
+    expect(persistedItem.parts.create[0].unitCost.toString()).toBe('50');
+
+    expect(tx.financialObligation.create).toHaveBeenCalledTimes(1);
+    expect(
+      tx.financialObligation.create.mock.calls[0][0].data.amount.toString(),
+    ).toBe('400');
+    expect(tx.transaction.create).not.toHaveBeenCalled();
+    expect(createCreditCardPurchase.execute).not.toHaveBeenCalled();
+  });
+
+  it('rejeita valor total diferente da soma dos serviços e peças', async () => {
+    const dto = {
+      ...baseDto(),
+      type: 'MAINTENANCE',
+      amount: 399,
+      maintenanceType: undefined,
+      partsCost: undefined,
+      laborCost: undefined,
+      nextMaintenanceDate: undefined,
+      nextMaintenanceOdometer: undefined,
+      maintenanceItems: [
+        {
+          maintenanceType: 'OIL_CHANGE',
+          title: 'Troca de óleo',
+          laborCost: 100,
+          parts: [{ name: 'Óleo', quantity: 4, unitCost: 75 }],
+        },
+      ],
+    };
+
+    await expect(
+      useCase.execute('tenant-1', 'user-1', dto as any),
+    ).rejects.toThrow(
+      'O valor informado deve corresponder à soma da mão de obra e das peças dos serviços de manutenção.',
+    );
+
+    expect(tx.vehicleOperation.create).not.toHaveBeenCalled();
+    expect(tx.financialObligation.create).not.toHaveBeenCalled();
+  });
+
   it('exige categoria específica para manutenção', async () => {
     const dto = {
       vehicleId: 'vehicle-1',
@@ -356,6 +449,208 @@ describe('CreateVehicleOperationUseCase', () => {
     });
 
     expect(tx.financialObligation.create).not.toHaveBeenCalled();
+  });
+
+  it('divide o pagamento entre conta e cartão sem duplicar o total da operação', async () => {
+    const dto = {
+      ...baseDto(),
+      amount: 1000,
+      accountId: 'account-1',
+      paymentMethod: FinancialPaymentMethod.PIX,
+      accountAmount: 300,
+      creditCardAmount: 700,
+      creditCardId: 'card-1',
+      installmentCount: 3,
+    };
+
+    await useCase.execute('tenant-1', 'user-1', dto as any);
+
+    expect(tx.transaction.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        accountId: 'account-1',
+        paymentMethod: FinancialPaymentMethod.PIX,
+        type: TransactionType.EXPENSE,
+      }),
+    });
+    expect(
+      tx.transaction.create.mock.calls[0][0].data.amount.toString(),
+    ).toBe('300');
+
+    expect(createCreditCardPurchase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tenantId: 'tenant-1',
+        userId: 'user-1',
+        creditCardId: 'card-1',
+        categoryId: 'category-1',
+        title: 'Abastecimento',
+        totalAmount: '700.00',
+        installmentCount: 3,
+      }),
+      undefined,
+      tx,
+    );
+
+    expect(tx.vehicleOperation.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        transactionId: 'transaction-1',
+        creditCardPurchaseId: 'purchase-1',
+        financialStatus: 'PAID',
+      }),
+    });
+    expect(
+      tx.vehicleOperation.create.mock.calls[0][0].data.amount.toString(),
+    ).toBe('1000');
+
+    expect(tx.financialObligation.create).not.toHaveBeenCalled();
+    expect(tx.transaction.create).toHaveBeenCalledTimes(1);
+    expect(tx.ledgerEntry.create).toHaveBeenCalledTimes(1);
+    expect(tx.account.updateMany).toHaveBeenCalledTimes(1);
+    expect(createCreditCardPurchase.execute).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejeita pagamento dividido cuja soma não corresponde ao total da operação', async () => {
+    const dto = {
+      ...baseDto(),
+      accountId: 'account-1',
+      paymentMethod: FinancialPaymentMethod.PIX,
+      accountAmount: 300,
+      creditCardAmount: 600,
+      creditCardId: 'card-1',
+      installmentCount: 3,
+    };
+
+    await expect(
+      useCase.execute('tenant-1', 'user-1', dto as any),
+    ).rejects.toThrow(
+      'A soma dos pagamentos pela conta e pelo cartão deve ser igual ao valor total da operação.',
+    );
+
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+    expect(tx.transaction.create).not.toHaveBeenCalled();
+    expect(createCreditCardPurchase.execute).not.toHaveBeenCalled();
+  });
+
+
+  it('permite pagar integralmente no cartão no modo dividido sem debitar uma conta', async () => {
+    const dto = {
+      ...baseDto(),
+      amount: 1000,
+      accountAmount: 0,
+      creditCardAmount: 1000,
+      creditCardId: 'card-1',
+      installmentCount: 2,
+    };
+
+    await useCase.execute('tenant-1', 'user-1', dto as any);
+
+    expect(tx.transaction.create).not.toHaveBeenCalled();
+    expect(tx.ledgerEntry.create).not.toHaveBeenCalled();
+    expect(tx.account.updateMany).not.toHaveBeenCalled();
+    expect(createCreditCardPurchase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        creditCardId: 'card-1',
+        totalAmount: '1000.00',
+        installmentCount: 2,
+      }),
+      undefined,
+      tx,
+    );
+    expect(tx.financialObligation.create).not.toHaveBeenCalled();
+
+    const operation = tx.vehicleOperation.create.mock.calls[0][0].data;
+    expect(operation.amount.toString()).toBe('1000');
+    expect(operation.creditCardPurchaseId).toBe('purchase-1');
+  });
+
+  it('permite pagar integralmente pela conta sem gerar compra no cartão', async () => {
+    const dto = {
+      ...baseDto(),
+      amount: 1000,
+      accountAmount: 1000,
+      creditCardAmount: 0,
+      accountId: 'account-1',
+      paymentMethod: FinancialPaymentMethod.PIX,
+    };
+
+    await useCase.execute('tenant-1', 'user-1', dto as any);
+
+    expect(tx.transaction.create).toHaveBeenCalledTimes(1);
+    expect(tx.ledgerEntry.create).toHaveBeenCalledTimes(1);
+    expect(tx.account.updateMany).toHaveBeenCalledTimes(1);
+    expect(createCreditCardPurchase.execute).not.toHaveBeenCalled();
+    expect(tx.financialObligation.create).not.toHaveBeenCalled();
+
+    const operation = tx.vehicleOperation.create.mock.calls[0][0].data;
+    expect(operation.amount.toString()).toBe('1000');
+    expect(operation.transactionId).toBe('transaction-1');
+  });
+
+  it('calcula o total do pagamento dividido pelos litros e preço por litro', async () => {
+    const dto = {
+      ...baseDto(),
+      amount: undefined,
+      liters: 20,
+      pricePerLiter: 50,
+      accountId: 'account-1',
+      paymentMethod: FinancialPaymentMethod.PIX,
+      accountAmount: 300,
+      creditCardAmount: 700,
+      creditCardId: 'card-1',
+      installmentCount: 2,
+    };
+
+    await useCase.execute('tenant-1', 'user-1', dto as any);
+
+    expect(createCreditCardPurchase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ totalAmount: '700.00' }),
+      undefined,
+      tx,
+    );
+
+    expect(
+      tx.transaction.create.mock.calls[0][0].data.amount.toString(),
+    ).toBe('300');
+
+    const operation = tx.vehicleOperation.create.mock.calls[0][0].data;
+    expect(operation.amount.toString()).toBe('1000');
+  });
+
+  it('rejeita quantidade inválida de parcelas na parte paga pelo cartão', async () => {
+    const dto = {
+      ...baseDto(),
+      amount: 1000,
+      accountAmount: 0,
+      creditCardAmount: 1000,
+      creditCardId: 'card-1',
+      installmentCount: 49,
+    };
+
+    await expect(
+      useCase.execute('tenant-1', 'user-1', dto as any),
+    ).rejects.toThrow(
+      'Informe uma quantidade de parcelas entre 1 e 48.',
+    );
+
+    expect(createCreditCardPurchase.execute).not.toHaveBeenCalled();
+    expect(tx.vehicleOperation.create).not.toHaveBeenCalled();
+  });
+
+  it('exige os dados da conta quando existe valor destinado ao pagamento pela conta', async () => {
+    const dto = {
+      ...baseDto(),
+      accountAmount: 300,
+      creditCardAmount: 700,
+      creditCardId: 'card-1',
+      installmentCount: 3,
+    };
+
+    await expect(
+      useCase.execute('tenant-1', 'user-1', dto as any),
+    ).rejects.toThrow(
+      'Para a parte paga pela conta, informe a conta e a forma de pagamento.',
+    );
+
+    expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 
   it('bloqueia pagamento quando o usuário não tem acesso ativo à conta', async () => {

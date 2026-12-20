@@ -1371,3 +1371,68 @@
   }
 }
 
+
+
+/*
+ * Formulário de manutenção:
+ * o serviço representa o agrupamento principal e as peças ficam
+ * visualmente subordinadas a ele, sem misturar seus campos e custos.
+ */
+.maintenanceCard {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--spacing-md);
+  min-width: 0;
+  margin-bottom: var(--spacing-md);
+  padding: var(--spacing-lg);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-lg);
+  background: var(--surface-primary);
+
+  > * {
+    min-width: 0;
+  }
+
+  &:focus-within {
+    border-color: var(--border-secondary);
+  }
+}
+
+/* Peças usam uma superfície secundária para evidenciar a hierarquia. */
+.maintenancePart {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--spacing-md);
+  min-width: 0;
+  margin-top: var(--spacing-sm);
+  padding: var(--spacing-md);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  background: var(--surface-secondary);
+
+  > * {
+    min-width: 0;
+  }
+
+  &:focus-within {
+    border-color: var(--border-secondary);
+  }
+}
+
+@media (max-width: 640px) {
+  .maintenanceCard {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+  }
+
+  .maintenancePart {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm);
+  }
+}

@@ -28,6 +28,11 @@ export class ListVehicleOperationsUseCase {
         deletedAt: null,
       },
       include: {
+        maintenanceItems: {
+          include: {
+            parts: true,
+          },
+        },
         transaction: {
           select: {
             id: true,
