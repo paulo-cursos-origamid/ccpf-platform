@@ -140,6 +140,8 @@ model Tenant {
   creditCardInstallments         CreditCardInstallment[]
   vehicles                       Vehicle[]
   vehicleOperations              VehicleOperation[]
+  vehicleMaintenanceItems        VehicleMaintenanceItem[]
+  vehicleMaintenanceParts        VehicleMaintenancePart[]
 
   @@index([billingAccountId])
 }
@@ -1147,14 +1149,72 @@ model VehicleOperation {
   transaction Transaction? @relation(fields: [transactionId, tenantId], references: [id, tenantId], onDelete: Restrict)
 
   // Mantém a compra vinculada ao mesmo Tenant, sem movimentar uma conta diretamente.
-  creditCardPurchase CreditCardPurchase? @relation(fields: [creditCardPurchaseId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: Cascade)
+  creditCardPurchase CreditCardPurchase?      @relation(fields: [creditCardPurchaseId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: Cascade)
+  maintenanceItems   VehicleMaintenanceItem[]
 
+  @@unique([id, tenantId])
   @@unique([transactionId, tenantId])
   @@unique([creditCardPurchaseId, tenantId])
   @@index([tenantId, vehicleId, date])
   @@index([tenantId, type, date])
   @@index([tenantId, financialStatus, date])
   @@index([tenantId, deletedAt])
+}
+
+// Serviço individual executado dentro de um atendimento de manutenção.
+// Guarda seus próprios custos, previsões e garantia de mão de obra.
+model VehicleMaintenanceItem {
+  id                         String                 @id @default(cuid())
+  tenantId                   String
+  vehicleOperationId         String
+  maintenanceType            VehicleMaintenanceType
+  title                      String
+  description                String?
+  laborCost                  Decimal                @default(0) @db.Decimal(12, 2)
+  nextMaintenanceDate        DateTime?
+  nextMaintenanceOdometer    Int?
+  laborWarrantyUntil         DateTime?
+  laborWarrantyUntilOdometer Int?
+  laborWarrantyTerms         String?
+  createdAt                  DateTime               @default(now())
+  updatedAt                  DateTime               @updatedAt
+
+  tenant    Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  operation VehicleOperation         @relation(fields: [vehicleOperationId, tenantId], references: [id, tenantId], onDelete: Restrict)
+  parts     VehicleMaintenancePart[]
+
+  @@unique([id, tenantId])
+  @@index([tenantId, vehicleOperationId])
+  @@index([tenantId, maintenanceType])
+  @@index([tenantId, nextMaintenanceDate])
+  @@index([tenantId, nextMaintenanceOdometer])
+}
+
+// Peça utilizada em um serviço. Quantidade e custo unitário permitem
+// calcular o custo da peça sem duplicar o valor total armazenado.
+model VehicleMaintenancePart {
+  id                    String    @id @default(cuid())
+  tenantId              String
+  maintenanceItemId     String
+  name                  String
+  manufacturer          String?
+  partNumber            String?
+  supplier              String?
+  quantity              Decimal   @default(1) @db.Decimal(10, 3)
+  unitCost              Decimal   @default(0) @db.Decimal(12, 2)
+  warrantyUntil         DateTime?
+  warrantyUntilOdometer Int?
+  warrantyTerms         String?
+  notes                 String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  tenant          Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  maintenanceItem VehicleMaintenanceItem @relation(fields: [maintenanceItemId, tenantId], references: [id, tenantId], onDelete: Restrict)
+
+  @@index([tenantId, maintenanceItemId])
+  @@index([tenantId, warrantyUntil])
+  @@index([tenantId, warrantyUntilOdometer])
 }
 
 // Planejamento de uma compra parcelada. Não movimenta saldo nem ledger.

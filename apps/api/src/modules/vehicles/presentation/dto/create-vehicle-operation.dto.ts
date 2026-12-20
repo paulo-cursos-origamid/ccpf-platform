@@ -1,4 +1,6 @@
 import {
+  ArrayMinSize,
+  IsArray,
   IsBoolean,
   IsDateString,
   IsEnum,
@@ -8,7 +10,9 @@ import {
   IsString,
   Min,
   Max,
+  ValidateNested,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 import {
   FinancialPaymentMethod,
   VehicleExpenseCategory,
@@ -17,6 +21,100 @@ import {
   VehicleOperationStatus,
   VehicleOperationType,
 } from '@prisma/client';
+
+/**
+ * Dados de uma peça pertencente a um serviço de manutenção.
+ * Quantidade e valor unitário possuem precisão compatível com o schema Prisma.
+ */
+export class CreateVehicleMaintenancePartDto {
+  @IsString()
+  name!: string;
+
+  @IsOptional()
+  @IsString()
+  manufacturer?: string;
+
+  @IsOptional()
+  @IsString()
+  partNumber?: string;
+
+  @IsOptional()
+  @IsString()
+  supplier?: string;
+
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 3 })
+  @Min(0.001)
+  quantity?: number;
+
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  unitCost?: number;
+
+  @IsOptional()
+  @IsDateString()
+  warrantyUntil?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  warrantyUntilOdometer?: number;
+
+  @IsOptional()
+  @IsString()
+  warrantyTerms?: string;
+
+  @IsOptional()
+  @IsString()
+  notes?: string;
+}
+
+/** Serviço executado dentro de uma operação de manutenção do veículo. */
+export class CreateVehicleMaintenanceItemDto {
+  @IsEnum(VehicleMaintenanceType)
+  maintenanceType!: VehicleMaintenanceType;
+
+  @IsString()
+  title!: string;
+
+  @IsOptional()
+  @IsString()
+  description?: string;
+
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  laborCost?: number;
+
+  @IsOptional()
+  @IsDateString()
+  nextMaintenanceDate?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  nextMaintenanceOdometer?: number;
+
+  @IsOptional()
+  @IsDateString()
+  laborWarrantyUntil?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  laborWarrantyUntilOdometer?: number;
+
+  @IsOptional()
+  @IsString()
+  laborWarrantyTerms?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateVehicleMaintenancePartDto)
+  parts?: CreateVehicleMaintenancePartDto[];
+}
 
 /** Valida os dados comuns e específicos de abastecimentos, manutenções e despesas. */
 export class CreateVehicleOperationDto {
@@ -109,6 +207,15 @@ export class CreateVehicleOperationDto {
   @IsDateString()
   warrantyUntil?: string;
 
+  // Cada serviço possui custos, previsões, garantias e peças próprios.
+  // A lista será persistida junto à operação, sem criar operações financeiras separadas.
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(1)
+  @ValidateNested({ each: true })
+  @Type(() => CreateVehicleMaintenanceItemDto)
+  maintenanceItems?: CreateVehicleMaintenanceItemDto[];
+
   @IsOptional()
   @IsEnum(VehicleExpenseCategory)
   expenseCategory?: VehicleExpenseCategory;
@@ -129,6 +236,18 @@ export class CreateVehicleOperationDto {
   @IsOptional()
   @IsEnum(FinancialPaymentMethod)
   paymentMethod?: FinancialPaymentMethod;
+
+  // No pagamento dividido, representa quanto do total será debitado de uma conta.
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  accountAmount?: number;
+
+  // No pagamento dividido, representa quanto será lançado no cartão de crédito.
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  creditCardAmount?: number;
 
   @IsOptional()
   @IsString()

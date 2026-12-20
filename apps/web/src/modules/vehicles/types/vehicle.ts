@@ -68,6 +68,75 @@ export interface Vehicle {
   updatedAt: string;
 }
 
+/**
+ * Peça utilizada em um serviço de manutenção.
+ * Os valores decimais podem chegar da API como string.
+ */
+export interface VehicleMaintenancePart {
+  id: string;
+  tenantId: string;
+  maintenanceItemId: string;
+  name: string;
+  manufacturer: string | null;
+  partNumber: string | null;
+  supplier: string | null;
+  quantity: DecimalValue;
+  unitCost: DecimalValue;
+  warrantyUntil: string | null;
+  warrantyUntilOdometer: number | null;
+  warrantyTerms: string | null;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Serviço executado dentro de uma operação de manutenção. */
+export interface VehicleMaintenanceItem {
+  id: string;
+  tenantId: string;
+  vehicleOperationId: string;
+  maintenanceType: VehicleMaintenanceType;
+  title: string;
+  description: string | null;
+  laborCost: DecimalValue;
+  nextMaintenanceDate: string | null;
+  nextMaintenanceOdometer: number | null;
+  laborWarrantyUntil: string | null;
+  laborWarrantyUntilOdometer: number | null;
+  laborWarrantyTerms: string | null;
+  parts: VehicleMaintenancePart[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Contrato de criação de uma peça de manutenção. */
+export interface CreateVehicleMaintenancePartInput {
+  name: string;
+  manufacturer?: string;
+  partNumber?: string;
+  supplier?: string;
+  quantity?: number;
+  unitCost?: number;
+  warrantyUntil?: string;
+  warrantyUntilOdometer?: number;
+  warrantyTerms?: string;
+  notes?: string;
+}
+
+/** Contrato de criação de um serviço e de suas respectivas peças. */
+export interface CreateVehicleMaintenanceItemInput {
+  maintenanceType: VehicleMaintenanceType;
+  title: string;
+  description?: string;
+  laborCost?: number;
+  nextMaintenanceDate?: string;
+  nextMaintenanceOdometer?: number;
+  laborWarrantyUntil?: string;
+  laborWarrantyUntilOdometer?: number;
+  laborWarrantyTerms?: string;
+  parts?: CreateVehicleMaintenancePartInput[];
+}
+
 export interface VehicleOperation {
   id: string;
   tenantId: string;
@@ -88,6 +157,7 @@ export interface VehicleOperation {
   fullTank: boolean | null;
   station: string | null;
   maintenanceType: VehicleMaintenanceType | null;
+  maintenanceItems?: VehicleMaintenanceItem[];
   workshop: string | null;
   partsCost: DecimalValue | null;
   laborCost: DecimalValue | null;
@@ -228,6 +298,7 @@ export interface CreateVehicleOperationInput {
   fullTank?: boolean;
   station?: string;
   maintenanceType?: VehicleMaintenanceType;
+  maintenanceItems?: CreateVehicleMaintenanceItemInput[];
   workshop?: string;
   partsCost?: number;
   laborCost?: number;
@@ -235,6 +306,9 @@ export interface CreateVehicleOperationInput {
   nextMaintenanceOdometer?: number;
   warrantyUntil?: string;
   expenseCategory?: VehicleExpenseCategory;
+  /** Valores separados para pagamento dividido de uma manutenção. */
+  accountAmount?: number;
+  creditCardAmount?: number;
   accountId?: string;
   categoryId?: string;
   subCategoryId?: string;
