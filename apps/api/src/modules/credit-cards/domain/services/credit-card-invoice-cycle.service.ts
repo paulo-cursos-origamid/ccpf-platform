@@ -58,6 +58,43 @@ export class CreditCardInvoiceCycleService {
     };
   }
 
+  /**
+   * Desloca um ciclo já calculado sem alterar a data original da compra.
+   * Os dias de fechamento e vencimento são recalculados com ajuste para
+   * meses mais curtos, como fevereiro.
+   */
+  static shiftMonths(
+    cycle: CreditCardInvoiceCycle,
+    monthOffset: number,
+    closingDay: number,
+    dueDay: number,
+  ): CreditCardInvoiceCycle {
+    if (!Number.isInteger(monthOffset) || monthOffset < 0) {
+      throw new Error('Deslocamento de meses inválido');
+    }
+
+    const year = cycle.referenceMonth.getUTCFullYear();
+    const month = cycle.referenceMonth.getUTCMonth() + monthOffset;
+    const normalizedYear = year + Math.floor(month / 12);
+    const normalizedMonth = month % 12;
+
+    return {
+      referenceMonth: new Date(
+        Date.UTC(normalizedYear, normalizedMonth, 1),
+      ),
+      closingDate: this.createClampedDate(
+        normalizedYear,
+        normalizedMonth,
+        closingDay,
+      ),
+      dueDate: this.createClampedDate(
+        normalizedYear,
+        normalizedMonth + 1,
+        dueDay,
+      ),
+    };
+  }
+
   /** Executa a operação split Amount sobre o contexto informado. */
   static splitAmount(
     totalAmount: string,

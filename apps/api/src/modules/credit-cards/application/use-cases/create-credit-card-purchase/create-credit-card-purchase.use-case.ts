@@ -153,7 +153,7 @@ export class CreateCreditCardPurchaseUseCase {
         }
       }
 
-      const schedules = installmentAmounts.map((amount, index) => {
+      const originalSchedules = installmentAmounts.map((amount, index) => {
         const cycle = CreditCardInvoiceCycleService.calculate({
           closingDay: card.closingDay,
           dueDay: card.dueDay,
@@ -163,6 +163,53 @@ export class CreateCreditCardPurchaseUseCase {
 
         return { amount, cycle };
       });
+
+      // Uma compra parcelada precisa manter a sequência mensal.
+      // Se qualquer fatura prevista já estiver fechada ou paga,
+      // deslocamos todas as parcelas até encontrar meses disponíveis.
+      let schedules = originalSchedules;
+      let monthOffset = 0;
+      let hasUnavailableInvoice = true;
+
+      while (hasUnavailableInvoice) {
+        schedules = originalSchedules.map((schedule) => ({
+          ...schedule,
+          cycle: CreditCardInvoiceCycleService.shiftMonths(
+            schedule.cycle,
+            monthOffset,
+            card.closingDay,
+            card.dueDay,
+          ),
+        }));
+
+        const existingInvoices = await tx.creditCardInvoice.findMany({
+          where: {
+            tenantId: input.tenantId,
+            creditCardId: card.id,
+            referenceMonth: {
+              in: schedules.map((schedule) => schedule.cycle.referenceMonth),
+            },
+          },
+          select: {
+            referenceMonth: true,
+            status: true,
+          },
+        });
+
+        hasUnavailableInvoice = existingInvoices.some(
+          (invoice) => invoice.status !== 'OPEN',
+        );
+
+        if (hasUnavailableInvoice) {
+          monthOffset += 1;
+
+          if (monthOffset > 120) {
+            throw new BadRequestException(
+              'Não foi possível encontrar uma sequência de faturas disponíveis para esta compra.',
+            );
+          }
+        }
+      }
 
       const purchase = await tx.creditCardPurchase.create({
         data: {

@@ -256,11 +256,22 @@ describe('CreateVehicleOperationUseCase', () => {
     expect(operationData.nextMaintenanceOdometer).toBe(50000);
 
     const persistedItem = operationData.maintenanceItems.create[0];
-    expect(persistedItem.tenantId).toBe('tenant-1');
+
+    expect(persistedItem.tenant).toEqual({
+      connect: { id: 'tenant-1' },
+    });
     expect(persistedItem.laborCost.toString()).toBe('100');
     expect(persistedItem.parts.create).toHaveLength(2);
+
+    expect(persistedItem.parts.create[0].tenant).toEqual({
+      connect: { id: 'tenant-1' },
+    });
     expect(persistedItem.parts.create[0].quantity.toString()).toBe('4');
     expect(persistedItem.parts.create[0].unitCost.toString()).toBe('50');
+
+    expect(persistedItem.parts.create[1].tenant).toEqual({
+      connect: { id: 'tenant-1' },
+    });
 
     expect(tx.financialObligation.create).toHaveBeenCalledTimes(1);
     expect(
