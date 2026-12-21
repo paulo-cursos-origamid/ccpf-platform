@@ -21,6 +21,7 @@ import { Button, Select } from "@/components/ui/forms";
 
 import {
   useAccount,
+  useChangeAccountStatus,
   useAccountMemberAccess,
   useAccountMembers,
   useUpdateAccount,
@@ -55,6 +56,7 @@ const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
 
 const ACCOUNT_STATUS_LABELS: Record<AccountStatus, string> = {
   ACTIVE: "Ativa",
+  INACTIVE: "Inativa",
   ARCHIVED: "Arquivada",
 };
 
@@ -104,6 +106,11 @@ export function AccountDetails({ accountId }: AccountDetailsProps) {
   } = useAccountMemberAccess();
 
   const { loading: updatingAccount } = useUpdateAccount();
+  const {
+    changeStatus,
+    loadingAccountId,
+    error: statusError,
+  } = useChangeAccountStatus();
 
   const [addMemberModalOpen, setAddMemberModalOpen] = useState(false);
   const [editAccountModalOpen, setEditAccountModalOpen] = useState(false);
@@ -145,6 +152,10 @@ export function AccountDetails({ accountId }: AccountDetailsProps) {
     (account.role === AccountMemberRole.OWNER ||
       account.role === AccountMemberRole.MANAGER);
 
+  const canManageStatus =
+    account.role === AccountMemberRole.OWNER ||
+    account.role === AccountMemberRole.MANAGER;
+
   const membersBusy = updatingRole || changingAccess || updatingAccount;
 
   /**
@@ -153,6 +164,31 @@ export function AccountDetails({ accountId }: AccountDetailsProps) {
   async function handleAccountUpdated() {
     await loadAccount();
     setEditAccountModalOpen(false);
+  }
+
+  /**
+   * Altera o estado operacional da conta após confirmação.
+   * A conta arquivada não oferece transições adicionais.
+   */
+  async function handleStatusChange() {
+    if (!account) return;
+
+    const activate = account.status === AccountStatus.INACTIVE;
+    const action = activate ? "ativar" : "inativar";
+
+    const confirmed = window.confirm(
+      `Deseja ${action} a conta ${account.name}?`,
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    const updated = await changeStatus(accountId, activate);
+
+    if (updated) {
+      await loadAccount();
+    }
   }
 
   /**
@@ -272,18 +308,35 @@ export function AccountDetails({ accountId }: AccountDetailsProps) {
             className={
               account.status === AccountStatus.ACTIVE
                 ? styles.active
-                : styles.archived
+                : account.status === AccountStatus.INACTIVE
+                  ? styles.inactive
+                  : styles.archived
             }
           >
             {ACCOUNT_STATUS_LABELS[account.status]}
           </span>
+
+          {canManageStatus &&
+            account.status !== AccountStatus.ARCHIVED && (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => void handleStatusChange()}
+                loading={loadingAccountId === accountId}
+                disabled={membersBusy || loadingAccountId !== null}
+              >
+                {account.status === AccountStatus.ACTIVE
+                  ? "Inativar conta"
+                  : "Ativar conta"}
+              </Button>
+            )}
 
           {canEditAccount && (
             <Button
               type="button"
               variant="secondary"
               onClick={() => setEditAccountModalOpen(true)}
-              disabled={membersBusy}
+              disabled={membersBusy || loadingAccountId !== null}
             >
               <Pencil size={17} strokeWidth={1.8} />
               Editar
@@ -291,6 +344,12 @@ export function AccountDetails({ accountId }: AccountDetailsProps) {
           )}
         </div>
       </header>
+
+      {statusError && (
+        <div className={styles.statusError}>
+          Não foi possível alterar o status da conta. Atualize os dados e tente novamente.
+        </div>
+      )}
 
       <div className={styles.grid}>
         <div className={styles.card}>

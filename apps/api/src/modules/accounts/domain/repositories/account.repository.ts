@@ -23,9 +23,15 @@ export abstract class AccountRepository {
     tenantId: string,
   ): Promise<AccountEntity | null>;
 
-  /** Atualiza a ocorrência existente conforme os dados fornecidos. */
+  /**
+   * Atualiza a conta somente se ela ainda possuir o status esperado.
+   *
+   * Essa condição protege transições de status contra operações concorrentes,
+   * evitando que uma ativação sobrescreva um arquivamento, por exemplo.
+   */
   abstract update(
     account: AccountEntity,
     tenantId: string,
+    expectedStatus: AccountEntity["status"],
   ): Promise<AccountEntity>;
 }

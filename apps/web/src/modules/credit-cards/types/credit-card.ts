@@ -11,7 +11,7 @@ export type CreditCardBrand =
   | "OTHER";
 
 /** Define o tipo de dados usado por `CreditCardStatus`. */
-export type CreditCardStatus = "ACTIVE" | "ARCHIVED";
+export type CreditCardStatus = "ACTIVE" | "INACTIVE" | "ARCHIVED";
 
 /** Define o contrato de dados usado por `CreditCard`. */
 export interface CreditCard {

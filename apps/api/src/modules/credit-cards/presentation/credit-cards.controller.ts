@@ -24,6 +24,8 @@ import { ListCreditCardsUseCase } from '../application/use-cases/list-credit-car
 import { GetCreditCardUseCase } from '../application/use-cases/get-credit-card/get-credit-card.use-case';
 import { UpdateCreditCardUseCase } from '../application/use-cases/update-credit-card/update-credit-card.use-case';
 import { ArchiveCreditCardUseCase } from '../application/use-cases/archive-credit-card/archive-credit-card.use-case';
+import { ActivateCreditCardUseCase } from '../application/use-cases/activate-credit-card/activate-credit-card.use-case';
+import { DeactivateCreditCardUseCase } from '../application/use-cases/deactivate-credit-card/deactivate-credit-card.use-case';
 import { UpdateCreditCardPurchaseUseCase } from '../application/use-cases/update-credit-card-purchase/update-credit-card-purchase.use-case';
 import { CreateCreditCardPurchaseUseCase } from '../application/use-cases/create-credit-card-purchase/create-credit-card-purchase.use-case';
 import { UpdateCreditCardPurchaseDto } from './dto/update-credit-card-purchase.dto';
@@ -54,6 +56,8 @@ export class CreditCardsController {
     private readonly getCard: GetCreditCardUseCase,
     private readonly updateCard: UpdateCreditCardUseCase,
     private readonly archiveCard: ArchiveCreditCardUseCase,
+    private readonly activateCard: ActivateCreditCardUseCase,
+    private readonly deactivateCard: DeactivateCreditCardUseCase,
     private readonly createPurchase: CreateCreditCardPurchaseUseCase,
     private readonly updatePurchase: UpdateCreditCardPurchaseUseCase,
     private readonly payInvoice: PayCreditCardInvoiceUseCase,
@@ -154,6 +158,28 @@ export class CreditCardsController {
   @ApiOperation({ summary: 'Arquivar cartão de crédito' })
   archive(@CurrentTenant() tenant: TenantContext, @Param('id') id: string) {
     return this.archiveCard.execute({
+      cardId: id,
+      tenantId: tenant.tenantId,
+      userId: tenant.userId,
+    });
+  }
+
+  /** Reativa um cartão que foi temporariamente desativado. */
+  @Post(':id/activate')
+  @ApiOperation({ summary: 'Ativar cartão de crédito' })
+  activate(@CurrentTenant() tenant: TenantContext, @Param('id') id: string) {
+    return this.activateCard.execute({
+      cardId: id,
+      tenantId: tenant.tenantId,
+      userId: tenant.userId,
+    });
+  }
+
+  /** Desativa temporariamente o cartão sem apagar faturas ou compras anteriores. */
+  @Post(':id/deactivate')
+  @ApiOperation({ summary: 'Desativar cartão de crédito' })
+  deactivate(@CurrentTenant() tenant: TenantContext, @Param('id') id: string) {
+    return this.deactivateCard.execute({
       cardId: id,
       tenantId: tenant.tenantId,
       userId: tenant.userId,

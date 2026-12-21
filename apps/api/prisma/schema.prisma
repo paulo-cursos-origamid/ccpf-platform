@@ -48,6 +48,7 @@ enum CreditCardBrand {
 
 enum CreditCardStatus {
   ACTIVE
+  INACTIVE
   ARCHIVED
 }
 
@@ -619,6 +620,7 @@ enum AccountType {
 
 enum AccountStatus {
   ACTIVE
+  INACTIVE
   ARCHIVED
 }
 

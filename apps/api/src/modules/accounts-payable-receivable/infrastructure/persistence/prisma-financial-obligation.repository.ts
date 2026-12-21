@@ -615,6 +615,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
               id: settlement.accountId,
               tenantId: current.tenantId,
               archivedAt: null,
+              status: 'ACTIVE',
             },
           });
 
@@ -717,6 +718,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
                   id: account.id,
                   tenantId: current.tenantId,
                   archivedAt: null,
+              status: 'ACTIVE',
                 },
                 data: {
                   balance: { decrement: cashAmount },
@@ -812,6 +814,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
                   id: account.id,
                   tenantId: current.tenantId,
                   archivedAt: null,
+              status: 'ACTIVE',
                 },
                 data:
                   transactionType === TransactionType.INCOME

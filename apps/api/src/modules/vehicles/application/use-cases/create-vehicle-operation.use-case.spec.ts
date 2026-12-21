@@ -448,6 +448,7 @@ describe('CreateVehicleOperationUseCase', () => {
         id: 'account-1',
         tenantId: 'tenant-1',
         archivedAt: null,
+        status: 'ACTIVE',
       },
       data: { balance: { decrement: expect.anything() } },
     });

@@ -9,4 +9,6 @@ export * from "./useCreateAccount";
 export * from "./useAvailableAccountUsers";
 
 export * from "./useUpdateAccountMemberRole";
-export * from "./useAccountMemberAccess";export * from "./useUpdateAccount";
+export * from "./useAccountMemberAccess";
+export * from "./useUpdateAccount";
+export * from "./useChangeAccountStatus";

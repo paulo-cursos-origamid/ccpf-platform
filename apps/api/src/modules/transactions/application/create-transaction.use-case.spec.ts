@@ -115,6 +115,7 @@ describe('CreateTransactionUseCase', () => {
         id: account.id,
         tenantId: input.tenantId,
         archivedAt: null,
+        status: 'ACTIVE',
       },
       data: {
         balance: { increment: expect.anything() },
@@ -152,6 +153,7 @@ describe('CreateTransactionUseCase', () => {
         id: account.id,
         tenantId: input.tenantId,
         archivedAt: null,
+        status: 'ACTIVE',
       },
       data: {
         balance: { decrement: expect.anything() },

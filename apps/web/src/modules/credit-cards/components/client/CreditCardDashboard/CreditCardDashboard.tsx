@@ -17,6 +17,8 @@ import {
 } from "recharts";
 
 import { useCreditCardDashboard } from "../../../hooks/client/useCreditCardDashboard";
+import { useCreditCards } from "../../../hooks/client/useCreditCards";
+import { useChangeCreditCardStatus } from "../../../hooks/client/useChangeCreditCardStatus";
 import styles from "./CreditCardDashboard.module.scss";
 
 const currency = (value: string | number) =>
@@ -48,6 +50,18 @@ const dateLabel = (value: string) => {
 
 export function CreditCardDashboard() {
   const { dashboard, loading, error, load } = useCreditCardDashboard();
+  const {
+    cards,
+    loading: cardsLoading,
+    error: cardsError,
+    load: loadCards,
+  } = useCreditCards();
+  const {
+    changeStatus,
+    loadingCardId,
+    error: statusError,
+  } = useChangeCreditCardStatus();
+
   const [formOpen, setFormOpen] = useState(false);
   const [selectedCard, setSelectedCard] = useState<CreditCard | null>(null);
   const [editingCardId, setEditingCardId] = useState<string | null>(null);
@@ -79,7 +93,25 @@ export function CreditCardDashboard() {
     setSelectedCard(null);
   }
 
-  if (loading) {
+  async function handleStatusChange(card: CreditCard) {
+    const activate = card.status === "INACTIVE";
+    const action = activate ? "ativar" : "inativar";
+
+    // Mantém a mesma confirmação usada na listagem de cartões.
+    const confirmed = window.confirm(
+      `Deseja ${action} o cartão ${card.name}?`,
+    );
+
+    if (!confirmed) return;
+
+    const updated = await changeStatus(card.id, activate);
+
+    if (updated) {
+      await Promise.all([loadCards(), load()]);
+    }
+  }
+
+  if (loading || cardsLoading) {
     return <section className={styles.state}>Carregando dashboard de cartões...</section>;
   }
 
@@ -92,7 +124,7 @@ export function CreditCardDashboard() {
     );
   }
 
-  const { summary, monthlyExpenses, cards, upcomingInvoices } = dashboard;
+  const { summary, monthlyExpenses, cards: dashboardCards, upcomingInvoices } = dashboard;
 
   return (
     <div className={styles.dashboard}>
@@ -171,8 +203,20 @@ export function CreditCardDashboard() {
       <section className={styles.panel}>
         <div className={styles.sectionHeader}>
           <h2>Meus cartões</h2>
-          <span>{cards.length} cartões ativos</span>
+          <span>{cards.length} cartões cadastrados</span>
         </div>
+
+        {cardsError && (
+          <p className={styles.statusError} role="alert">
+            Não foi possível carregar a lista de cartões.
+          </p>
+        )}
+
+        {statusError && (
+          <p className={styles.statusError} role="alert">
+            Não foi possível alterar o status do cartão. Tente novamente.
+          </p>
+        )}
 
         {editError && (
           <p className={styles.empty}>
@@ -181,57 +225,125 @@ export function CreditCardDashboard() {
         )}
 
         {cards.length === 0 ? (
-          <p className={styles.empty}>Nenhum cartão ativo cadastrado.</p>
+          <p className={styles.empty}>Nenhum cartão cadastrado.</p>
         ) : (
           <div className={styles.cardGrid}>
-            {cards.map((card) => (
-              <article className={styles.creditCard} key={card.id}>
-                <div className={styles.cardHeader}>
-                  <div>
-                    <strong>{card.name}</strong>
-                    <span>
-                      {card.brand}
-                      {card.lastFourDigits ? ` •••• ${card.lastFourDigits}` : ""}
+            {cards.map((card) => {
+              const financialCard = dashboardCards.find(
+                (item) => item.id === card.id,
+              );
+
+              const statusLabel = {
+                ACTIVE: "Ativo",
+                INACTIVE: "Inativo",
+                ARCHIVED: "Arquivado",
+              }[card.status];
+
+              return (
+                <article
+                  className={`${styles.creditCard} ${
+                    card.status === "INACTIVE" ? styles.inactiveCard : ""
+                  }`}
+                  key={card.id}
+                >
+                  <div className={styles.cardHeader}>
+                    <div>
+                      <strong>{card.name}</strong>
+                      <span>
+                        {card.brand}
+                        {card.lastFourDigits
+                          ? ` •••• ${card.lastFourDigits}`
+                          : ""}
+                      </span>
+                      <span
+                        className={`${styles.cardStatus} ${
+                          card.status === "ACTIVE"
+                            ? styles.activeStatus
+                            : card.status === "INACTIVE"
+                              ? styles.inactiveStatus
+                              : styles.archivedStatus
+                        }`}
+                      >
+                        {statusLabel}
+                      </span>
+                    </div>
+
+                    <span className={styles.cardLimit}>
+                      {currency(card.creditLimit)}
                     </span>
                   </div>
-                  <span className={styles.cardLimit}>
-                    {currency(card.creditLimit)}
-                  </span>
+
+                  {financialCard && (
+                    <>
+                      <div className={styles.cardValues}>
+                        <div>
+                          <span>Comprometido</span>
+                          <strong>
+                            {currency(financialCard.committedAmount)}
+                          </strong>
+                        </div>
+                        <div>
+                          <span>Disponível</span>
+                          <strong>
+                            {currency(financialCard.availableLimit)}
+                          </strong>
+                        </div>
+                      </div>
+
+                      {financialCard.nextInvoice && (
+                        <div className={styles.nextInvoice}>
+                          <span>Próxima fatura</span>
+                          <strong>
+                            {currency(financialCard.nextInvoice.remainingAmount)}
+                          </strong>
+                          <small>
+                            Vencimento: {dateLabel(financialCard.nextInvoice.dueDate)}
+                          </small>
+                        </div>
+                      )}
+                    </>
+                  )}
+
+                  {card.status === "INACTIVE" && (
+                    <p className={styles.empty}>
+                      Cartão inativo. Novas compras estão bloqueadas.
+                    </p>
+                  )}
+
                   <div className={styles.cardActions}>
-                    <button
-                      type="button"
-                      onClick={() => void handleEdit(card.id)}
-                      disabled={editingCardId !== null}
-                    >
-                      {editingCardId === card.id ? "Carregando..." : "Editar"}
-                    </button>
-                  </div>
-                </div>
+                    {card.status === "ACTIVE" && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => void handleEdit(card.id)}
+                          disabled={editingCardId !== null}
+                        >
+                          {editingCardId === card.id ? "Carregando..." : "Editar"}
+                        </button>
 
-                <div className={styles.cardValues}>
-                  <div>
-                    <span>Comprometido</span>
-                    <strong>{currency(card.committedAmount)}</strong>
-                  </div>
-                  <div>
-                    <span>Disponível</span>
-                    <strong>{currency(card.availableLimit)}</strong>
-                  </div>
-                </div>
+                        <button
+                          type="button"
+                          disabled={loadingCardId === card.id}
+                          onClick={() => void handleStatusChange(card)}
+                        >
+                          {loadingCardId === card.id ? "Aguarde..." : "Desativar"}
+                        </button>
+                      </>
+                    )}
 
-                {card.nextInvoice && (
-                  <div className={styles.nextInvoice}>
-                    <span>Próxima fatura</span>
-                    <strong>
-                      {currency(card.nextInvoice.remainingAmount)}
-                    </strong>
-                    <small>
-                      Vencimento: {dateLabel(card.nextInvoice.dueDate)}
-                    </small>
+                    {card.status === "INACTIVE" && (
+                      <button
+                        type="button"
+                        disabled={loadingCardId === card.id}
+                        onClick={() => void handleStatusChange(card)}
+                      >
+                        {loadingCardId === card.id ? "Aguarde..." : "Ativar"}
+                      </button>
+                    )}
                   </div>
-                )}
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         )}
       </section>

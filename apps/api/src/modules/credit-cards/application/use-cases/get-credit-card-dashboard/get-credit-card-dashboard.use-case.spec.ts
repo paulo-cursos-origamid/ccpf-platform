@@ -33,7 +33,9 @@ describe('GetCreditCardDashboardUseCase', () => {
       expect.objectContaining({
         where: {
           tenantId: 'tenant-1',
-          status: 'ACTIVE',
+          status: {
+            in: ['ACTIVE', 'INACTIVE'],
+          },
         },
       }),
     );
@@ -75,6 +77,7 @@ describe('GetCreditCardDashboardUseCase', () => {
         brand: 'VISA',
         lastFourDigits: '1234',
         creditLimit: 5000,
+        status: 'ACTIVE',
       },
     ]);
 
@@ -130,6 +133,110 @@ describe('GetCreditCardDashboardUseCase', () => {
 
     expect(result.upcomingInvoices).toHaveLength(1);
     expect(result.upcomingInvoices[0].remainingAmount).toBe('400.00');
+  });
+
+
+  it('mantém faturas de cartões inativos sem disponibilizar seu limite', async () => {
+    prisma.creditCard.findMany.mockResolvedValue([
+      {
+        id: 'card-active',
+        name: 'Cartão ativo',
+        brand: 'VISA',
+        lastFourDigits: '1111',
+        creditLimit: 5000,
+        status: 'ACTIVE',
+      },
+      {
+        id: 'card-inactive',
+        name: 'Cartão inativo',
+        brand: 'MASTERCARD',
+        lastFourDigits: '2222',
+        creditLimit: 3000,
+        status: 'INACTIVE',
+      },
+    ]);
+
+    prisma.creditCardInvoice.findMany.mockResolvedValue([
+      {
+        id: 'invoice-active',
+        creditCardId: 'card-active',
+        referenceMonth: new Date('2026-11-01T00:00:00.000Z'),
+        dueDate: new Date('2026-11-20T00:00:00.000Z'),
+        creditCard: {
+          id: 'card-active',
+          name: 'Cartão ativo',
+          brand: 'VISA',
+          lastFourDigits: '1111',
+        },
+        installments: [],
+      },
+      {
+        id: 'invoice-inactive',
+        creditCardId: 'card-inactive',
+        referenceMonth: new Date('2026-11-01T00:00:00.000Z'),
+        dueDate: new Date('2026-11-25T00:00:00.000Z'),
+        creditCard: {
+          id: 'card-inactive',
+          name: 'Cartão inativo',
+          brand: 'MASTERCARD',
+          lastFourDigits: '2222',
+        },
+        installments: [],
+      },
+    ]);
+
+    prisma.financialObligation.findMany.mockResolvedValue([
+      {
+        sourceId: 'invoice-active',
+        amount: 500,
+        settlements: [{ principalAmount: 100 }],
+      },
+      {
+        sourceId: 'invoice-inactive',
+        amount: 250,
+        settlements: [],
+      },
+    ]);
+
+    const result = await useCase.execute({
+      tenantId: 'tenant-1',
+    });
+
+    expect(result.summary).toEqual({
+      totalLimit: '5000.00',
+      committedLimit: '400.00',
+      availableLimit: '4600.00',
+      openInvoiceCount: 2,
+      openInvoiceAmount: '650.00',
+    });
+
+    expect(result.cards).toHaveLength(2);
+
+    expect(result.cards[0]).toEqual(
+      expect.objectContaining({
+        id: 'card-active',
+        committedAmount: '400.00',
+        availableLimit: '4600.00',
+      }),
+    );
+
+    expect(result.cards[1]).toEqual(
+      expect.objectContaining({
+        id: 'card-inactive',
+        creditLimit: '3000.00',
+        committedAmount: '250.00',
+        availableLimit: '0.00',
+        nextInvoice: expect.objectContaining({
+          id: 'invoice-inactive',
+          remainingAmount: '250.00',
+        }),
+      }),
+    );
+
+    expect(result.upcomingInvoices).toHaveLength(2);
+    expect(
+      result.upcomingInvoices.map((invoice) => invoice.id),
+    ).toContain('invoice-inactive');
   });
 
   it('não deve considerar faturas sem saldo principal pendente', async () => {

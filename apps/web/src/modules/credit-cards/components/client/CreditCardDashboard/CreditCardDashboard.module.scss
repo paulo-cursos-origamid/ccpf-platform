@@ -303,6 +303,42 @@
 }
 
 
+.statusError {
+  margin: 12px 0;
+  color: var(--color-danger, #dc2626);
+  font-size: 0.875rem;
+}
+
+.inactiveCard {
+  border-style: dashed;
+  opacity: 0.85;
+}
+
+.cardStatus {
+  display: inline-flex;
+  align-self: flex-start;
+  width: fit-content;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem !important;
+  font-weight: 600;
+}
+
+.activeStatus {
+  background: var(--surface-hover);
+  color: var(--text-primary) !important;
+}
+
+.inactiveStatus {
+  background: var(--surface-hover);
+  color: var(--text-secondary) !important;
+}
+
+.archivedStatus {
+  background: var(--surface-hover);
+  color: var(--text-secondary) !important;
+}
+
 .cardActions {
   display: flex;
   align-items: center;

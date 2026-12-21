@@ -8,6 +8,8 @@ import { ListCreditCardsUseCase } from './application/use-cases/list-credit-card
 import { GetCreditCardUseCase } from './application/use-cases/get-credit-card/get-credit-card.use-case';
 import { UpdateCreditCardUseCase } from './application/use-cases/update-credit-card/update-credit-card.use-case';
 import { ArchiveCreditCardUseCase } from './application/use-cases/archive-credit-card/archive-credit-card.use-case';
+import { ActivateCreditCardUseCase } from './application/use-cases/activate-credit-card/activate-credit-card.use-case';
+import { DeactivateCreditCardUseCase } from './application/use-cases/deactivate-credit-card/deactivate-credit-card.use-case';
 import { UpdateCreditCardPurchaseUseCase } from './application/use-cases/update-credit-card-purchase/update-credit-card-purchase.use-case';
 import { CreateCreditCardPurchaseUseCase } from './application/use-cases/create-credit-card-purchase/create-credit-card-purchase.use-case';
 import { CreditCardsController } from './presentation/credit-cards.controller';
@@ -35,6 +37,8 @@ import { CloseDueCreditCardInvoicesScheduler } from './application/use-cases/clo
     GetCreditCardUseCase,
     UpdateCreditCardUseCase,
     ArchiveCreditCardUseCase,
+    ActivateCreditCardUseCase,
+    DeactivateCreditCardUseCase,
     CreateCreditCardPurchaseUseCase,
     UpdateCreditCardPurchaseUseCase,
     PayCreditCardInvoiceUseCase,
@@ -50,6 +54,8 @@ import { CloseDueCreditCardInvoicesScheduler } from './application/use-cases/clo
     GetCreditCardUseCase,
     UpdateCreditCardUseCase,
     ArchiveCreditCardUseCase,
+    ActivateCreditCardUseCase,
+    DeactivateCreditCardUseCase,
     CreateCreditCardPurchaseUseCase,
     PayCreditCardInvoiceUseCase,
     ListCreditCardInvoicesUseCase,

@@ -4,5 +4,6 @@
  */
 export enum AccountStatus {
   ACTIVE = "ACTIVE",
+  INACTIVE = "INACTIVE",
   ARCHIVED = "ARCHIVED",
 }

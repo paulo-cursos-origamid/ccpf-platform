@@ -64,8 +64,11 @@ export class CreditCardEntity {
       props.archivedAt ??
       (this._status === CreditCardStatus.ARCHIVED ? this._updatedAt : null);
 
-    if (this._status === CreditCardStatus.ACTIVE && this._archivedAt !== null) {
-      throw new Error('Active credit card cannot have archivedAt');
+    if (
+      this._status !== CreditCardStatus.ARCHIVED &&
+      this._archivedAt !== null
+    ) {
+      throw new Error('Only archived credit cards can have archivedAt');
     }
   }
 
@@ -152,6 +155,26 @@ export class CreditCardEntity {
     this._closingDay = closingDay;
     this._dueDay = dueDay;
 
+    this.touch();
+  }
+
+  /**
+   * Desativa temporariamente o cartão. O histórico e as faturas permanecem
+   * preservados; a criação de compras fica bloqueada enquanto não for reativado.
+   */
+  deactivate(): void {
+    this.ensureActive();
+    this._status = CreditCardStatus.INACTIVE;
+    this.touch();
+  }
+
+  /** Reativa somente cartões temporariamente inativos. Cartões arquivados são definitivos. */
+  activate(): void {
+    if (this._status !== CreditCardStatus.INACTIVE) {
+      throw new Error('Only inactive credit cards can be activated');
+    }
+
+    this._status = CreditCardStatus.ACTIVE;
     this.touch();
   }
 

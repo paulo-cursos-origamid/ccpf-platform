@@ -62,6 +62,7 @@ export class CreateFinancialTransactionService {
         id: input.accountId,
         tenantId: input.tenantId,
         archivedAt: null,
+        status: 'ACTIVE',
       },
     });
 
@@ -157,6 +158,7 @@ export class CreateFinancialTransactionService {
         id: account.id,
         tenantId: input.tenantId,
         archivedAt: null,
+        status: 'ACTIVE',
       },
       data: {
         balance:

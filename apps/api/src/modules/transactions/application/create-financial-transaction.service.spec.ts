@@ -84,8 +84,9 @@ describe('CreateFinancialTransactionService', () => {
         id: 'account-1',
         tenantId: 'tenant-1',
         archivedAt: null,
+        status: 'ACTIVE',
       },
-      data: { balance: { decrement: input.amount } },
+      data: { balance: { decrement: input.amount } }
     });
   });
 
