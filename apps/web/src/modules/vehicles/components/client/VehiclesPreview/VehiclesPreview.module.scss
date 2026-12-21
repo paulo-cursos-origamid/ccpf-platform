@@ -1436,3 +1436,241 @@
     padding: var(--spacing-sm);
   }
 }
+
+
+/* Histórico clicável e detalhes somente para leitura. */
+.operationDetailRow {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-secondary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--border-secondary);
+    outline-offset: -2px;
+  }
+}
+
+.vehicleDetailOverlay {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgb(15 23 42 / 58%);
+  backdrop-filter: blur(3px);
+}
+
+.vehicleDetailModal {
+  box-sizing: border-box;
+  width: min(760px, 100%);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 24px;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-lg);
+  background: var(--surface-primary);
+  box-shadow: 0 24px 70px rgb(0 0 0 / 24%);
+}
+
+.vehicleDetailHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border-primary);
+
+  h2 {
+    margin: 4px 0;
+    color: var(--text-primary);
+    font-size: 21px;
+  }
+
+  p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+}
+
+.vehicleDetailEyebrow {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.vehicleDetailClose {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.vehicleDetailBack {
+  margin-top: 16px;
+  padding: 7px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vehicleDetailSection {
+  margin-top: 22px;
+
+  h3 {
+    margin: 0 0 12px;
+    color: var(--text-primary);
+    font-size: 14px;
+  }
+}
+
+.vehicleDetailGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+
+  > div {
+    min-width: 0;
+    padding: 11px 12px;
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-md);
+    background: var(--surface-secondary);
+  }
+
+  dt {
+    margin-bottom: 5px;
+    color: var(--text-secondary);
+    font-size: 11px;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .vehicleDetailFull {
+    grid-column: 1 / -1;
+  }
+}
+
+.vehicleDetailSectionHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+
+  > span {
+    color: var(--text-secondary);
+    font-size: 11px;
+  }
+}
+
+.vehicleDetailItems {
+  display: grid;
+  gap: 8px;
+}
+
+.vehicleDetailItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  background: var(--surface-primary);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--border-secondary);
+    background: var(--surface-secondary);
+  }
+
+  > span:first-child {
+    display: grid;
+    min-width: 0;
+    gap: 4px;
+  }
+
+  strong {
+    color: var(--text-primary);
+    font-size: 13px;
+  }
+
+  small {
+    color: var(--text-secondary);
+    font-size: 11px;
+  }
+}
+
+.vehicleDetailItemValue {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 4px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+
+  > span {
+    color: var(--text-secondary);
+    font-size: 10px;
+    font-weight: 500;
+  }
+}
+
+.vehicleDetailNotes,
+.vehicleDetailMuted {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .vehicleDetailOverlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .vehicleDetailModal {
+    width: 100%;
+    max-height: 92vh;
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0;
+  }
+
+  .vehicleDetailHeader h2 {
+    font-size: 18px;
+  }
+
+  .vehicleDetailGrid {
+    grid-template-columns: minmax(0, 1fr);
+
+    .vehicleDetailFull {
+      grid-column: auto;
+    }
+  }
+
+  .vehicleDetailItem {
+    align-items: flex-start;
+    padding: 11px;
+  }
+}
