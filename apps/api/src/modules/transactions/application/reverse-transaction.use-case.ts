@@ -5,7 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { LedgerEntryType, LedgerReferenceType, Prisma } from '@prisma/client';
+import { LedgerEntry, LedgerEntryType, LedgerReferenceType, Prisma } from '@prisma/client';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 
 /** Implementa o caso de uso Reverse Transaction, aplicando as regras da operação e coordenando os componentes necessários. */
@@ -25,12 +25,15 @@ export class ReverseTransactionUseCase {
           throw new NotFoundException('Transação não encontrada neste Espaço.');
         }
 
-        const original = await tx.ledgerEntry.findFirst({
+        // Uma despesa dividida gera um lançamento por conta.
+        // O estorno precisa reverter todos eles atomicamente, sem criar transações duplicadas.
+        const originals = await tx.ledgerEntry.findMany({
           where: {
             tenantId: input.tenantId,
             referenceId: transaction.id,
             referenceType: LedgerReferenceType.TRANSACTION,
           },
+          orderBy: { createdAt: 'asc' },
         });
 
         const expectedType =
@@ -38,83 +41,94 @@ export class ReverseTransactionUseCase {
             ? LedgerEntryType.CREDIT
             : LedgerEntryType.DEBIT;
 
+        const originalTotal = originals.reduce(
+          (total, entry) => total.plus(entry.amount),
+          new Prisma.Decimal(0),
+        );
+
         if (
-          !original ||
-          original.accountId !== transaction.accountId ||
-          original.type !== expectedType ||
-          !original.amount.equals(new Prisma.Decimal(transaction.amount))
+          originals.length === 0 ||
+          originals.some(
+            (entry) => entry.type !== expectedType || entry.reversedAt !== null,
+          ) ||
+          !originalTotal.equals(new Prisma.Decimal(transaction.amount))
         ) {
           throw new ConflictException(
-            'O lançamento contábil original está ausente ou inconsistente.',
-          );
-        }
-        if (original.reversedAt) {
-          throw new ConflictException('Esta transação já foi estornada.');
-        }
-
-        // A conta pode ter sido arquivada após a operação original.
-        // O estorno é permitido, desde que continue no Espaço correto.
-        const account = await tx.account.findFirst({
-          where: { id: transaction.accountId, tenantId: input.tenantId },
-        });
-        if (!account) {
-          throw new NotFoundException('Conta original não encontrada.');
-        }
-
-        const membership = await tx.accountMember.findFirst({
-          where: {
-            accountId: account.id,
-            userId: input.userId,
-            status: 'ACTIVE',
-          },
-          select: { accountId: true },
-        });
-        if (!membership) {
-          throw new ForbiddenException(
-            'Você não tem acesso ativo à conta original.',
+            'Os lançamentos contábeis originais estão ausentes ou inconsistentes.',
           );
         }
 
-        const marked = await tx.ledgerEntry.updateMany({
-          where: {
-            id: original.id,
-            tenantId: input.tenantId,
-            reversedAt: null,
-          },
-          data: { reversedAt: new Date() },
-        });
-        if (marked.count !== 1) {
-          throw new ConflictException('Esta transação já foi estornada.');
-        }
+        // Cada conta precisa continuar pertencendo ao Espaço e acessível ao usuário.
+        const reversals: LedgerEntry[] = [];
 
-        const reversal = await tx.ledgerEntry.create({
-          data: {
-            tenantId: input.tenantId,
-            userId: input.userId,
-            accountId: original.accountId,
-            type:
-              original.type === LedgerEntryType.CREDIT
-                ? LedgerEntryType.DEBIT
-                : LedgerEntryType.CREDIT,
-            amount: original.amount,
-            description: `Estorno da transação ${transaction.id}`,
-            referenceId: original.id,
-            referenceType: LedgerReferenceType.REVERSAL,
-            reversalOfId: original.id,
-          },
-        });
+        for (const original of originals) {
+          const account = await tx.account.findFirst({
+            where: { id: original.accountId, tenantId: input.tenantId },
+          });
 
-        const balance = await tx.account.updateMany({
-          where: { id: account.id, tenantId: input.tenantId },
-          data: {
-            balance:
-              original.type === LedgerEntryType.CREDIT
-                ? { decrement: original.amount }
-                : { increment: original.amount },
-          },
-        });
-        if (balance.count !== 1) {
-          throw new ConflictException('Não foi possível atualizar o saldo.');
+          if (!account) {
+            throw new NotFoundException('Uma das contas originais não foi encontrada.');
+          }
+
+          const membership = await tx.accountMember.findFirst({
+            where: {
+              accountId: account.id,
+              userId: input.userId,
+              status: 'ACTIVE',
+            },
+            select: { accountId: true },
+          });
+
+          if (!membership) {
+            throw new ForbiddenException(
+              'Você não tem acesso ativo a uma das contas originais.',
+            );
+          }
+
+          const marked = await tx.ledgerEntry.updateMany({
+            where: {
+              id: original.id,
+              tenantId: input.tenantId,
+              reversedAt: null,
+            },
+            data: { reversedAt: new Date() },
+          });
+
+          if (marked.count !== 1) {
+            throw new ConflictException('Esta transação já foi estornada.');
+          }
+
+          const reversal = await tx.ledgerEntry.create({
+            data: {
+              tenantId: input.tenantId,
+              userId: input.userId,
+              accountId: original.accountId,
+              type:
+                original.type === LedgerEntryType.CREDIT
+                  ? LedgerEntryType.DEBIT
+                  : LedgerEntryType.CREDIT,
+              amount: original.amount,
+              description: `Estorno da transação ${transaction.id}`,
+              referenceId: original.id,
+              referenceType: LedgerReferenceType.REVERSAL,
+              reversalOfId: original.id,
+            },
+          });
+          reversals.push(reversal);
+
+          const balance = await tx.account.updateMany({
+            where: { id: account.id, tenantId: input.tenantId },
+            data: {
+              balance:
+                original.type === LedgerEntryType.CREDIT
+                  ? { decrement: original.amount }
+                  : { increment: original.amount },
+            },
+          });
+
+          if (balance.count !== 1) {
+            throw new ConflictException('Não foi possível atualizar o saldo.');
+          }
         }
 
         const deleted = await tx.transaction.updateMany({
@@ -394,7 +408,11 @@ export class ReverseTransactionUseCase {
           }
         }
 
-        return { transactionId: transaction.id, reversal };
+        return {
+          transactionId: transaction.id,
+          reversal: reversals[0],
+          reversals,
+        };
       },
       'Conflito de concorrência ao estornar a transação. Tente novamente.',
     );

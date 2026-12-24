@@ -1,15 +1,36 @@
 import {
+  ArrayMinSize,
+  IsArray,
   IsDateString,
   IsEnum,
   IsOptional,
   IsString,
   Matches,
   MaxLength,
+  ValidateNested,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 import { FinancialPaymentMethod, TransactionType } from '@prisma/client';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-/** Encapsula a responsabilidade de Create Transaction Dto dentro da aplicação. */
+/** Representa uma parte do pagamento, debitada de sua própria conta. */
+export class CreateTransactionPaymentDto {
+  @ApiProperty()
+  @IsString()
+  accountId!: string;
+
+  @ApiProperty({ enum: FinancialPaymentMethod })
+  @IsEnum(FinancialPaymentMethod)
+  paymentMethod!: FinancialPaymentMethod;
+
+  @ApiProperty({
+    example: '100.00',
+    description: 'Valor positivo com até duas casas decimais.',
+  })
+  @Matches(/^(?=.*[1-9])\d+(?:\.\d{1,2})?$/)
+  amount!: string;
+}
+
 export class CreateTransactionDto {
   @ApiProperty()
   @IsString()
@@ -27,13 +48,29 @@ export class CreateTransactionDto {
   @IsEnum(TransactionType)
   type!: TransactionType;
 
-  @ApiProperty({ enum: FinancialPaymentMethod })
+  @ApiPropertyOptional({ enum: FinancialPaymentMethod })
+  @IsOptional()
   @IsEnum(FinancialPaymentMethod)
-  paymentMethod!: FinancialPaymentMethod;
+  paymentMethod?: FinancialPaymentMethod;
 
-  @ApiProperty()
+  @ApiPropertyOptional({
+    description: 'Conta utilizada no pagamento único.',
+  })
+  @IsOptional()
   @IsString()
-  accountId!: string;
+  accountId?: string;
+
+  @ApiPropertyOptional({
+    type: [CreateTransactionPaymentDto],
+    description:
+      'Pagamentos divididos de uma despesa. A soma deve corresponder ao valor total.',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(2)
+  @ValidateNested({ each: true })
+  @Type(() => CreateTransactionPaymentDto)
+  payments?: CreateTransactionPaymentDto[];
 
   @ApiProperty()
   @IsString()

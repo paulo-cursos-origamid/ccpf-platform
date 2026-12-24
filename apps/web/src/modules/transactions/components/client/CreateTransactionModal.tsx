@@ -2,7 +2,7 @@
 import { FormActions, FormSection } from "@/components/ui/forms";
 
 import { useEffect, useState } from "react";
-import { Button, CurrencyInput, Field, Input, Select, Textarea } from "@/components/ui/forms";
+import { Button, CurrencyInput, Field, Input, Select, Switch, Textarea } from "@/components/ui/forms";
 import { Modal } from "@/components/ui/overlay/Modal";
 import { useAccounts } from "@/modules/accounts/hooks";
 import { useCategories } from "@/modules/categories/hooks";
@@ -23,6 +23,12 @@ import styles from "./CreateTransactionModal.module.scss";
 
 type ExpenseRegistration = "COMMON" | "RECURRING" | "INSTALLMENT";
 type InstallmentMethod = "BANK_ACCOUNT" | "CREDIT_CARD";
+
+interface PaymentFormRow {
+  accountId: string;
+  paymentMethod: FinancialPaymentMethod | "";
+  amount: number | null;
+}
 
 interface Props {
   open: boolean;
@@ -53,9 +59,15 @@ export function CreateTransactionModal({
     useState<ExpenseRegistration>("COMMON");
   const [paymentMethod, setPaymentMethod] =
     useState<FinancialPaymentMethod | "">("");
+  const [paymentRows, setPaymentRows] = useState<PaymentFormRow[]>([
+    { accountId: "", paymentMethod: "", amount: null },
+    { accountId: "", paymentMethod: "", amount: null },
+  ]);
+  const [compositePayment, setCompositePayment] = useState(false);
 
   useEffect(() => {
     setPaymentMethod("");
+    setCompositePayment(false);
   }, [type, expenseRegistration, open]);
   const [installmentMethod, setInstallmentMethod] =
     useState<InstallmentMethod>("BANK_ACCOUNT");
@@ -75,14 +87,25 @@ export function CreateTransactionModal({
   const activeCreditCards = creditCards.filter(
     (card) => card.status === "ACTIVE",
   );
+  const isCommonExpense =
+    type === "EXPENSE" && expenseRegistration === "COMMON";
+
+  const usesSplitPayments = isCommonExpense && compositePayment;
+
   const usesBankAccount =
     type === "INCOME" ||
-    expenseRegistration !== "INSTALLMENT" ||
-    installmentMethod === "BANK_ACCOUNT";
+    (isCommonExpense && !compositePayment) ||
+    expenseRegistration === "RECURRING" ||
+    (expenseRegistration === "INSTALLMENT" &&
+      installmentMethod === "BANK_ACCOUNT");
 
   const showPaymentMethod =
-    type === "INCOME" ||
-    (type === "EXPENSE" && expenseRegistration === "COMMON");
+    type === "INCOME" || (isCommonExpense && !compositePayment);
+
+  const paymentRowsTotalCents = paymentRows.reduce(
+    (total, row) => total + Math.round((row.amount ?? 0) * 100),
+    0,
+  );
 
   const installmentPreview = (() => {
     const parsedTotal = amount ?? 0;
@@ -153,6 +176,26 @@ export function CreateTransactionModal({
     if (!title.trim() || !Number.isFinite(parsedAmount) || parsedAmount <= 0) {
       setError("Informe uma descrição e um valor válido.");
       return;
+    }
+
+    if (usesSplitPayments) {
+      const hasInvalidPayment = paymentRows.length < 2 || paymentRows.some(
+        (row) =>
+          !row.accountId ||
+          !row.paymentMethod ||
+          !Number.isFinite(row.amount) ||
+          (row.amount ?? 0) <= 0,
+      );
+
+      if (hasInvalidPayment) {
+        setError("Informe a conta, a forma e um valor válido para cada pagamento.");
+        return;
+      }
+
+      if (paymentRowsTotalCents !== Math.round(parsedAmount * 100)) {
+        setError("A soma dos pagamentos deve ser exatamente igual ao valor da despesa.");
+        return;
+      }
     }
 
     if (
@@ -280,8 +323,18 @@ export function CreateTransactionModal({
         title: title.trim(),
         amount: parsedAmount.toFixed(2),
         type,
-        paymentMethod: paymentMethod as FinancialPaymentMethod,
-        accountId,
+        ...(usesSplitPayments
+          ? {
+              payments: paymentRows.map((row) => ({
+                accountId: row.accountId,
+                paymentMethod: row.paymentMethod as FinancialPaymentMethod,
+                amount: (row.amount ?? 0).toFixed(2),
+              })),
+            }
+          : {
+              paymentMethod: paymentMethod as FinancialPaymentMethod,
+              accountId,
+            }),
         categoryId,
         ...(subCategoryId ? { subCategoryId } : {}),
         date: new Date(`${date}T12:00:00`).toISOString(),
@@ -476,7 +529,148 @@ export function CreateTransactionModal({
         >
 
 
-          {usesBankAccount && (
+          {isCommonExpense && (
+            <div className={styles.configurationCard}>
+              <Switch
+                checked={compositePayment}
+                onChange={(event) => setCompositePayment(event.target.checked)}
+                disabled={loading}
+                label="Dividir pagamento entre contas ou métodos"
+              />
+              <p>
+                Ative esta opção somente quando precisar dividir o valor da
+                despesa em dois ou mais pagamentos.
+              </p>
+            </div>
+          )}
+
+          {usesSplitPayments ? (
+            <div className={styles.configurationCard}>
+              <div>
+                <strong>Divisão dos pagamentos</strong>
+                <p>Adicione cada forma de pagamento e selecione a conta correspondente.</p>
+              </div>
+
+              {paymentRows.map((row, index) => (
+                <div className={styles.configurationCard} key={index}>
+                  <strong>Pagamento {index + 1}</strong>
+
+                  <Field label="Conta financeira" htmlFor={`payment-account-${index}`} required>
+                    <Select
+                      id={`payment-account-${index}`}
+                      value={row.accountId}
+                      onChange={(event) =>
+                        setPaymentRows((current) =>
+                          current.map((item, itemIndex) =>
+                            itemIndex === index
+                              ? { ...item, accountId: event.target.value }
+                              : item,
+                          ),
+                        )
+                      }
+                      disabled={loading}
+                      required
+                    >
+                      <option value="">Selecione uma conta</option>
+                      {accounts
+                        .filter((account) => account.status === "ACTIVE")
+                        .map((account) => (
+                          <option key={account.id} value={account.id}>
+                            {account.name}
+                          </option>
+                        ))}
+                    </Select>
+                  </Field>
+
+                  <Field label="Forma de pagamento" htmlFor={`payment-method-${index}`} required>
+                    <Select
+                      id={`payment-method-${index}`}
+                      value={row.paymentMethod}
+                      onChange={(event) =>
+                        setPaymentRows((current) =>
+                          current.map((item, itemIndex) =>
+                            itemIndex === index
+                              ? { ...item, paymentMethod: event.target.value as FinancialPaymentMethod | "" }
+                              : item,
+                          ),
+                        )
+                      }
+                      disabled={loading}
+                      required
+                    >
+                      <option value="">Selecione uma opção</option>
+                      <option value="CASH">Dinheiro</option>
+                      <option value="PIX">Pix</option>
+                      <option value="BANK_SLIP">Boleto</option>
+                      <option value="DEBIT_CARD">Cartão de débito</option>
+                    </Select>
+                  </Field>
+
+                  <Field label="Valor deste pagamento (R$)" htmlFor={`payment-amount-${index}`} required>
+                    <CurrencyInput
+                      id={`payment-amount-${index}`}
+                      value={row.amount}
+                      onChange={(value) =>
+                        setPaymentRows((current) =>
+                          current.map((item, itemIndex) =>
+                            itemIndex === index ? { ...item, amount: value } : item,
+                          ),
+                        )
+                      }
+                      currency="BRL"
+                      placeholder="R$ 0,00"
+                      disabled={loading}
+                      required
+                    />
+                  </Field>
+
+                  {paymentRows.length > 2 && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() =>
+                        setPaymentRows((current) =>
+                          current.filter((_, itemIndex) => itemIndex !== index),
+                        )
+                      }
+                      disabled={loading}
+                    >
+                      Remover pagamento
+                    </Button>
+                  )}
+                </div>
+              ))}
+
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() =>
+                  setPaymentRows((current) => [
+                    ...current,
+                    { accountId: "", paymentMethod: "", amount: null },
+                  ])
+                }
+                disabled={loading}
+              >
+                Adicionar pagamento
+              </Button>
+
+              <p>
+                Total distribuído:{" "}
+                <strong>
+                  {new Intl.NumberFormat("pt-BR", {
+                    style: "currency",
+                    currency: "BRL",
+                  }).format(paymentRowsTotalCents / 100)}
+                </strong>
+                {" / "}
+                {new Intl.NumberFormat("pt-BR", {
+                  style: "currency",
+                  currency: "BRL",
+                }).format((amount ?? 0))}
+              </p>
+            </div>
+          ) : usesBankAccount && (
             <Field label={type === "INCOME" ? "Conta de destino" : "Conta de pagamento"} htmlFor="transaction-account" required>
               <Select
                 id="transaction-account"
@@ -788,18 +982,40 @@ export function CreateTransactionModal({
                 : "Não informada"}
             </span>
             <span>
-              <strong>{type === "INCOME" ? "Conta de destino" : "Conta ou cartão"}</strong>
-              {usesBankAccount
-                ? accounts.find((account) => account.id === accountId)?.name ??
-                  "Não selecionada"
-                : activeCreditCards.find((card) => card.id === creditCardId)?.name ??
-                  "Não selecionado"}
+              <strong>
+                {type === "INCOME"
+                  ? "Conta de destino"
+                  : isCommonExpense
+                    ? "Conta de pagamento"
+                    : "Conta ou cartão"}
+              </strong>
+              {usesSplitPayments
+                ? [...new Set(paymentRows.map((row) => accounts.find((account) => account.id === row.accountId)?.name).filter(Boolean))].join(", ") || "Contas não selecionadas"
+                : usesBankAccount
+                  ? accounts.find((account) => account.id === accountId)?.name ?? "Não selecionada"
+                  : activeCreditCards.find((card) => card.id === creditCardId)?.name ?? "Não selecionado"}
             </span>
             <span>
               <strong>{type === "INCOME" ? "Categoria da receita" : "Categoria da despesa"}</strong>
               {categories.find((category) => category.id === categoryId)?.name ??
                 "Não selecionada"}
             </span>
+            {usesSplitPayments && (
+              <span>
+                <strong>Formas de pagamento</strong>
+                {paymentRows.map((row) =>
+                  row.paymentMethod === "CASH"
+                    ? "Dinheiro"
+                    : row.paymentMethod === "PIX"
+                      ? "Pix"
+                      : row.paymentMethod === "BANK_SLIP"
+                        ? "Boleto"
+                        : row.paymentMethod === "DEBIT_CARD"
+                          ? "Cartão de débito"
+                          : "Não selecionada",
+                ).join(", ")}
+              </span>
+            )}
             {showPaymentMethod && (
               <span>
                 <strong>{type === "INCOME" ? "Forma de recebimento" : "Forma de pagamento"}</strong>

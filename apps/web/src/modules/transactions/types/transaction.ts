@@ -37,12 +37,20 @@ export interface Transfer {
 }
 
 /** Define o contrato de dados usado por `CreateTransactionInput`. */
+export interface CreateTransactionPaymentInput {
+  accountId: string;
+  paymentMethod: FinancialPaymentMethod;
+  amount: string;
+}
+
+/** Uma transação pode ter vários pagamentos, cada um associado à sua conta. */
 export interface CreateTransactionInput {
   title: string;
   amount: string;
   type: TransactionType;
-  paymentMethod: FinancialPaymentMethod;
-  accountId: string;
+  paymentMethod?: FinancialPaymentMethod;
+  accountId?: string;
+  payments?: CreateTransactionPaymentInput[];
   categoryId: string;
   subCategoryId?: string;
   date: string;

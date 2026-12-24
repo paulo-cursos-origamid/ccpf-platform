@@ -143,6 +143,7 @@ model Tenant {
   vehicleOperations              VehicleOperation[]
   vehicleMaintenanceItems        VehicleMaintenanceItem[]
   vehicleMaintenanceParts        VehicleMaintenancePart[]
+  transactionPayments            TransactionPayment[]
 
   @@index([billingAccountId])
 }
@@ -563,6 +564,7 @@ model Account {
   recurringBills                 RecurringBill[]
   financialObligations           FinancialObligation[]
   financialObligationSettlements FinancialObligationSettlement[]
+  transactionPayments            TransactionPayment[]
 
   @@unique([id, tenantId])
   @@index([tenantId])
@@ -1060,6 +1062,7 @@ model Transaction {
   financialObligation           FinancialObligation?
   financialObligationSettlement FinancialObligationSettlement?
   vehicleOperation              VehicleOperation?
+  payments                      TransactionPayment[]
 
   // Índices priorizam consultas isoladas por Espaço.
   @@unique([id, tenantId])
@@ -1669,4 +1672,23 @@ model CreditCardInstallment {
   @@unique([tenantId, purchaseId, installmentNumber])
   @@index([tenantId, invoiceId, dueDate])
   @@index([tenantId, purchaseId])
+}
+
+// Detalha como uma transação foi distribuída entre contas e formas de pagamento.
+// A despesa permanece única; estes registros representam somente sua composição financeira.
+model TransactionPayment {
+  id            String                 @id @default(cuid())
+  tenantId      String
+  transactionId String
+  accountId     String
+  paymentMethod FinancialPaymentMethod
+  amount        Decimal                @db.Decimal(12, 2)
+  createdAt     DateTime               @default(now())
+
+  tenant      Tenant      @relation(fields: [tenantId], references: [id])
+  transaction Transaction @relation(fields: [transactionId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  account     Account     @relation(fields: [accountId, tenantId], references: [id, tenantId], onDelete: Restrict)
+
+  @@index([tenantId, transactionId])
+  @@index([tenantId, accountId, createdAt])
 }

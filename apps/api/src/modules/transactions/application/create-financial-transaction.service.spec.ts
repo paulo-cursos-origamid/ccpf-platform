@@ -50,6 +50,9 @@ describe('CreateFinancialTransactionService', () => {
       transaction: {
         create: jest.fn().mockResolvedValue({ id: 'transaction-1' }),
       },
+      transactionPayment: {
+        createMany: jest.fn().mockResolvedValue({ count: 2 }),
+      },
       ledgerEntry: {
         create: jest.fn().mockResolvedValue({ id: 'ledger-1' }),
       },
@@ -196,6 +199,192 @@ describe('CreateFinancialTransactionService', () => {
     );
 
     expect(tx.account.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('distribui uma única despesa entre duas contas', async () => {
+    tx.account.findFirst.mockImplementation(async ({ where }: any) => ({
+      id: where.id,
+    }));
+    tx.accountMember.findFirst.mockResolvedValue({ id: 'membership-1' });
+
+    const payments = [
+      {
+        accountId: 'account-1',
+        paymentMethod: FinancialPaymentMethod.CASH,
+        amount: new Prisma.Decimal('70.00'),
+      },
+      {
+        accountId: 'account-2',
+        paymentMethod: FinancialPaymentMethod.PIX,
+        amount: new Prisma.Decimal('55.50'),
+      },
+    ];
+
+    const result = await service.execute(tx, {
+      ...input,
+      payments,
+    });
+
+    expect(result).toEqual({ id: 'transaction-1' });
+    expect(tx.transaction.create).toHaveBeenCalledTimes(1);
+    expect(tx.transaction.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        accountId: 'account-1',
+        amount: input.amount,
+      }),
+    });
+
+    expect(tx.transactionPayment.createMany).toHaveBeenCalledWith({
+      data: payments.map((payment) => ({
+        tenantId: 'tenant-1',
+        transactionId: 'transaction-1',
+        ...payment,
+      })),
+    });
+
+    expect(tx.ledgerEntry.create).toHaveBeenCalledTimes(2);
+    expect(tx.ledgerEntry.create).toHaveBeenNthCalledWith(1, {
+      data: expect.objectContaining({
+        accountId: 'account-1',
+        amount: new Prisma.Decimal('70.00'),
+        type: LedgerEntryType.DEBIT,
+      }),
+    });
+    expect(tx.ledgerEntry.create).toHaveBeenNthCalledWith(2, {
+      data: expect.objectContaining({
+        accountId: 'account-2',
+        amount: new Prisma.Decimal('55.50'),
+        type: LedgerEntryType.DEBIT,
+      }),
+    });
+
+    expect(tx.account.updateMany).toHaveBeenCalledTimes(2);
+    expect(tx.account.updateMany).toHaveBeenNthCalledWith(1, {
+      where: {
+        id: 'account-1',
+        tenantId: 'tenant-1',
+        archivedAt: null,
+        status: 'ACTIVE',
+      },
+      data: { balance: { decrement: new Prisma.Decimal('70.00') } },
+    });
+    expect(tx.account.updateMany).toHaveBeenNthCalledWith(2, {
+      where: {
+        id: 'account-2',
+        tenantId: 'tenant-1',
+        archivedAt: null,
+        status: 'ACTIVE',
+      },
+      data: { balance: { decrement: new Prisma.Decimal('55.50') } },
+    });
+  });
+
+  it('agrupa pagamentos da mesma conta em um único lançamento', async () => {
+    const payments = [
+      {
+        accountId: 'account-1',
+        paymentMethod: FinancialPaymentMethod.CASH,
+        amount: new Prisma.Decimal('40.00'),
+      },
+      {
+        accountId: 'account-1',
+        paymentMethod: FinancialPaymentMethod.PIX,
+        amount: new Prisma.Decimal('85.50'),
+      },
+    ];
+
+    await service.execute(tx, {
+      ...input,
+      payments,
+    });
+
+    expect(tx.account.findFirst).toHaveBeenCalledTimes(1);
+    expect(tx.accountMember.findFirst).toHaveBeenCalledTimes(1);
+    expect(tx.transaction.create).toHaveBeenCalledTimes(1);
+    expect(tx.transactionPayment.createMany).toHaveBeenCalledTimes(1);
+    expect(tx.ledgerEntry.create).toHaveBeenCalledTimes(1);
+    expect(tx.ledgerEntry.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        accountId: 'account-1',
+        amount: input.amount,
+        type: LedgerEntryType.DEBIT,
+      }),
+    });
+    expect(tx.account.updateMany).toHaveBeenCalledTimes(1);
+    expect(tx.account.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'account-1',
+        tenantId: 'tenant-1',
+        archivedAt: null,
+        status: 'ACTIVE',
+      },
+      data: { balance: { decrement: input.amount } },
+    });
+  });
+
+  it('rejeita rateio cuja soma difere do valor da despesa', async () => {
+    await expect(
+      service.execute(tx, {
+        ...input,
+        payments: [
+          {
+            accountId: 'account-1',
+            paymentMethod: FinancialPaymentMethod.CASH,
+            amount: new Prisma.Decimal('50.00'),
+          },
+          {
+            accountId: 'account-1',
+            paymentMethod: FinancialPaymentMethod.PIX,
+            amount: new Prisma.Decimal('50.00'),
+          },
+        ],
+      }),
+    ).rejects.toThrow(BadRequestException);
+
+    expect(tx.transaction.create).not.toHaveBeenCalled();
+    expect(tx.transactionPayment.createMany).not.toHaveBeenCalled();
+    expect(tx.ledgerEntry.create).not.toHaveBeenCalled();
+    expect(tx.account.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('rejeita rateio com apenas um pagamento', async () => {
+    await expect(
+      service.execute(tx, {
+        ...input,
+        payments: [
+          {
+            accountId: 'account-1',
+            paymentMethod: FinancialPaymentMethod.PIX,
+            amount: input.amount,
+          },
+        ],
+      }),
+    ).rejects.toThrow(BadRequestException);
+
+    expect(tx.transaction.create).not.toHaveBeenCalled();
+  });
+
+  it('rejeita pagamento dividido para receita', async () => {
+    await expect(
+      service.execute(tx, {
+        ...input,
+        type: TransactionType.INCOME,
+        payments: [
+          {
+            accountId: 'account-1',
+            paymentMethod: FinancialPaymentMethod.PIX,
+            amount: new Prisma.Decimal('60.00'),
+          },
+          {
+            accountId: 'account-1',
+            paymentMethod: FinancialPaymentMethod.CASH,
+            amount: new Prisma.Decimal('65.50'),
+          },
+        ],
+      }),
+    ).rejects.toThrow(BadRequestException);
+
+    expect(tx.transaction.create).not.toHaveBeenCalled();
   });
 
   it('rejeita atualização de saldo quando a conta deixa de estar disponível', async () => {
