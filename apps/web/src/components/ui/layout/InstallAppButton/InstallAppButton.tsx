@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { Modal } from "@/components/ui/overlay/Modal";
+import { Button } from "@/components/ui/forms/Button";
+import { BrandIcon } from "@/components/shared/BrandIcon";
 import styles from "./InstallAppButton.module.scss";
 
 type InstallPromptEvent = Event & {
@@ -18,7 +21,7 @@ function getStandaloneSnapshot() {
   );
 }
 
-/** Mantém o estado de instalação sincronizado com os eventos do navegador. */
+/** Mantém o estado de instalação sincronizado com o navegador. */
 function subscribeToStandalone(onChange: () => void) {
   const mediaQuery = window.matchMedia("(display-mode: standalone)");
 
@@ -31,7 +34,7 @@ function subscribeToStandalone(onChange: () => void) {
   };
 }
 
-/** Identifica dispositivos que usam as instruções de instalação do Safari. */
+/** Identifica dispositivos que utilizam as instruções específicas do Safari. */
 function isAppleMobileDevice() {
   return (
     /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
@@ -87,6 +90,7 @@ export function InstallAppButton() {
 
     try {
       await installPrompt.prompt();
+
       const result = await installPrompt.userChoice;
 
       if (result.outcome === "accepted") {
@@ -122,51 +126,61 @@ export function InstallAppButton() {
         <span>Instalar CCPF</span>
       </button>
 
-      {showHelp && (
-        <div className={styles.backdrop} onClick={() => setShowHelp(false)}>
-          <section
-            className={styles.dialog}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="install-ccpf-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <button
-              type="button"
-              className={styles.closeButton}
-              onClick={() => setShowHelp(false)}
-              aria-label="Fechar"
-            >
-              ×
-            </button>
+      <Modal
+        open={showHelp}
+        onClose={() => setShowHelp(false)}
+        title="Adicionar CCPF ao dispositivo"
+        className={styles.installModal}
+      >
+        <div className={styles.installContent}>
+          <div className={styles.installBrand}>
+            <BrandIcon size={36} aria-hidden="true" />
+            <span>CCPF</span>
+          </div>
 
-            <div className={styles.dialogIcon}>CCPF</div>
-            <h2 id="install-ccpf-title">Adicionar CCPF ao dispositivo</h2>
+          <p className={styles.installDescription}>
+            Tenha acesso ao CCPF diretamente pela tela inicial do seu
+            dispositivo, com uma experiência de aplicativo.
+          </p>
+
+          <div className={styles.installSteps}>
+            <h3>Como instalar</h3>
 
             {isAppleMobile ? (
-              <p>
-                No Safari, toque em <strong>Compartilhar</strong>, selecione
-                <strong> Adicionar à Tela de Início</strong> e confirme em
-                <strong> Adicionar</strong>.
-              </p>
+              <ol>
+                <li>Abra o CCPF no navegador Safari.</li>
+                <li>Toque no botão Compartilhar.</li>
+                <li>
+                  Selecione Adicionar à Tela de Início e confirme em
+                  Adicionar.
+                </li>
+              </ol>
             ) : (
-              <p>
-                Abra o menu do navegador e escolha <strong>Instalar CCPF</strong>,
-                <strong> Instalar aplicativo</strong> ou
-                <strong> Criar atalho</strong>, conforme as opções disponíveis.
-              </p>
+              <ol>
+                <li>Abra o menu do navegador.</li>
+                <li>
+                  Escolha Instalar CCPF ou Instalar aplicativo, conforme a
+                  opção disponível.
+                </li>
+                <li>Confirme a instalação quando solicitado.</li>
+              </ol>
             )}
+          </div>
 
-            <button
-              type="button"
-              className={styles.confirmButton}
-              onClick={() => setShowHelp(false)}
-            >
-              Entendi
-            </button>
-          </section>
+          <p className={styles.installHint}>
+            As opções podem variar de acordo com o navegador e o dispositivo.
+          </p>
+
+          <Button
+            type="button"
+            variant="primary"
+            fullWidth
+            onClick={() => setShowHelp(false)}
+          >
+            Entendi
+          </Button>
         </div>
-      )}
+      </Modal>
     </>
   );
 }

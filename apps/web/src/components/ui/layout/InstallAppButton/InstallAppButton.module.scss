@@ -1,129 +1,133 @@
+/* Botão de instalação integrado ao cabeçalho global. */
 .installButton {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 1050;
+  position: static;
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
-  gap: 9px;
-  padding: 12px 18px;
-  border: 0;
-  border-radius: 999px;
-  background: #102b45;
-  color: #fff;
-  box-shadow: 0 5px 22px rgba(5, 20, 40, 0.25);
-  font-size: 13px;
-  font-weight: 700;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  min-height: 40px;
+  padding: 0 var(--spacing-md);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  background: var(--surface-tertiary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--font-sm);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
 
   svg {
-    width: 19px;
-    height: 19px;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
   }
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 26px rgba(5, 20, 40, 0.32);
+    border-color: var(--accent-primary);
+    background: var(--surface-hover);
+    color: var(--accent-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 3px;
   }
 }
 
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1200;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgba(5, 15, 30, 0.58);
-  backdrop-filter: blur(4px);
+/* Ajusta apenas a largura do modal; a estrutura visual vem do Modal padrão. */
+.installModal {
+  width: min(100%, 440px);
+  max-width: 440px;
 }
 
-.dialog {
-  position: relative;
-  width: min(100%, 390px);
-  padding: 30px;
-  border: 1px solid var(--border-secondary, #e2e8f0);
-  border-radius: 20px;
-  background: var(--background-primary, #fff);
-  color: var(--text-primary, #172033);
-  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.2);
+.installContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
 
-  h2 {
-    margin: 18px 0 10px;
-    font-size: 19px;
+.installBrand {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  color: var(--text-primary);
+  font-size: var(--font-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.installDescription {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-sm);
+  line-height: 1.7;
+}
+
+.installSteps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-lg);
+  background: var(--surface-tertiary);
+
+  h3 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: var(--font-md);
+    font-weight: var(--font-weight-semibold);
   }
 
-  p {
-    color: var(--text-secondary, #64748b);
-    font-size: 14px;
+  ol {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    margin: 0;
+    padding-left: var(--spacing-lg);
+    color: var(--text-secondary);
+    font-size: var(--font-sm);
     line-height: 1.7;
   }
-}
 
-.dialogIcon {
-  display: grid;
-  width: 58px;
-  height: 58px;
-  place-items: center;
-  border-radius: 15px;
-  background: #102b45;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 800;
-}
+  li {
+    padding-left: var(--spacing-xs);
 
-.closeButton {
-  position: absolute;
-  top: 12px;
-  right: 15px;
-  border: 0;
-  background: transparent;
-  color: var(--text-secondary, #64748b);
-  font-size: 26px;
-  cursor: pointer;
-}
-
-.confirmButton {
-  width: 100%;
-  margin-top: 14px;
-  padding: 12px;
-  border: 0;
-  border-radius: 10px;
-  background: #102b45;
-  color: #fff;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-@media (max-width: 600px) {
-  .installButton {
-    right: 14px;
-    bottom: 14px;
-    padding: 11px 15px;
+    &::marker {
+      color: var(--accent-primary);
+      font-weight: var(--font-weight-semibold);
+    }
   }
 }
 
-/* O botão de instalação pertence ao fluxo do cabeçalho global. */
-.installButton {
-  position: static;
-  right: auto;
-  bottom: auto;
-  z-index: auto;
-  flex: 0 0 auto;
-  min-height: 40px;
+.installHint {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-xs);
+  line-height: 1.6;
 }
 
 @media (max-width: 768px) {
   .installButton {
     width: 40px;
     height: 40px;
-    justify-content: center;
-    padding: 10px;
+    padding: 0;
     border-radius: var(--radius-md);
+
+    span {
+      display: none;
+    }
   }
 
-  .installButton span {
-    display: none;
+  .installContent {
+    gap: var(--spacing-md);
+  }
+
+  .installSteps {
+    padding: var(--spacing-md);
   }
 }
