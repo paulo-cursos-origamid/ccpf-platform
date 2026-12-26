@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import styles from "./InstallAppButton.module.scss";
 
 type InstallPromptEvent = Event & {
@@ -8,32 +8,60 @@ type InstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
+/** Consulta se o navegador está executando o CCPF como aplicativo instalado. */
+function getStandaloneSnapshot() {
+  const browserNavigator = navigator as Navigator & { standalone?: boolean };
+
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    browserNavigator.standalone === true
+  );
+}
+
+/** Mantém o estado de instalação sincronizado com os eventos do navegador. */
+function subscribeToStandalone(onChange: () => void) {
+  const mediaQuery = window.matchMedia("(display-mode: standalone)");
+
+  mediaQuery.addEventListener("change", onChange);
+  window.addEventListener("appinstalled", onChange);
+
+  return () => {
+    mediaQuery.removeEventListener("change", onChange);
+    window.removeEventListener("appinstalled", onChange);
+  };
+}
+
+/** Identifica dispositivos que usam as instruções de instalação do Safari. */
+function isAppleMobileDevice() {
+  return (
+    /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  );
+}
+
 export function InstallAppButton() {
-  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
-  const [installed, setInstalled] = useState(false);
+  const [installPrompt, setInstallPrompt] =
+    useState<InstallPromptEvent | null>(null);
+  const [installationComplete, setInstallationComplete] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [isAppleMobile, setIsAppleMobile] = useState(false);
 
+  const standalone = useSyncExternalStore(
+    subscribeToStandalone,
+    getStandaloneSnapshot,
+    () => false,
+  );
+
+  const installed = standalone || installationComplete;
+
   useEffect(() => {
-    // Detecta instalações existentes e identifica o fluxo específico do Safari no iPhone.
-    const browserNavigator = navigator as Navigator & { standalone?: boolean };
-    const standalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      browserNavigator.standalone === true;
-
-    setInstalled(standalone);
-    setIsAppleMobile(
-      /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
-    );
-
     const handleBeforeInstall = (event: Event) => {
       event.preventDefault();
       setInstallPrompt(event as InstallPromptEvent);
     };
 
     const handleInstalled = () => {
-      setInstalled(true);
+      setInstallationComplete(true);
       setInstallPrompt(null);
     };
 
@@ -46,22 +74,30 @@ export function InstallAppButton() {
     };
   }, []);
 
-  const handleInstall = async () => {
+  function openInstallHelp() {
+    setIsAppleMobile(isAppleMobileDevice());
+    setShowHelp(true);
+  }
+
+  async function handleInstall() {
     if (!installPrompt) {
-      setShowHelp(true);
+      openInstallHelp();
       return;
     }
 
     try {
       await installPrompt.prompt();
       const result = await installPrompt.userChoice;
-      if (result.outcome === "accepted") setInstalled(true);
+
+      if (result.outcome === "accepted") {
+        setInstallationComplete(true);
+      }
     } catch {
-      setShowHelp(true);
+      openInstallHelp();
     } finally {
       setInstallPrompt(null);
     }
-  };
+  }
 
   if (installed) return null;
 
