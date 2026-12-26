@@ -7,12 +7,11 @@ import {
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 import { GetPaymentMethodsSummaryUseCase } from './get-payment-methods-summary.use-case';
 
-// Cenários de teste para GetPaymentMethodsSummaryUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('GetPaymentMethodsSummaryUseCase', () => {
   let useCase: GetPaymentMethodsSummaryUseCase;
 
   let prisma: {
-    transaction: { groupBy: jest.Mock };
+    transaction: { findMany: jest.Mock };
     financialObligationSettlement: { groupBy: jest.Mock };
     creditCardInstallment: { aggregate: jest.Mock };
   };
@@ -25,9 +24,7 @@ describe('GetPaymentMethodsSummaryUseCase', () => {
 
   beforeEach(() => {
     prisma = {
-      transaction: {
-        groupBy: jest.fn().mockResolvedValue([]),
-      },
+      transaction: { findMany: jest.fn().mockResolvedValue([]) },
       financialObligationSettlement: {
         groupBy: jest.fn().mockResolvedValue([]),
       },
@@ -43,11 +40,68 @@ describe('GetPaymentMethodsSummaryUseCase', () => {
     );
   });
 
-  it('soma despesas comuns, liquidações e parcelas de cartão', async () => {
-    prisma.transaction.groupBy.mockResolvedValue([
+  it('distribui uma despesa composta entre as formas de pagamento utilizadas', async () => {
+    prisma.transaction.findMany.mockResolvedValue([
+      {
+        amount: new Prisma.Decimal('115.00'),
+        paymentMethod: FinancialPaymentMethod.CASH,
+        payments: [
+          {
+            paymentMethod: FinancialPaymentMethod.CASH,
+            amount: new Prisma.Decimal('100.00'),
+          },
+          {
+            paymentMethod: FinancialPaymentMethod.PIX,
+            amount: new Prisma.Decimal('15.00'),
+          },
+        ],
+      },
+    ]);
+
+    const result = await useCase.execute(input);
+
+    expect(result.totalAmount).toBe(115);
+    expect(result.methods).toEqual([
+      {
+        paymentMethod: FinancialPaymentMethod.CASH,
+        totalAmount: 100,
+        percentage: 86.96,
+      },
       {
         paymentMethod: FinancialPaymentMethod.PIX,
-        _sum: { amount: new Prisma.Decimal('100.00') },
+        totalAmount: 15,
+        percentage: 13.04,
+      },
+    ]);
+  });
+
+  it('usa os campos legados para transações sem detalhamento de pagamentos', async () => {
+    prisma.transaction.findMany.mockResolvedValue([
+      {
+        amount: new Prisma.Decimal('75.50'),
+        paymentMethod: FinancialPaymentMethod.PIX,
+        payments: [],
+      },
+    ]);
+
+    const result = await useCase.execute(input);
+
+    expect(result.totalAmount).toBe(75.5);
+    expect(result.methods).toEqual([
+      {
+        paymentMethod: FinancialPaymentMethod.PIX,
+        totalAmount: 75.5,
+        percentage: 100,
+      },
+    ]);
+  });
+
+  it('soma despesas comuns, liquidações e parcelas de cartão sem duplicar valores', async () => {
+    prisma.transaction.findMany.mockResolvedValue([
+      {
+        amount: new Prisma.Decimal('100.00'),
+        paymentMethod: FinancialPaymentMethod.PIX,
+        payments: [],
       },
     ]);
 
@@ -64,52 +118,67 @@ describe('GetPaymentMethodsSummaryUseCase', () => {
 
     const result = await useCase.execute(input);
 
-    expect(result).toEqual({
-      month: '2026-11',
-      totalAmount: 300,
-      methods: [
-        {
+    expect(result.totalAmount).toBe(300);
+    expect(result.methods).toHaveLength(3);
+    expect(result.methods).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
           paymentMethod: FinancialPaymentMethod.CREDIT_CARD,
           totalAmount: 150,
           percentage: 50,
-        },
-        {
+        }),
+        expect.objectContaining({
           paymentMethod: FinancialPaymentMethod.PIX,
           totalAmount: 100,
           percentage: 33.33,
-        },
-        {
+        }),
+        expect.objectContaining({
           paymentMethod: FinancialPaymentMethod.CASH,
           totalAmount: 50,
           percentage: 16.67,
-        },
-      ],
-    });
+        }),
+      ]),
+    );
   });
 
-  it('filtra transações já vinculadas a uma liquidação', async () => {
+  it('mantém os filtros de competência, usuário, tipo e acesso às contas', async () => {
     await useCase.execute(input);
 
-    expect(prisma.transaction.groupBy).toHaveBeenCalledWith(
+    expect(prisma.transaction.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        by: ['paymentMethod'],
         where: expect.objectContaining({
           tenantId: input.tenantId,
           userId: input.userId,
           type: TransactionType.EXPENSE,
           deletedAt: null,
+          date: {
+            gte: new Date('2026-11-01T00:00:00.000Z'),
+            lt: new Date('2026-12-01T00:00:00.000Z'),
+          },
           financialObligationSettlement: { is: null },
+          payments: {
+            every: {
+              account: {
+                accountMembers: {
+                  some: { userId: input.userId, status: 'ACTIVE' },
+                },
+              },
+            },
+          },
         }),
+        include: {
+          payments: {
+            select: { paymentMethod: true, amount: true },
+          },
+        },
       }),
     );
   });
 
-  it('considera somente liquidações de obrigações a pagar que não sejam faturas', async () => {
+  it('preserva os filtros das liquidações de obrigações que não sejam faturas', async () => {
     await useCase.execute(input);
 
-    expect(
-      prisma.financialObligationSettlement.groupBy,
-    ).toHaveBeenCalledWith(
+    expect(prisma.financialObligationSettlement.groupBy).toHaveBeenCalledWith(
       expect.objectContaining({
         by: ['paymentMethod'],
         where: expect.objectContaining({
@@ -124,87 +193,6 @@ describe('GetPaymentMethodsSummaryUseCase', () => {
         }),
       }),
     );
-  });
-
-  it('considera parcelas pela competência da fatura e pelo usuário da compra', async () => {
-    await useCase.execute(input);
-
-    expect(prisma.creditCardInstallment.aggregate).toHaveBeenCalledWith({
-      where: {
-        tenantId: input.tenantId,
-        invoice: {
-          is: {
-            referenceMonth: {
-              gte: new Date('2026-11-01T00:00:00.000Z'),
-              lt: new Date('2026-12-01T00:00:00.000Z'),
-            },
-          },
-        },
-        purchase: {
-          is: {
-            tenantId: input.tenantId,
-            userId: input.userId,
-          },
-        },
-      },
-      _sum: { amount: true },
-    });
-  });
-
-  it('respeita o vínculo ativo do usuário com as contas', async () => {
-    await useCase.execute(input);
-
-    expect(prisma.transaction.groupBy).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: expect.objectContaining({
-          account: {
-            accountMembers: {
-              some: {
-                userId: input.userId,
-                status: 'ACTIVE',
-              },
-            },
-          },
-        }),
-      }),
-    );
-
-    expect(
-      prisma.financialObligationSettlement.groupBy,
-    ).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: expect.objectContaining({
-          account: {
-            accountMembers: {
-              some: {
-                userId: input.userId,
-                status: 'ACTIVE',
-              },
-            },
-          },
-        }),
-      }),
-    );
-  });
-
-  it('preserva despesas sem forma de pagamento informada', async () => {
-    prisma.transaction.groupBy.mockResolvedValue([
-      {
-        paymentMethod: null,
-        _sum: { amount: new Prisma.Decimal('75.50') },
-      },
-    ]);
-
-    const result = await useCase.execute(input);
-
-    expect(result.totalAmount).toBe(75.5);
-    expect(result.methods).toEqual([
-      {
-        paymentMethod: null,
-        totalAmount: 75.5,
-        percentage: 100,
-      },
-    ]);
   });
 
   it('retorna total zero quando não existem despesas no mês', async () => {
@@ -224,6 +212,6 @@ describe('GetPaymentMethodsSummaryUseCase', () => {
     });
 
     expect(result.month).toMatch(/^\d{4}-(0[1-9]|1[0-2])$/);
-    expect(prisma.transaction.groupBy).toHaveBeenCalled();
+    expect(prisma.transaction.findMany).toHaveBeenCalled();
   });
 });

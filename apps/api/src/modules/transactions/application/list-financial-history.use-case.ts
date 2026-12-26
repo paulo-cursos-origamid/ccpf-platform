@@ -1,13 +1,15 @@
 import { Injectable } from '@nestjs/common';
-import { LedgerReferenceType } from '@prisma/client';
+import { LedgerEntryType, LedgerReferenceType, Prisma } from '@prisma/client';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 
-/** Implementa o caso de uso List Financial History, aplicando as regras da operação e coordenando os componentes necessários. */
+/**
+ * Retorna o histórico financeiro sem duplicar a transação de negócio.
+ * Os pagamentos detalhados representam a distribuição real entre contas.
+ */
 @Injectable()
 export class ListFinancialHistoryUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(tenantId: string, userId: string) {
     const [transactions, transfers] = await Promise.all([
       this.prisma.transaction.findMany({
@@ -18,10 +20,25 @@ export class ListFinancialHistoryUseCase {
               some: { userId, status: 'ACTIVE' },
             },
           },
+          // Evita apresentar detalhes de contas às quais o usuário perdeu acesso.
+          payments: {
+            every: {
+              account: {
+                accountMembers: {
+                  some: { userId, status: 'ACTIVE' },
+                },
+              },
+            },
+          },
         },
         include: {
           account: { select: { id: true, name: true } },
           category: { select: { id: true, name: true } },
+          payments: {
+            include: {
+              account: { select: { id: true, name: true } },
+            },
+          },
         },
       }),
       this.prisma.transfer.findMany({
@@ -96,9 +113,7 @@ export class ListFinancialHistoryUseCase {
         select: {
           transactionId: true,
           recurringBill: {
-            select: {
-              title: true,
-            },
+            select: { title: true },
           },
         },
       }),
@@ -134,36 +149,55 @@ export class ListFinancialHistoryUseCase {
         referenceId: true,
         referenceType: true,
         reversedAt: true,
+        type: true,
+        amount: true,
       },
     });
 
-    const invoiceSettlementLedger = new Map(
-      ledgerEntries
-        .filter(
-          (entry) =>
-            entry.referenceType ===
-            LedgerReferenceType.CREDIT_CARD_INVOICE_PAYMENT,
-        )
-        .map((entry) => [entry.referenceId, entry]),
-    );
+    const groupLedgerEntries = (referenceType: LedgerReferenceType) => {
+      const grouped = new Map<string, typeof ledgerEntries>();
 
-    const transactionLedger = new Map(
-      ledgerEntries
-        .filter((entry) => entry.referenceType === LedgerReferenceType.TRANSACTION)
-        .map((entry) => [entry.referenceId, entry]),
-    );
+      for (const entry of ledgerEntries) {
+        if (entry.referenceType !== referenceType) continue;
 
-    const transferLedger = new Map<string, typeof ledgerEntries>();
-    for (const entry of ledgerEntries) {
-      if (entry.referenceType !== LedgerReferenceType.TRANSFER) continue;
-      const entries = transferLedger.get(entry.referenceId) ?? [];
-      entries.push(entry);
-      transferLedger.set(entry.referenceId, entries);
-    }
+        const entries = grouped.get(entry.referenceId) ?? [];
+        entries.push(entry);
+        grouped.set(entry.referenceId, entries);
+      }
+
+      return grouped;
+    };
+
+    const invoiceSettlementLedger = groupLedgerEntries(
+      LedgerReferenceType.CREDIT_CARD_INVOICE_PAYMENT,
+    );
+    const transactionLedger = groupLedgerEntries(
+      LedgerReferenceType.TRANSACTION,
+    );
+    const transferLedger = groupLedgerEntries(LedgerReferenceType.TRANSFER);
 
     const transactionItems = transactions.flatMap((item) => {
-      const original = transactionLedger.get(item.id);
-      const reversed = original?.reversedAt != null;
+      const originals = transactionLedger.get(item.id) ?? [];
+      const expectedType =
+        item.type === 'INCOME'
+          ? LedgerEntryType.CREDIT
+          : LedgerEntryType.DEBIT;
+
+      // A operação só é considerada estornada quando todos os lançamentos
+      // existem, correspondem ao valor original e foram revertidos.
+      const originalTotal = originals.reduce(
+        (total, entry) => total.plus(entry.amount.toString()),
+        new Prisma.Decimal(0),
+      );
+
+      const ledgerConsistent =
+        originals.length > 0 &&
+        originals.every((entry) => entry.type === expectedType) &&
+        originalTotal.equals(new Prisma.Decimal(item.amount.toString()));
+
+      const reversed =
+        ledgerConsistent &&
+        originals.every((entry) => entry.reversedAt !== null);
 
       const installment = installmentByTransaction.get(item.id);
       const recurring = recurringByTransaction.get(item.id);
@@ -180,8 +214,24 @@ export class ListFinancialHistoryUseCase {
           ? `Conta recorrente · ${recurring.recurringBill.title}`
           : null;
 
-      // Não exibe registros excluídos sem estorno correspondente.
+      // Registros excluídos só permanecem visíveis quando o estorno integral
+      // está comprovado pelos lançamentos originais.
       if (item.deletedAt && !reversed) return [];
+
+      const transactionPayments = item.payments ?? [];
+      const payments = transactionPayments.length > 0
+        ? transactionPayments.map((payment) => ({
+            accountId: payment.account.id,
+            accountName: payment.account.name,
+            paymentMethod: payment.paymentMethod,
+            amount: payment.amount.toString(),
+          }))
+        : [{
+            accountId: item.account.id,
+            accountName: item.account.name,
+            paymentMethod: item.paymentMethod ?? null,
+            amount: item.amount.toString(),
+          }];
 
       return [{
         id: item.id,
@@ -196,6 +246,7 @@ export class ListFinancialHistoryUseCase {
         accountId: item.account.id,
         accountName: item.account.name,
         categoryName: item.category.name,
+        payments,
         fromAccountId: null,
         fromAccountName: null,
         toAccountId: null,
@@ -208,7 +259,7 @@ export class ListFinancialHistoryUseCase {
       const originals = transferLedger.get(item.id) ?? [];
       const reversed =
         originals.length === 2 &&
-        originals.every((entry) => entry.reversedAt != null);
+        originals.every((entry) => entry.reversedAt !== null);
 
       if (item.deletedAt && !reversed) return [];
 
@@ -225,6 +276,7 @@ export class ListFinancialHistoryUseCase {
         accountId: null,
         accountName: null,
         categoryName: null,
+        payments: [],
         fromAccountId: item.fromAccount.id,
         fromAccountName: item.fromAccount.name,
         toAccountId: item.toAccount.id,
@@ -234,8 +286,10 @@ export class ListFinancialHistoryUseCase {
     });
 
     const invoiceSettlementItems = invoiceSettlements.map((item) => {
-      const original = invoiceSettlementLedger.get(item.id);
-      const reversed = original?.reversedAt != null;
+      const originals = invoiceSettlementLedger.get(item.id) ?? [];
+      const reversed =
+        originals.length > 0 &&
+        originals.every((entry) => entry.reversedAt !== null);
 
       return {
         id: item.id,
@@ -250,6 +304,7 @@ export class ListFinancialHistoryUseCase {
         accountId: item.account.id,
         accountName: item.account.name,
         categoryName: null,
+        payments: [],
         fromAccountId: null,
         fromAccountName: null,
         toAccountId: null,

@@ -55,10 +55,24 @@ describe('ListFinancialHistoryUseCase', () => {
             some: { userId: 'user-1', status: 'ACTIVE' },
           },
         },
+        payments: {
+          every: {
+            account: {
+              accountMembers: {
+                some: { userId: 'user-1', status: 'ACTIVE' },
+              },
+            },
+          },
+        },
       },
       include: {
         account: { select: { id: true, name: true } },
         category: { select: { id: true, name: true } },
+        payments: {
+          include: {
+            account: { select: { id: true, name: true } },
+          },
+        },
       },
     });
   });
@@ -137,6 +151,8 @@ describe('ListFinancialHistoryUseCase', () => {
         referenceId: true,
         referenceType: true,
         reversedAt: true,
+        type: true,
+        amount: true,
       },
     });
   });
@@ -160,6 +176,8 @@ describe('ListFinancialHistoryUseCase', () => {
         referenceId: 'transaction-1',
         referenceType: LedgerReferenceType.TRANSACTION,
         reversedAt: null,
+        type: 'CREDIT',
+        amount: { toString: () => '5000', valueOf: () => 5000 },
       },
     ]);
 
@@ -195,6 +213,8 @@ describe('ListFinancialHistoryUseCase', () => {
         referenceId: 'transaction-1',
         referenceType: LedgerReferenceType.TRANSACTION,
         reversedAt: new Date('2026-10-21T12:00:00.000Z'),
+        type: 'DEBIT',
+        amount: { toString: () => '100', valueOf: () => 100 },
       },
     ]);
 
@@ -347,5 +367,106 @@ describe('ListFinancialHistoryUseCase', () => {
       'transfer-new',
       'transaction-old',
     ]);
+  });
+
+  it('mantém o status concluído quando os lançamentos originais têm estados divergentes', async () => {
+    transactionFindMany.mockResolvedValue([
+      {
+        id: 'transaction-split',
+        title: 'Despesa dividida',
+        description: null,
+        date: new Date('2026-10-20T12:00:00.000Z'),
+        amount: { toString: () => '115' },
+        type: 'EXPENSE',
+        deletedAt: null,
+        paymentMethod: 'CASH',
+        account: { id: 'account-1', name: 'Conta principal' },
+        category: { id: 'category-1', name: 'Compras' },
+        payments: [
+          {
+            account: { id: 'account-1', name: 'Dinheiro' },
+            paymentMethod: 'CASH',
+            amount: { toString: () => '100' },
+          },
+          {
+            account: { id: 'account-2', name: 'Conta PIX' },
+            paymentMethod: 'PIX',
+            amount: { toString: () => '15' },
+          },
+        ],
+      },
+    ]);
+
+    ledgerFindMany.mockResolvedValue([
+      {
+        referenceId: 'transaction-split',
+        referenceType: LedgerReferenceType.TRANSACTION,
+        reversedAt: null,
+        type: 'DEBIT',
+        amount: { toString: () => '100', valueOf: () => 100 },
+      },
+      {
+        referenceId: 'transaction-split',
+        referenceType: LedgerReferenceType.TRANSACTION,
+        reversedAt: new Date('2026-10-21T12:00:00.000Z'),
+        type: 'DEBIT',
+        amount: { toString: () => '15', valueOf: () => 15 },
+      },
+    ]);
+
+    const result = await useCase.execute('tenant-1', 'user-1');
+
+    expect(result).toHaveLength(1);
+    expect(result[0]).toMatchObject({
+      id: 'transaction-split',
+      status: 'COMPLETED',
+      amount: '115',
+      payments: [
+        {
+          accountId: 'account-1',
+          accountName: 'Dinheiro',
+          paymentMethod: 'CASH',
+          amount: '100',
+        },
+        {
+          accountId: 'account-2',
+          accountName: 'Conta PIX',
+          paymentMethod: 'PIX',
+          amount: '15',
+        },
+      ],
+    });
+  });
+
+  it('não considera estornada uma transação cujo total dos lançamentos diverge do original', async () => {
+    transactionFindMany.mockResolvedValue([
+      {
+        id: 'transaction-inconsistent',
+        title: 'Compra inconsistente',
+        description: null,
+        date: new Date('2026-10-20T12:00:00.000Z'),
+        amount: { toString: () => '100' },
+        type: 'EXPENSE',
+        deletedAt: new Date('2026-10-21T12:00:00.000Z'),
+        paymentMethod: 'CASH',
+        account: { id: 'account-1', name: 'Conta' },
+        category: { id: 'category-1', name: 'Compras' },
+        payments: [],
+      },
+    ]);
+
+    ledgerFindMany.mockResolvedValue([
+      {
+        referenceId: 'transaction-inconsistent',
+        referenceType: LedgerReferenceType.TRANSACTION,
+        reversedAt: new Date('2026-10-21T12:00:00.000Z'),
+        type: 'DEBIT',
+        amount: { toString: () => '60', valueOf: () => 60 },
+      },
+    ]);
+
+    const result = await useCase.execute('tenant-1', 'user-1');
+
+    expect(result).toEqual([]);
   });
 });

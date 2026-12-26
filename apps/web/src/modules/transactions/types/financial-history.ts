@@ -16,7 +16,15 @@ export type FinancialHistoryOrigin =
   | "TRANSFER"
   | "CREDIT_CARD_INVOICE";
 
-/** Define o contrato de dados usado por `FinancialHistoryItem`. */
+/** Representa cada parcela financeira usada para pagar uma transação. */
+export interface FinancialHistoryPayment {
+  accountId: string;
+  accountName: string;
+  paymentMethod: string;
+  amount: number | string;
+}
+
+/** Define o contrato de dados usado por FinancialHistoryItem. */
 export interface FinancialHistoryItem {
   id: string;
   operationType: FinancialHistoryOperationType;
@@ -35,4 +43,5 @@ export interface FinancialHistoryItem {
   toAccountId: string | null;
   toAccountName: string | null;
   status: FinancialHistoryStatus;
+  payments?: FinancialHistoryPayment[];
 }
