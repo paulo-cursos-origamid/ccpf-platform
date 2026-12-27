@@ -305,7 +305,16 @@ export class ListFinancialHistoryUseCase {
         accountId: item.account.id,
         accountName: item.account.name,
         categoryName: null,
-        payments: [],
+        // A liquidação usa uma única conta e um único meio de pagamento.
+        // Expor esses dados como parcela mantém o filtro uniforme no frontend.
+        payments: [
+          {
+            accountId: item.account.id,
+            accountName: item.account.name,
+            paymentMethod: item.paymentMethod,
+            amount: item.settledAmount.toString(),
+          },
+        ],
         fromAccountId: null,
         fromAccountName: null,
         toAccountId: null,

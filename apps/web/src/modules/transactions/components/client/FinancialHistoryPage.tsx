@@ -8,7 +8,11 @@ import { useEffect, useMemo, useState } from "react";
 import { CircleDollarSign, CreditCard, ArrowLeftRight } from "@/components/icons";
 import { useTenantStore } from "@/modules/tenant/stores";
 import { transactionsService } from "../../services/transactions.service";
-import type { FinancialHistoryItem, FinancialOperationSelection } from "../../types/financial-history";
+import {
+  FINANCIAL_PAYMENT_METHOD_OPTIONS,
+  type FinancialHistoryItem,
+  type FinancialOperationSelection,
+} from "../../types/financial-history";
 import { TransactionDetailsModal } from "./TransactionDetailsModal/TransactionDetailsModal";
 import styles from "./FinancialHistoryPage.module.scss";
 
@@ -95,6 +99,9 @@ export function FinancialHistoryPage() {
     "ALL" | "TRANSACTION" | "TRANSFER" | "CREDIT_CARD_INVOICE_PAYMENT"
   >("ALL");
 
+  const [paymentMethod, setPaymentMethod] = useState<
+    "ALL" | (typeof FINANCIAL_PAYMENT_METHOD_OPTIONS)[number]["value"]
+  >("ALL");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [page, setPage] = useState(1);
@@ -177,6 +184,17 @@ export function FinancialHistoryPage() {
       if (status !== "ALL" && item.status !== status) return false;
       if (operation !== "ALL" && item.operationType !== operation) return false;
 
+      // Uma operação com pagamentos compostos corresponde a cada meio usado.
+      // Transferências não possuem parcelas de pagamento e não passam por este filtro.
+      if (
+        paymentMethod !== "ALL" &&
+        !(item.payments ?? []).some(
+          (payment) => payment.paymentMethod === paymentMethod,
+        )
+      ) {
+        return false;
+      }
+
       const dateKey = getLocalDateKey(item.date);
 
       if (dateFrom && (!dateKey || dateKey < dateFrom)) return false;
@@ -198,7 +216,7 @@ export function FinancialHistoryPage() {
         ...paymentSearch,
       ].some((value) => value.toLocaleLowerCase("pt-BR").includes(term));
     });
-  }, [items, search, status, operation, dateFrom, dateTo]);
+  }, [items, search, status, operation, paymentMethod, dateFrom, dateTo]);
 
   // A paginação é aplicada somente depois de todos os filtros.
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -255,71 +273,112 @@ export function FinancialHistoryPage() {
       </div>
 
       <div className={styles.filters}>
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => {
-            setSearch(event.target.value);
-            setPage(1);
-          }}
-          placeholder="Pesquisar descrição, conta ou categoria..."
-          aria-label="Pesquisar histórico"
-        />
+        <section className={`${styles.filterGroup} ${styles.movementGroup}`}>
+          <h3 className={styles.filterGroupTitle}>Movimentação</h3>
+          <div className={styles.filterControls}>
+            <label className={styles.filterField}>
+              <span>Pesquisar</span>
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setPage(1);
+                }}
+                placeholder="Descrição, conta ou categoria..."
+                aria-label="Pesquisar histórico"
+              />
+            </label>
 
-        <select
-          value={operation}
-          onChange={(event) => {
-            setOperation(event.target.value as typeof operation);
-            setPage(1);
-          }}
-          aria-label="Filtrar por operação"
-        >
-          <option value="ALL">Todas as operações</option>
-          <option value="TRANSACTION">Receitas e despesas</option>
-          <option value="TRANSFER">Transferências</option>
-          <option value="CREDIT_CARD_INVOICE_PAYMENT">Pagamentos de fatura</option>
-        </select>
+            <label className={styles.filterField}>
+              <span>Tipo de operação</span>
+              <select
+                value={operation}
+                onChange={(event) => {
+                  setOperation(event.target.value as typeof operation);
+                  setPage(1);
+                }}
+                aria-label="Filtrar por operação"
+              >
+                <option value="ALL">Todas as operações</option>
+                <option value="TRANSACTION">Receitas e despesas</option>
+                <option value="TRANSFER">Transferências</option>
+                <option value="CREDIT_CARD_INVOICE_PAYMENT">Pagamentos de fatura</option>
+              </select>
+            </label>
 
-        <select
-          value={status}
-          onChange={(event) => {
-            setStatus(event.target.value as typeof status);
-            setPage(1);
-          }}
-          aria-label="Filtrar por situação"
-        >
-          <option value="ALL">Todas as situações</option>
-          <option value="COMPLETED">Concluídas</option>
-          <option value="REVERSED">Estornadas</option>
-        </select>
+            <label className={styles.filterField}>
+              <span>Situação</span>
+              <select
+                value={status}
+                onChange={(event) => {
+                  setStatus(event.target.value as typeof status);
+                  setPage(1);
+                }}
+                aria-label="Filtrar por situação"
+              >
+                <option value="ALL">Todas as situações</option>
+                <option value="COMPLETED">Concluídas</option>
+                <option value="REVERSED">Estornadas</option>
+              </select>
+            </label>
+          </div>
+        </section>
 
-        <label className={styles.dateField} htmlFor="history-date-from">
-          De
-          <input
-            id="history-date-from"
-            type="date"
-            value={dateFrom}
-            max={dateTo || undefined}
-            onChange={(event) => {
-              setDateFrom(event.target.value);
-              setPage(1);
-            }}
-          />
-        </label>
+        <section className={styles.filterGroup}>
+          <h3 className={styles.filterGroupTitle}>Pagamento</h3>
+          <div className={styles.filterControls}>
+            <label className={styles.filterField}>
+              <span>Meio de pagamento</span>
+              <select
+                value={paymentMethod}
+                onChange={(event) => {
+                  setPaymentMethod(event.target.value as typeof paymentMethod);
+                  setPage(1);
+                }}
+                aria-label="Filtrar por meio de pagamento"
+              >
+                <option value="ALL">Todos os meios de pagamento</option>
+                {FINANCIAL_PAYMENT_METHOD_OPTIONS.map((method) => (
+                  <option key={method.value} value={method.value}>
+                    {method.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </section>
 
-        <label className={styles.dateField} htmlFor="history-date-to">
-          Até
-          <input
-            id="history-date-to"
-            type="date"
-            value={dateTo}
-            min={dateFrom || undefined}
-            onChange={(event) => {
-              setDateTo(event.target.value);
-              setPage(1);
-            }}
-          />
-        </label>
+        <section className={styles.filterGroup}>
+          <h3 className={styles.filterGroupTitle}>Período</h3>
+          <div className={styles.filterControls}>
+            <label className={styles.filterField}>
+              <span>Data inicial</span>
+              <input
+                type="date"
+                value={dateFrom}
+                max={dateTo || undefined}
+                onChange={(event) => {
+                  setDateFrom(event.target.value);
+                  setPage(1);
+                }}
+              />
+            </label>
+
+            <label className={styles.filterField}>
+              <span>Data final</span>
+              <input
+                type="date"
+                value={dateTo}
+                min={dateFrom || undefined}
+                onChange={(event) => {
+                  setDateTo(event.target.value);
+                  setPage(1);
+                }}
+              />
+            </label>
+          </div>
+        </section>
       </div>
 
       {loading ? (

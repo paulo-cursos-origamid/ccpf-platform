@@ -9,7 +9,11 @@ import { Pagination } from "@/components/ui/navigation";
 import { useTenantStore } from "@/modules/tenant/stores";
 import { transactionsService } from "@/modules/transactions/services/transactions.service";
 import { TransactionDetailsModal } from "@/modules/transactions/components/client/TransactionDetailsModal/TransactionDetailsModal";
-import type { FinancialHistoryItem, FinancialOperationSelection } from "@/modules/transactions/types/financial-history";
+import {
+  FINANCIAL_PAYMENT_METHOD_OPTIONS,
+  type FinancialHistoryItem,
+  type FinancialOperationSelection,
+} from "@/modules/transactions/types/financial-history";
 import {
   AccountStatus,
   type Account,
@@ -106,6 +110,9 @@ export function AccountTransactions({ accounts }: AccountTransactionsProps) {
 
   const [selectedAccount, setSelectedAccount] = useState("ALL");
   const [movement, setMovement] = useState<MovementFilter>("ALL");
+  const [paymentMethod, setPaymentMethod] = useState<
+    "ALL" | (typeof FINANCIAL_PAYMENT_METHOD_OPTIONS)[number]["value"]
+  >("ALL");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -167,15 +174,22 @@ export function AccountTransactions({ accounts }: AccountTransactionsProps) {
       const matchesMovement =
         movement === "ALL" || item.direction === movement;
 
+      // Em pagamentos compostos, basta uma das parcelas usar o meio selecionado.
+      const matchesPaymentMethod =
+        paymentMethod === "ALL" ||
+        (item.payments ?? []).some(
+          (payment) => payment.paymentMethod === paymentMethod,
+        );
+
       const itemDate = new Date(item.date).getTime();
       const afterStart =
         !startDate || itemDate >= new Date(`${startDate}T00:00:00`).getTime();
       const beforeEnd =
         !endDate || itemDate <= new Date(`${endDate}T23:59:59.999`).getTime();
 
-      return belongsToAccount && matchesMovement && afterStart && beforeEnd;
+      return belongsToAccount && matchesMovement && matchesPaymentMethod && afterStart && beforeEnd;
     });
-  }, [items, selectedAccount, movement, startDate, endDate]);
+  }, [items, selectedAccount, movement, paymentMethod, startDate, endDate]);
 
   const totalPages = Math.ceil(filteredItems.length / PAGE_SIZE);
   const safeCurrentPage = Math.min(currentPage, Math.max(totalPages, 1));
@@ -230,61 +244,95 @@ export function AccountTransactions({ accounts }: AccountTransactionsProps) {
       </div>
 
       <div className={styles.filters}>
-        <label className={styles.filterField}>
-          <span>Tipo</span>
-          <select
-            value={movement}
-            onChange={(event) => {
-              setMovement(event.target.value as MovementFilter);
-              setCurrentPage(1);
-            }}
-          >
-            <option value="ALL">Todos</option>
-            <option value="INCOME">Entradas</option>
-            <option value="EXPENSE">Saídas</option>
-            <option value="TRANSFER">Transferências</option>
-          </select>
-        </label>
+        <section className={`${styles.filterGroup} ${styles.movementGroup}`}>
+          <h3 className={styles.filterGroupTitle}>Movimentação e pagamento</h3>
+          <div className={styles.filterControls}>
+            <label className={styles.filterField}>
+              <span>Tipo de movimentação</span>
+              <select
+                value={movement}
+                onChange={(event) => {
+                  setMovement(event.target.value as MovementFilter);
+                  setCurrentPage(1);
+                }}
+              >
+                <option value="ALL">Todos os tipos</option>
+                <option value="INCOME">Entradas</option>
+                <option value="EXPENSE">Saídas</option>
+                <option value="TRANSFER">Transferências</option>
+              </select>
+            </label>
 
-        <label className={styles.filterField}>
-          <span>De</span>
-          <input
-            type="date"
-            value={startDate}
-            max={endDate || undefined}
-            onChange={(event) => {
-              setStartDate(event.target.value);
-              setCurrentPage(1);
-            }}
-          />
-        </label>
+            <label className={styles.filterField}>
+              <span>Meio de pagamento</span>
+              <select
+                value={paymentMethod}
+                onChange={(event) => {
+                  setPaymentMethod(event.target.value as typeof paymentMethod);
+                  setCurrentPage(1);
+                }}
+              >
+                <option value="ALL">Todos os meios</option>
+                {FINANCIAL_PAYMENT_METHOD_OPTIONS.map((method) => (
+                  <option key={method.value} value={method.value}>
+                    {method.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </section>
 
-        <label className={styles.filterField}>
-          <span>Até</span>
-          <input
-            type="date"
-            value={endDate}
-            min={startDate || undefined}
-            onChange={(event) => {
-              setEndDate(event.target.value);
-              setCurrentPage(1);
-            }}
-          />
-        </label>
+        <section className={styles.filterGroup}>
+          <h3 className={styles.filterGroupTitle}>Período</h3>
+          <div className={styles.filterControls}>
+            <label className={styles.filterField}>
+              <span>Data inicial</span>
+              <input
+                type="date"
+                value={startDate}
+                max={endDate || undefined}
+                onChange={(event) => {
+                  setStartDate(event.target.value);
+                  setCurrentPage(1);
+                }}
+              />
+            </label>
 
-        <button
-          type="button"
-          className={styles.clearButton}
-          onClick={() => {
-            setSelectedAccount("ALL");
-            setMovement("ALL");
-            setStartDate("");
-            setEndDate("");
-            setCurrentPage(1);
-          }}
-        >
-          Limpar filtros
-        </button>
+            <label className={styles.filterField}>
+              <span>Data final</span>
+              <input
+                type="date"
+                value={endDate}
+                min={startDate || undefined}
+                onChange={(event) => {
+                  setEndDate(event.target.value);
+                  setCurrentPage(1);
+                }}
+              />
+            </label>
+          </div>
+        </section>
+
+        <section className={`${styles.filterGroup} ${styles.filterActionsGroup}`}>
+          <h3 className={styles.filterGroupTitle}>Ações</h3>
+          <div className={styles.filterControls}>
+            <button
+              type="button"
+              className={styles.clearButton}
+              onClick={() => {
+                setSelectedAccount("ALL");
+                setMovement("ALL");
+                setPaymentMethod("ALL");
+                setStartDate("");
+                setEndDate("");
+                setCurrentPage(1);
+              }}
+            >
+              Limpar filtros
+            </button>
+          </div>
+        </section>
       </div>
 
       {loading ? (

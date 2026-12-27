@@ -1,3 +1,4 @@
+
 /** Define o tipo de dados usado por `FinancialHistoryStatus`. */
 /**
  * Responsabilidade deste módulo: define os tipos compartilhados desta área.
@@ -28,6 +29,18 @@ export type FinancialHistoryOrigin =
   | "RECURRING_BILL"
   | "TRANSFER"
   | "CREDIT_CARD_INVOICE";
+
+/**
+ * Meios de pagamento reconhecidos pelo histórico financeiro.
+ * A mesma lista alimenta os filtros das movimentações globais e por conta.
+ */
+export const FINANCIAL_PAYMENT_METHOD_OPTIONS = [
+  { value: "CASH", label: "Dinheiro" },
+  { value: "PIX", label: "PIX" },
+  { value: "BANK_SLIP", label: "Boleto" },
+  { value: "DEBIT_CARD", label: "Cartão de débito" },
+  { value: "CREDIT_CARD", label: "Cartão de crédito" },
+] as const;
 
 /** Representa cada parcela financeira usada para pagar uma transação. */
 export interface FinancialHistoryPayment {
