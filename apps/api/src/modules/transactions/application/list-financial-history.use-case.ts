@@ -82,7 +82,7 @@ export class ListFinancialHistoryUseCase {
         },
         include: {
           account: { select: { id: true, name: true } },
-          obligation: { select: { title: true } },
+          obligation: { select: { title: true, sourceId: true } },
         },
       });
 
@@ -293,6 +293,7 @@ export class ListFinancialHistoryUseCase {
 
       return {
         id: item.id,
+        invoiceId: item.obligation.sourceId,
         operationType: 'CREDIT_CARD_INVOICE_PAYMENT' as const,
         origin: 'CREDIT_CARD_INVOICE' as const,
         originDescription: 'Pagamento de fatura de cartão de crédito',

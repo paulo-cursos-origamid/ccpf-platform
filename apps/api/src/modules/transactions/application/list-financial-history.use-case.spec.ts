@@ -316,7 +316,7 @@ describe('ListFinancialHistoryUseCase', () => {
       },
       include: {
         account: { select: { id: true, name: true } },
-        obligation: { select: { title: true } },
+        obligation: { select: { title: true, sourceId: true } },
       },
     });
 

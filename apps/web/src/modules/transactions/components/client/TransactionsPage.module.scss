@@ -928,3 +928,14 @@
     box-shadow: 0 0 0 3px rgb(var(--accent-primary-rgb) / 0.12);
   }
 }
+
+
+/* Indica que a linha abre os detalhes completos da movimentação. */
+.clickableRow {
+  cursor: pointer;
+
+  &:focus-visible > td {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: -2px;
+  }
+}

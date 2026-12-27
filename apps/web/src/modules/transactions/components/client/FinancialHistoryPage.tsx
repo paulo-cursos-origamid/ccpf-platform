@@ -8,8 +8,32 @@ import { useEffect, useMemo, useState } from "react";
 import { CircleDollarSign, CreditCard, ArrowLeftRight } from "@/components/icons";
 import { useTenantStore } from "@/modules/tenant/stores";
 import { transactionsService } from "../../services/transactions.service";
-import type { FinancialHistoryItem } from "../../types/financial-history";
+import type { FinancialHistoryItem, FinancialOperationSelection } from "../../types/financial-history";
+import { TransactionDetailsModal } from "./TransactionDetailsModal/TransactionDetailsModal";
 import styles from "./FinancialHistoryPage.module.scss";
+
+function getOperationSelection(
+  item: FinancialHistoryItem,
+): FinancialOperationSelection | null {
+  if (item.operationType === "TRANSACTION") {
+    return { operationType: "TRANSACTION", id: item.id };
+  }
+
+  if (item.operationType === "TRANSFER") {
+    return { operationType: "TRANSFER", id: item.id };
+  }
+
+  if (!item.invoiceId) return null;
+
+  return {
+    operationType: "CREDIT_CARD_INVOICE_PAYMENT",
+    id: item.id,
+    invoiceId: item.invoiceId,
+    amount: item.amount,
+    date: item.date,
+    accountName: item.accountName,
+  };
+}
 
 const MONEY = new Intl.NumberFormat("pt-BR", {
   style: "currency",
@@ -75,6 +99,7 @@ export function FinancialHistoryPage() {
   const [dateTo, setDateTo] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [selectedOperation, setSelectedOperation] = useState<FinancialOperationSelection | null>(null);
 
   useEffect(() => {
     if (!activeTenantId) return;
@@ -322,7 +347,26 @@ export function FinancialHistoryPage() {
 
               <tbody>
                 {paginatedItems.map((item) => (
-                  <tr key={`${item.operationType}-${item.id}`}>
+                  <tr
+                    key={`${item.operationType}-${item.id}`}
+                    className={getOperationSelection(item) ? styles.clickableRow : undefined}
+                    tabIndex={getOperationSelection(item) ? 0 : undefined}
+                    aria-label={getOperationSelection(item) ? `Abrir detalhes de ${item.title}` : undefined}
+                    aria-haspopup={getOperationSelection(item) ? "dialog" : undefined}
+                    onClick={() => {
+                      const operation = getOperationSelection(item);
+                      if (operation) setSelectedOperation(operation);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.target !== event.currentTarget) return;
+                      if (event.key === "Enter" || event.key === " ") {
+                        const operation = getOperationSelection(item);
+                        if (!operation) return;
+                        event.preventDefault();
+                        setSelectedOperation(operation);
+                      }
+                    }}
+                  >
                     <td>{formatDate(item.date)}</td>
 
                     <td>
@@ -482,6 +526,11 @@ export function FinancialHistoryPage() {
           </div>
         </>
       )}
+      <TransactionDetailsModal
+        selection={selectedOperation}
+        open={Boolean(selectedOperation)}
+        onClose={() => setSelectedOperation(null)}
+      />
     </section>
   );
 }

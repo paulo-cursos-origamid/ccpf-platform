@@ -35,6 +35,7 @@ import { CreateTransferDto } from './create-transfer.dto';
 import { PaymentMethodsSummaryQueryDto } from './payment-methods-summary-query.dto';
 import { TransactionsQueryDto } from './transactions-query.dto';
 import { GetMonthlyClosingBalanceUseCase } from '../application/get-monthly-closing-balance.use-case';
+import { GetTransferUseCase } from '../application/get-transfer.use-case';
 
 /** Expõe os endpoints HTTP relacionados a Transactions e adapta requisições para os casos de uso. */
 @ApiTags('Transactions')
@@ -51,6 +52,7 @@ export class TransactionsController {
     private readonly createTransaction: CreateTransactionUseCase,
     private readonly createTransfer: CreateTransferUseCase,
     private readonly listTransfers: ListTransfersUseCase,
+    private readonly getTransfer: GetTransferUseCase,
     private readonly listTransactions: ListTransactionsUseCase,
     private readonly listFinancialHistory: ListFinancialHistoryUseCase,
     private readonly getTransaction: GetTransactionUseCase,
@@ -244,6 +246,18 @@ export class TransactionsController {
   }
 
   /** Executa a operação get sobre o contexto informado. */
+
+  @Get('transfers/:id')
+  @ApiOperation({ summary: 'Consultar transferência por identificador' })
+  @ApiResponse({ status: 200, description: 'Transferência encontrada.' })
+  @ApiResponse({ status: 404, description: 'Transferência não encontrada ou sem acesso.' })
+  getTransferById(
+    @CurrentTenant() tenant: TenantContext,
+    @Param('id') id: string,
+  ) {
+    return this.getTransfer.execute(tenant.tenantId, tenant.userId, id);
+  }
+
   @Get(':id')
   @ApiOperation({
     summary: 'Consultar transação',

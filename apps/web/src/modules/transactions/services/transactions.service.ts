@@ -5,6 +5,7 @@ import type { PaymentMethodsSummary } from "../types/payment-method-summary";
 import type {
   CreateTransactionInput,
   Transaction,
+  TransactionDetails,
   TransactionType,
   Transfer,
 } from "../types/transaction";
@@ -31,7 +32,7 @@ class TransactionsService {
   }
 
   get(id: string) {
-    return api.get<Transaction>(`/transactions/${id}`);
+    return api.get<TransactionDetails>(`/transactions/${id}`);
   }
 
   create(data: CreateTransactionInput) {
@@ -49,6 +50,10 @@ class TransactionsService {
     return api.get<MonthlyClosingBalance>(
       `/transactions/closing-balance?month=${encodeURIComponent(month)}`,
     );
+  }
+
+  getTransfer(id: string) {
+    return api.get<Transfer>(`/transactions/transfers/${id}`);
   }
 
   listTransfers() {

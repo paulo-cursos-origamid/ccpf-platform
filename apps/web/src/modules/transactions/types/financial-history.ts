@@ -8,6 +8,19 @@ export type FinancialHistoryOperationType = "TRANSACTION" | "TRANSFER" | "CREDIT
 /** Define o tipo de dados usado por `FinancialHistoryDirection`. */
 export type FinancialHistoryDirection = "INCOME" | "EXPENSE" | "TRANSFER";
 
+/** Identifica a operação que será carregada pelo modal compartilhado. */
+export type FinancialOperationSelection =
+  | { operationType: "TRANSACTION"; id: string }
+  | { operationType: "TRANSFER"; id: string }
+  | {
+      operationType: "CREDIT_CARD_INVOICE_PAYMENT";
+      id: string;
+      invoiceId: string;
+      amount: number | string;
+      date: string;
+      accountName: string | null;
+    };
+
 /** Define o tipo de dados usado por `FinancialHistoryOrigin`. */
 export type FinancialHistoryOrigin =
   | "MANUAL"
@@ -27,6 +40,7 @@ export interface FinancialHistoryPayment {
 /** Define o contrato de dados usado por FinancialHistoryItem. */
 export interface FinancialHistoryItem {
   id: string;
+  invoiceId?: string | null;
   operationType: FinancialHistoryOperationType;
   origin: FinancialHistoryOrigin;
   originDescription: string | null;

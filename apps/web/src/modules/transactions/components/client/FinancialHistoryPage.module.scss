@@ -561,3 +561,14 @@
 .summaryIcon {
   border-radius: 12px;
 }
+
+
+/* Indica que a linha abre os detalhes completos da movimentação. */
+.clickableRow {
+  cursor: pointer;
+
+  &:focus-visible > td {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: -2px;
+  }
+}

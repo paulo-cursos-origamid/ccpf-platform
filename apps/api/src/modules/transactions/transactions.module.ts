@@ -23,6 +23,7 @@ import { PayInstallmentUseCase } from './application/installments/pay-installmen
 import { GetFinancialProjectionUseCase } from './application/get-financial-projection.use-case';
 import { GetPaymentMethodsSummaryUseCase } from './application/get-payment-methods-summary.use-case';
 import { GetMonthlyClosingBalanceUseCase } from './application/get-monthly-closing-balance.use-case';
+import { GetTransferUseCase } from './application/get-transfer.use-case';
 
 /** Registra e conecta os componentes Nest associados ao módulo Transactions. */
 @Module({
@@ -40,6 +41,7 @@ import { GetMonthlyClosingBalanceUseCase } from './application/get-monthly-closi
     InstallmentPlansController,
   ],
   providers: [
+    GetTransferUseCase,
     CreateTransactionUseCase,
     CreateFinancialTransactionService,
     CreateTransferUseCase,

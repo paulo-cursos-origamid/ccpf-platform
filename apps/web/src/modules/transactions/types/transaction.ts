@@ -56,3 +56,78 @@ export interface CreateTransactionInput {
   date: string;
   description?: string;
 }
+
+/** Representa uma conta retornada na consulta completa da transação. */
+export interface TransactionDetailAccount {
+  id: string;
+  name: string;
+  currency?: string;
+}
+
+/** Representa um pagamento individual de uma transação. */
+export interface TransactionDetailPayment {
+  id: string;
+  accountId: string;
+  paymentMethod: FinancialPaymentMethod;
+  amount: number | string;
+  account: TransactionDetailAccount;
+}
+
+/** Contrato completo retornado por GET /transactions/:id. */
+export interface TransactionDetails extends Transaction {
+  paymentMethod?: FinancialPaymentMethod | null;
+  account: TransactionDetailAccount;
+  category: { id: string; name: string };
+  subCategory?: { id: string; name: string } | null;
+  payments?: TransactionDetailPayment[];
+
+  installments?: Array<{
+    id: string;
+    installmentNumber: number;
+    amount: number | string;
+    dueDate: string;
+    status: string;
+    paidAt?: string | null;
+  }>;
+
+  recurringBillOccurrences?: Array<{
+    id: string;
+    referenceMonth: string;
+    dueDate: string;
+    expectedAmount?: number | string | null;
+    paidAmount?: number | string | null;
+    paidAt?: string | null;
+    status: string;
+    paymentMethod?: FinancialPaymentMethod | null;
+  }>;
+
+  financialObligation?: {
+    id: string;
+    type: string;
+    status: string;
+    title: string;
+    counterparty?: string | null;
+    amount: number | string;
+    dueDate: string;
+    settledAt?: string | null;
+    description?: string | null;
+  } | null;
+
+  vehicleOperation?: {
+    id: string;
+    type: string;
+    status: string;
+    financialStatus: string;
+    date: string;
+    title: string;
+    description?: string | null;
+    amount?: number | string | null;
+    odometer?: number | null;
+    liters?: number | string | null;
+    pricePerLiter?: number | string | null;
+    station?: string | null;
+    workshop?: string | null;
+    partsCost?: number | string | null;
+    laborCost?: number | string | null;
+  } | null;
+}

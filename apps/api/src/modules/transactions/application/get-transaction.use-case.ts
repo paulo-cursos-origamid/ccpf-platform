@@ -19,11 +19,31 @@ export class GetTransactionUseCase {
             some: { userId, status: 'ACTIVE' },
           },
         },
+        // O detalhe só pode ser exibido quando o usuário acessa
+        // todas as contas que participaram de um pagamento composto.
+        payments: {
+          every: {
+            account: {
+              accountMembers: {
+                some: { userId, status: 'ACTIVE' },
+              },
+            },
+          },
+        },
       },
       include: {
         account: true,
         category: true,
         subCategory: true,
+        payments: {
+          include: {
+            account: true,
+          },
+        },
+        installments: true,
+        recurringBillOccurrences: true,
+        financialObligation: true,
+        vehicleOperation: true,
       },
     });
 
