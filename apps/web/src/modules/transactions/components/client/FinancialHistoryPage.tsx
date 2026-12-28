@@ -70,7 +70,13 @@ function getLocalDateKey(value: string) {
 }
 
 /** Apresenta o código do método de pagamento de forma legível. */
-function formatPaymentMethod(value: string) {
+/**
+ * Registros antigos podem não possuir forma de pagamento.
+ * A apresentação deve tratar a ausência sem interromper a tela de histórico.
+ */
+function formatPaymentMethod(value?: string | null) {
+  if (!value) return "Não informada";
+
   return value.replace(/_/g, " ");
 }
 
