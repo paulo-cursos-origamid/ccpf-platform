@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CreditCardFormModal } from "@/modules/credit-cards/components/client/CreditCardFormModal";
 import { CreditCardPurchaseModal } from "@/modules/credit-cards/components/client/CreditCardPurchaseModal";
 import { useCreditCards } from "@/modules/credit-cards/hooks";
+import { useChangeCreditCardStatus } from "@/modules/credit-cards/hooks/client/useChangeCreditCardStatus";
 import type {
   CreditCard,
   CreditCardBrand,
@@ -24,6 +25,7 @@ const BRAND_LABELS: Record<CreditCardBrand, string> = {
 
 const STATUS_LABELS: Record<CreditCardStatus, string> = {
   ACTIVE: "Ativo",
+  INACTIVE: "Inativo",
   ARCHIVED: "Arquivado",
 };
 
@@ -40,6 +42,27 @@ export function ListCreditCards() {
   const [purchaseCard, setPurchaseCard] = useState<CreditCard | null>(null);
 
   const { cards, loading, error, load } = useCreditCards();
+  const {
+    changeStatus,
+    loadingCardId,
+    error: statusError,
+  } = useChangeCreditCardStatus();
+
+  async function handleStatusChange(card: CreditCard) {
+    const activate = card.status === "INACTIVE";
+    const action = activate ? "ativar" : "inativar";
+
+    // Evita alterar o estado do cartão sem a confirmação explícita do usuário.
+    const confirmed = window.confirm(
+      `Deseja ${action} o cartão ${card.name}?`,
+    );
+
+    if (!confirmed) return;
+
+    const updated = await changeStatus(card.id, activate);
+
+    if (updated) await load();
+  }
 
   function handleCreate() {
     setSelectedCard(null);
@@ -116,6 +139,12 @@ export function ListCreditCards() {
           </div>
         </header>
 
+        {statusError && (
+          <p role="alert" className={styles.statusError}>
+            Não foi possível alterar o status do cartão. Tente novamente.
+          </p>
+        )}
+
         {cards.length === 0 ? (
           <div className={styles.empty}>
             <h2>Nenhum cartão cadastrado</h2>
@@ -172,7 +201,9 @@ export function ListCreditCards() {
                         className={
                           card.status === "ACTIVE"
                             ? styles.active
-                            : styles.archived
+                            : card.status === "INACTIVE"
+                              ? styles.inactive
+                              : styles.archived
                         }
                       >
                         {STATUS_LABELS[card.status] ?? card.status}
@@ -182,25 +213,49 @@ export function ListCreditCards() {
                     <td>
                       <div className={styles.actions}>
                         {card.status === "ACTIVE" && (
+                          <>
+                            <button
+                              type="button"
+                              className={styles.actionButton}
+                              onClick={() => handlePurchase(card)}
+                              aria-label={`Nova compra no cartão ${card.name}`}
+                              title="Registrar compra"
+                            >
+                              Nova compra
+                            </button>
+                            <button
+                              type="button"
+                              className={styles.actionButton}
+                              disabled={loadingCardId === card.id}
+                              onClick={() => void handleStatusChange(card)}
+                              aria-label={`Desativar cartão ${card.name}`}
+                              title="Desativar cartão"
+                            >
+                              {loadingCardId === card.id ? "Aguarde..." : "Desativar"}
+                            </button>
+                            <button
+                              type="button"
+                              className={styles.actionButton}
+                              onClick={() => handleEdit(card)}
+                              aria-label={`Editar cartão ${card.name}`}
+                              title="Editar cartão"
+                            >
+                              Editar
+                            </button>
+                          </>
+                        )}
+                        {card.status === "INACTIVE" && (
                           <button
                             type="button"
                             className={styles.actionButton}
-                            onClick={() => handlePurchase(card)}
-                            aria-label={`Nova compra no cartão ${card.name}`}
-                            title="Registrar compra"
+                            disabled={loadingCardId === card.id}
+                            onClick={() => void handleStatusChange(card)}
+                            aria-label={`Ativar cartão ${card.name}`}
+                            title="Ativar cartão"
                           >
-                            Nova compra
+                            {loadingCardId === card.id ? "Aguarde..." : "Ativar"}
                           </button>
                         )}
-                        <button
-                          type="button"
-                          className={styles.actionButton}
-                          onClick={() => handleEdit(card)}
-                          aria-label={`Editar cartão ${card.name}`}
-                          title="Editar cartão"
-                        >
-                          Editar
-                        </button>
                       </div>
                     </td>
                   </tr>

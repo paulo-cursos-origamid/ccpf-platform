@@ -45,7 +45,12 @@ describe('ListVehicleOperationsUseCase', () => {
         deletedAt: null,
       },
       include: {
-        transaction: {
+                maintenanceItems: {
+          include: {
+            parts: true,
+          },
+        },
+transaction: {
           select: {
             id: true,
             accountId: true,

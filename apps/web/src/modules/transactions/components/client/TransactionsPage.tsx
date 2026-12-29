@@ -1,5 +1,7 @@
 "use client";
 
+import type { FinancialOperationSelection } from "../../types/financial-history";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CircleDollarSign, CreditCard, Coins } from "@/components/icons";
 import { useAccounts } from "@/modules/accounts/hooks";
@@ -15,6 +17,7 @@ import type {
 import { transactionsService } from "../../services/transactions.service";
 import { CreateTransactionModal } from "./CreateTransactionModal";
 import { CreateTransferModal } from "./CreateTransferModal";
+import { TransactionDetailsModal } from "./TransactionDetailsModal/TransactionDetailsModal";
 import { InstallmentPlansSection } from "./InstallmentPlansSection";
 import { ListCreditCardInvoices } from "@/modules/credit-cards/components/client";
 import { MonthlyPaymentsSection } from "./MonthlyPaymentsSection";
@@ -72,6 +75,7 @@ export function TransactionsPage() {
   const [transfers, setTransfers] = useState<Transfer[]>([]);
   const [actionError, setActionError] = useState("");
   const [actionBusyId, setActionBusyId] = useState("");
+  const [selectedOperation, setSelectedOperation] = useState<FinancialOperationSelection | null>(null);
   const activeTenantId = useTenantStore((state) => state.activeTenantId);
   const [currentMonth, setCurrentMonth] = useState(currentTransactionsMonth);
 
@@ -501,7 +505,21 @@ export function TransactionsPage() {
                       ...expenseCategories,
                     ].find((entry) => entry.id === item.categoryId);
                     return (
-                      <tr key={item.id}>
+                      <tr
+                        key={item.id}
+                        className={styles.clickableRow}
+                        tabIndex={0}
+                        aria-label={`Abrir detalhes de ${item.title}`}
+                        aria-haspopup="dialog"
+                        onClick={() => setSelectedOperation({ operationType: "TRANSACTION", id: item.id })}
+                        onKeyDown={(event) => {
+                          if (event.target !== event.currentTarget) return;
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            setSelectedOperation({ operationType: "TRANSACTION", id: item.id });
+                          }
+                        }}
+                      >
                         <td>
                           <strong>{item.title}</strong>
                           {item.description && (
@@ -530,7 +548,10 @@ export function TransactionsPage() {
                             className={styles.reverseButton}
                             type="button"
                             disabled={actionBusyId === item.id}
-                            onClick={() => void handleReverseTransaction(item)}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              void handleReverseTransaction(item);
+                            }}
                           >
                             {actionBusyId === item.id
                               ? "Estornando..."
@@ -727,7 +748,23 @@ export function TransactionsPage() {
 
                 <tbody>
                   {transfers.map((item) => (
-                    <tr key={item.id}>
+                    <tr
+                      key={item.id}
+                      className={styles.clickableRow}
+                      tabIndex={0}
+                      aria-label={`Abrir detalhes da transferência ${item.description || item.id}`}
+                      aria-haspopup="dialog"
+                      onClick={() =>
+                        setSelectedOperation({ operationType: "TRANSFER", id: item.id })
+                      }
+                      onKeyDown={(event) => {
+                        if (event.target !== event.currentTarget) return;
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          setSelectedOperation({ operationType: "TRANSFER", id: item.id });
+                        }
+                      }}
+                    >
                       <td>{formatDate(item.createdAt)}</td>
 
                       <td>
@@ -780,6 +817,11 @@ export function TransactionsPage() {
             loadTransactions(),
           ]).catch(() => undefined);
         }}
+      />
+      <TransactionDetailsModal
+        selection={selectedOperation}
+        open={Boolean(selectedOperation)}
+        onClose={() => setSelectedOperation(null)}
       />
     </>
   );

@@ -26,7 +26,7 @@ describe('CreateCreditCardPurchaseUseCase', () => {
       create: jest.Mock;
       findFirstOrThrow: jest.Mock;
     };
-    creditCardInvoice: { upsert: jest.Mock };
+    creditCardInvoice: { findMany: jest.Mock; upsert: jest.Mock };
     creditCardInstallment: { createMany: jest.Mock; aggregate: jest.Mock };
     financialObligation: {
       findUnique: jest.Mock;
@@ -88,6 +88,7 @@ describe('CreateCreditCardPurchaseUseCase', () => {
         findFirstOrThrow: jest.fn().mockResolvedValue(createdPurchase),
       },
       creditCardInvoice: {
+        findMany: jest.fn().mockResolvedValue([]),
         upsert: jest.fn().mockImplementation(async ({ where }) => {
           const referenceMonth =
             where.tenantId_creditCardId_referenceMonth.referenceMonth;
@@ -392,15 +393,48 @@ describe('CreateCreditCardPurchaseUseCase', () => {
     expect(tx.creditCardPurchase.create).not.toHaveBeenCalled();
   });
 
-  it('não permite inserir compra em fatura fechada ou paga', async () => {
-    tx.creditCardInvoice.upsert.mockResolvedValue({
-      id: 'invoice-closed',
-      status: 'CLOSED',
-    });
+  it.each(['CLOSED', 'PAID'])(
+    'desloca todas as parcelas para os meses seguintes quando a fatura está %s',
+    async (status) => {
+      tx.creditCardInvoice.findMany
+        .mockImplementationOnce(async ({ where }) => [
+          {
+            referenceMonth: where.referenceMonth.in[0],
+            status,
+          },
+        ])
+        .mockResolvedValue([]);
 
-    await expect(useCase.execute(input)).rejects.toThrow(BadRequestException);
-    expect(tx.creditCardInstallment.createMany).not.toHaveBeenCalled();
-  });
+      await useCase.execute(input);
+
+      expect(tx.creditCardInvoice.findMany).toHaveBeenCalledTimes(2);
+      expect(tx.creditCardInvoice.upsert).toHaveBeenCalledTimes(3);
+
+      const createdMonths = tx.creditCardInvoice.upsert.mock.calls.map(
+        (call: any[]) =>
+          call[0].create.referenceMonth.toISOString(),
+      );
+
+      expect(createdMonths).toEqual([
+        '2026-12-01T00:00:00.000Z',
+        '2027-01-01T00:00:00.000Z',
+        '2027-02-01T00:00:00.000Z',
+      ]);
+
+      const installments =
+        tx.creditCardInstallment.createMany.mock.calls[0][0].data;
+
+      expect(
+        installments.map((item: { dueDate: Date }) =>
+          item.dueDate.toISOString(),
+        ),
+      ).toEqual([
+        '2027-01-10T00:00:00.000Z',
+        '2027-02-10T00:00:00.000Z',
+        '2027-03-10T00:00:00.000Z',
+      ]);
+    },
+  );
 
   it('rejeita valor e quantidade de parcelas inválidos antes da transação', async () => {
     await expect(

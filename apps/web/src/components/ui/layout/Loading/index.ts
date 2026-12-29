@@ -1,3 +1,4 @@
 /**
- * Responsabilidade deste módulo: organiza o componente e a interface desta área.
+ * Exporta o componente compartilhado de carregamento.
  */
+export * from "./Loading";

@@ -187,6 +187,7 @@ describe('CreateInstallmentPlanUseCase', () => {
         id: input.accountId,
         tenantId: input.tenantId,
         archivedAt: null,
+        status: "ACTIVE",
       },
     });
     expect(tx.accountMember.findFirst).not.toHaveBeenCalled();

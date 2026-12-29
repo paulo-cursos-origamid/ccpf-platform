@@ -1006,3 +1006,13 @@
     transform: none;
   }
 }
+
+
+/* Agrupa a contagem e o acesso à gestão compartilhada de obrigações. */
+.panelActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}

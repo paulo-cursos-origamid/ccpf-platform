@@ -14,12 +14,14 @@ export interface GetPaymentMethodsSummaryInput {
   month?: string;
 }
 
-/** Implementa o caso de uso Get Payment Methods Summary, aplicando as regras da operação e coordenando os componentes necessários. */
+/**
+ * Consolida despesas por forma de pagamento efetivamente utilizada.
+ * Transações antigas sem TransactionPayment continuam usando os campos legados.
+ */
 @Injectable()
 export class GetPaymentMethodsSummaryUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Executa o caso de uso com os dados recebidos e aplica as regras da operação. */
   async execute(input: GetPaymentMethodsSummaryInput) {
     const month = input.month ?? this.getCurrentMonth();
     const [year, monthNumber] = month.split('-').map(Number);
@@ -28,8 +30,7 @@ export class GetPaymentMethodsSummaryUseCase {
     const endDate = new Date(Date.UTC(year, monthNumber, 1));
 
     const [transactions, settlements, cardInstallments] = await Promise.all([
-      this.prisma.transaction.groupBy({
-        by: ['paymentMethod'],
+      this.prisma.transaction.findMany({
         where: {
           tenantId: input.tenantId,
           userId: input.userId,
@@ -42,8 +43,26 @@ export class GetPaymentMethodsSummaryUseCase {
               some: { userId: input.userId, status: 'ACTIVE' },
             },
           },
+          // Não contabiliza parcialmente uma despesa dividida caso o acesso
+          // a alguma das contas utilizadas tenha sido revogado.
+          payments: {
+            every: {
+              account: {
+                accountMembers: {
+                  some: { userId: input.userId, status: 'ACTIVE' },
+                },
+              },
+            },
+          },
         },
-        _sum: { amount: true },
+        include: {
+          payments: {
+            select: {
+              paymentMethod: true,
+              amount: true,
+            },
+          },
+        },
       }),
       this.prisma.financialObligationSettlement.groupBy({
         by: ['paymentMethod'],
@@ -88,17 +107,23 @@ export class GetPaymentMethodsSummaryUseCase {
       paymentMethod: FinancialPaymentMethod | null,
       amount: Prisma.Decimal | number | null,
     ) => {
-      if (amount === null || new Prisma.Decimal(amount).lte(0)) {
-        return;
-      }
+      if (amount === null || new Prisma.Decimal(amount).lte(0)) return;
 
       const current = totals.get(paymentMethod) ?? new Prisma.Decimal(0);
       totals.set(paymentMethod, current.plus(amount));
     };
 
-    transactions.forEach((item) =>
-      addTotal(item.paymentMethod, item._sum.amount),
-    );
+    for (const transaction of transactions) {
+      if (transaction.payments.length > 0) {
+        // Cada parcela é atribuída à forma de pagamento que realmente utilizou.
+        for (const payment of transaction.payments) {
+          addTotal(payment.paymentMethod, payment.amount);
+        }
+      } else {
+        // Compatibilidade com transações anteriores ao detalhamento dos pagamentos.
+        addTotal(transaction.paymentMethod, transaction.amount);
+      }
+    }
 
     settlements.forEach((item) =>
       addTotal(item.paymentMethod, item._sum.settledAmount),

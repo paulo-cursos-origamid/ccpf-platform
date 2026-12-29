@@ -21,7 +21,9 @@ export class GetCreditCardDashboardUseCase {
       this.prisma.creditCard.findMany({
         where: {
           tenantId: input.tenantId,
-          status: 'ACTIVE',
+          status: {
+            in: ['ACTIVE', 'INACTIVE'],
+          },
         },
         select: {
           id: true,
@@ -29,6 +31,7 @@ export class GetCreditCardDashboardUseCase {
           brand: true,
           lastFourDigits: true,
           creditLimit: true,
+          status: true,
         },
         orderBy: { createdAt: 'asc' },
       }),
@@ -101,16 +104,21 @@ export class GetCreditCardDashboardUseCase {
       }
     }
 
-    const activeCardIds = new Set(cards.map((card) => card.id));
+    // Cartões inativos continuam tendo dívidas, mas não oferecem crédito
+    // para novas compras. Mantemos o comprometimento individual de todos
+    // os cartões e filtramos os ativos apenas no indicador global de limite.
+    const activeCardIds = new Set(
+      cards
+        .filter((card) => card.status === 'ACTIVE')
+        .map((card) => card.id),
+    );
 
     const committedByCard = new Map<string, number>();
 
     for (const [invoiceId, remaining] of remainingByInvoice) {
       const invoice = invoiceById.get(invoiceId);
 
-      if (!invoice || !activeCardIds.has(invoice.creditCardId)) {
-        continue;
-      }
+      if (!invoice) continue;
 
       const current =
         committedByCard.get(invoice.creditCardId) ?? 0;
@@ -121,15 +129,17 @@ export class GetCreditCardDashboardUseCase {
       );
     }
 
-    const totalLimit = cards.reduce(
-      (total, card) => total + Number(card.creditLimit),
-      0,
-    );
+    // Somente cartões ativos disponibilizam limite para novas compras.
+    const totalLimit = cards
+      .filter((card) => activeCardIds.has(card.id))
+      .reduce(
+        (total, card) => total + Number(card.creditLimit),
+        0,
+      );
 
-    const committedLimit = [...committedByCard.values()].reduce(
-      (total, amount) => total + amount,
-      0,
-    );
+    const committedLimit = [...committedByCard.entries()]
+      .filter(([cardId]) => activeCardIds.has(cardId))
+      .reduce((total, [, amount]) => total + amount, 0);
 
     const openInvoices = [...remainingByInvoice.entries()]
       .map(([invoiceId, remainingAmount]) => {
@@ -204,10 +214,11 @@ export class GetCreditCardDashboardUseCase {
         lastFourDigits: card.lastFourDigits,
         creditLimit: Number(card.creditLimit).toFixed(2),
         committedAmount: committed.toFixed(2),
-        availableLimit: Math.max(
-          Number(card.creditLimit) - committed,
-          0,
-        ).toFixed(2),
+        // Cartões inativos preservam a dívida, mas não disponibilizam limite.
+        availableLimit:
+          card.status === 'ACTIVE'
+            ? Math.max(Number(card.creditLimit) - committed, 0).toFixed(2)
+            : '0.00',
         nextInvoice: nextInvoice
           ? {
               id: nextInvoice.id,

@@ -93,6 +93,7 @@ export class CreateInstallmentPlanUseCase {
           id: input.accountId,
           tenantId: input.tenantId,
           archivedAt: null,
+        status: 'ACTIVE',
         },
       });
 

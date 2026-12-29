@@ -1,3 +1,4 @@
+
 /** Define o tipo de dados usado por `FinancialHistoryStatus`. */
 /**
  * Responsabilidade deste módulo: define os tipos compartilhados desta área.
@@ -8,6 +9,19 @@ export type FinancialHistoryOperationType = "TRANSACTION" | "TRANSFER" | "CREDIT
 /** Define o tipo de dados usado por `FinancialHistoryDirection`. */
 export type FinancialHistoryDirection = "INCOME" | "EXPENSE" | "TRANSFER";
 
+/** Identifica a operação que será carregada pelo modal compartilhado. */
+export type FinancialOperationSelection =
+  | { operationType: "TRANSACTION"; id: string }
+  | { operationType: "TRANSFER"; id: string }
+  | {
+      operationType: "CREDIT_CARD_INVOICE_PAYMENT";
+      id: string;
+      invoiceId: string;
+      amount: number | string;
+      date: string;
+      accountName: string | null;
+    };
+
 /** Define o tipo de dados usado por `FinancialHistoryOrigin`. */
 export type FinancialHistoryOrigin =
   | "MANUAL"
@@ -16,9 +30,30 @@ export type FinancialHistoryOrigin =
   | "TRANSFER"
   | "CREDIT_CARD_INVOICE";
 
-/** Define o contrato de dados usado por `FinancialHistoryItem`. */
+/**
+ * Meios de pagamento reconhecidos pelo histórico financeiro.
+ * A mesma lista alimenta os filtros das movimentações globais e por conta.
+ */
+export const FINANCIAL_PAYMENT_METHOD_OPTIONS = [
+  { value: "CASH", label: "Dinheiro" },
+  { value: "PIX", label: "PIX" },
+  { value: "BANK_SLIP", label: "Boleto" },
+  { value: "DEBIT_CARD", label: "Cartão de débito" },
+  { value: "CREDIT_CARD", label: "Cartão de crédito" },
+] as const;
+
+/** Representa cada parcela financeira usada para pagar uma transação. */
+export interface FinancialHistoryPayment {
+  accountId: string;
+  accountName: string;
+  paymentMethod: string;
+  amount: number | string;
+}
+
+/** Define o contrato de dados usado por FinancialHistoryItem. */
 export interface FinancialHistoryItem {
   id: string;
+  invoiceId?: string | null;
   operationType: FinancialHistoryOperationType;
   origin: FinancialHistoryOrigin;
   originDescription: string | null;
@@ -35,4 +70,5 @@ export interface FinancialHistoryItem {
   toAccountId: string | null;
   toAccountName: string | null;
   status: FinancialHistoryStatus;
+  payments?: FinancialHistoryPayment[];
 }

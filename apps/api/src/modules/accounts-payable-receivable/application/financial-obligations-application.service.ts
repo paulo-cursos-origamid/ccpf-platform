@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { AccountMemberRole } from '../../accounts/domain/enums/account-member-role.enum';
+import { AccountStatus } from '../../accounts/domain/enums/account-status.enum';
 import { AccountMemberStatus } from '../../accounts/domain/enums/account-member-status.enum';
 import { AccountMemberRepository } from '../../accounts/domain/repositories/account-member.repository';
 import { AccountRepository } from '../../accounts/domain/repositories/account.repository';
@@ -101,7 +102,7 @@ export class FinancialObligationsApplicationService {
         tenantId,
       ),
     ]);
-    if (!account || account.archivedAt) {
+    if (!account || account.archivedAt || account.status !== AccountStatus.ACTIVE) {
       throw new NotFoundException(
         'Conta financeira não encontrada neste Espaço.',
       );

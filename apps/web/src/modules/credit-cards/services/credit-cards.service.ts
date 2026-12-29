@@ -44,6 +44,14 @@ class CreditCardsService {
     return api.post<CreditCard>(`/credit-cards/${id}/archive`, {});
   }
 
+  activate(id: string) {
+    return api.post<CreditCard>(`/credit-cards/${id}/activate`, {});
+  }
+
+  deactivate(id: string) {
+    return api.post<CreditCard>(`/credit-cards/${id}/deactivate`, {});
+  }
+
   createPurchase(id: string, data: CreateCreditCardPurchaseInput) {
     return api.post<CreditCardPurchase>(
       `/credit-cards/${id}/purchases`,

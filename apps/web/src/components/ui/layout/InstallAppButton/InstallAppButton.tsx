@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { Modal } from "@/components/ui/overlay/Modal";
+import { Button } from "@/components/ui/forms/Button";
+import { BrandIcon } from "@/components/shared/BrandIcon";
 import styles from "./InstallAppButton.module.scss";
 
 type InstallPromptEvent = Event & {
@@ -8,32 +11,60 @@ type InstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
+/** Consulta se o navegador está executando o CCPF como aplicativo instalado. */
+function getStandaloneSnapshot() {
+  const browserNavigator = navigator as Navigator & { standalone?: boolean };
+
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    browserNavigator.standalone === true
+  );
+}
+
+/** Mantém o estado de instalação sincronizado com o navegador. */
+function subscribeToStandalone(onChange: () => void) {
+  const mediaQuery = window.matchMedia("(display-mode: standalone)");
+
+  mediaQuery.addEventListener("change", onChange);
+  window.addEventListener("appinstalled", onChange);
+
+  return () => {
+    mediaQuery.removeEventListener("change", onChange);
+    window.removeEventListener("appinstalled", onChange);
+  };
+}
+
+/** Identifica dispositivos que utilizam as instruções específicas do Safari. */
+function isAppleMobileDevice() {
+  return (
+    /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  );
+}
+
 export function InstallAppButton() {
-  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
-  const [installed, setInstalled] = useState(false);
+  const [installPrompt, setInstallPrompt] =
+    useState<InstallPromptEvent | null>(null);
+  const [installationComplete, setInstallationComplete] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [isAppleMobile, setIsAppleMobile] = useState(false);
 
+  const standalone = useSyncExternalStore(
+    subscribeToStandalone,
+    getStandaloneSnapshot,
+    () => false,
+  );
+
+  const installed = standalone || installationComplete;
+
   useEffect(() => {
-    // Detecta instalações existentes e identifica o fluxo específico do Safari no iPhone.
-    const browserNavigator = navigator as Navigator & { standalone?: boolean };
-    const standalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      browserNavigator.standalone === true;
-
-    setInstalled(standalone);
-    setIsAppleMobile(
-      /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
-    );
-
     const handleBeforeInstall = (event: Event) => {
       event.preventDefault();
       setInstallPrompt(event as InstallPromptEvent);
     };
 
     const handleInstalled = () => {
-      setInstalled(true);
+      setInstallationComplete(true);
       setInstallPrompt(null);
     };
 
@@ -46,22 +77,31 @@ export function InstallAppButton() {
     };
   }, []);
 
-  const handleInstall = async () => {
+  function openInstallHelp() {
+    setIsAppleMobile(isAppleMobileDevice());
+    setShowHelp(true);
+  }
+
+  async function handleInstall() {
     if (!installPrompt) {
-      setShowHelp(true);
+      openInstallHelp();
       return;
     }
 
     try {
       await installPrompt.prompt();
+
       const result = await installPrompt.userChoice;
-      if (result.outcome === "accepted") setInstalled(true);
+
+      if (result.outcome === "accepted") {
+        setInstallationComplete(true);
+      }
     } catch {
-      setShowHelp(true);
+      openInstallHelp();
     } finally {
       setInstallPrompt(null);
     }
-  };
+  }
 
   if (installed) return null;
 
@@ -86,51 +126,61 @@ export function InstallAppButton() {
         <span>Instalar CCPF</span>
       </button>
 
-      {showHelp && (
-        <div className={styles.backdrop} onClick={() => setShowHelp(false)}>
-          <section
-            className={styles.dialog}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="install-ccpf-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <button
-              type="button"
-              className={styles.closeButton}
-              onClick={() => setShowHelp(false)}
-              aria-label="Fechar"
-            >
-              ×
-            </button>
+      <Modal
+        open={showHelp}
+        onClose={() => setShowHelp(false)}
+        title="Adicionar CCPF ao dispositivo"
+        className={styles.installModal}
+      >
+        <div className={styles.installContent}>
+          <div className={styles.installBrand}>
+            <BrandIcon size={36} aria-hidden="true" />
+            <span>CCPF</span>
+          </div>
 
-            <div className={styles.dialogIcon}>CCPF</div>
-            <h2 id="install-ccpf-title">Adicionar CCPF ao dispositivo</h2>
+          <p className={styles.installDescription}>
+            Tenha acesso ao CCPF diretamente pela tela inicial do seu
+            dispositivo, com uma experiência de aplicativo.
+          </p>
+
+          <div className={styles.installSteps}>
+            <h3>Como instalar</h3>
 
             {isAppleMobile ? (
-              <p>
-                No Safari, toque em <strong>Compartilhar</strong>, selecione
-                <strong> Adicionar à Tela de Início</strong> e confirme em
-                <strong> Adicionar</strong>.
-              </p>
+              <ol>
+                <li>Abra o CCPF no navegador Safari.</li>
+                <li>Toque no botão Compartilhar.</li>
+                <li>
+                  Selecione Adicionar à Tela de Início e confirme em
+                  Adicionar.
+                </li>
+              </ol>
             ) : (
-              <p>
-                Abra o menu do navegador e escolha <strong>Instalar CCPF</strong>,
-                <strong> Instalar aplicativo</strong> ou
-                <strong> Criar atalho</strong>, conforme as opções disponíveis.
-              </p>
+              <ol>
+                <li>Abra o menu do navegador.</li>
+                <li>
+                  Escolha Instalar CCPF ou Instalar aplicativo, conforme a
+                  opção disponível.
+                </li>
+                <li>Confirme a instalação quando solicitado.</li>
+              </ol>
             )}
+          </div>
 
-            <button
-              type="button"
-              className={styles.confirmButton}
-              onClick={() => setShowHelp(false)}
-            >
-              Entendi
-            </button>
-          </section>
+          <p className={styles.installHint}>
+            As opções podem variar de acordo com o navegador e o dispositivo.
+          </p>
+
+          <Button
+            type="button"
+            variant="primary"
+            fullWidth
+            onClick={() => setShowHelp(false)}
+          >
+            Entendi
+          </Button>
         </div>
-      )}
+      </Modal>
     </>
   );
 }

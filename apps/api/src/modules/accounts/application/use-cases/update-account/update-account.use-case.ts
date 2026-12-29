@@ -1,5 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 
+import { AccountStatusConflictError } from '../../../domain/errors/account-status-conflict.error';
 import { AccountMemberRole } from '../../../domain/enums/account-member-role.enum';
 import { AccountMemberStatus } from '../../../domain/enums/account-member-status.enum';
 import { AccountType } from '../../../domain/enums/account-type.enum';
@@ -86,14 +91,26 @@ export class UpdateAccountUseCase {
       throw new NotFoundException('Account not found');
     }
 
-    // A entidade aplica as regras de domínio para alteração.
+    // Edições cadastrais só são permitidas enquanto a conta está ativa.
+    const expectedStatus = account.status;
     account.updateDetails(input.name, input.type);
 
-    // Persiste a alteração mantendo o Tenant explícito.
-    const updatedAccount = await this.accountRepository.update(
-      account,
-      input.tenantId,
-    );
+    // A persistência confirma que o status continua igual ao da leitura.
+    let updatedAccount: typeof account;
+    try {
+      updatedAccount = await this.accountRepository.update(
+        account,
+        input.tenantId,
+        expectedStatus,
+      );
+    } catch (error) {
+      if (error instanceof AccountStatusConflictError) {
+        throw new ConflictException(
+          'Account status changed. Refresh and try again.',
+        );
+      }
+      throw error;
+    }
 
     return {
       id: updatedAccount.id,

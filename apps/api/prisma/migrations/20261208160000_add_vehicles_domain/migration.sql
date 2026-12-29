@@ -133,3 +133,4 @@ ALTER TABLE "VehicleOperation" ADD CONSTRAINT "VehicleOperation_userId_fkey" FOR
 
 -- AddForeignKey
 ALTER TABLE "VehicleOperation" ADD CONSTRAINT "VehicleOperation_transactionId_tenantId_fkey" FOREIGN KEY ("transactionId", "tenantId") REFERENCES "Transaction"("id", "tenantId") ON DELETE RESTRICT ON UPDATE CASCADE;
+

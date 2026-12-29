@@ -238,9 +238,20 @@
   color: var(--accent-primary);
 }
 
+.inactive {
+  background: rgba(var(--warning-rgb), 0.12);
+  color: var(--warning);
+}
+
 .archived {
   background: rgba(var(--text-secondary-rgb), 0.1);
   color: var(--text-secondary);
+}
+
+.statusError {
+  margin: 0;
+  color: var(--text-error);
+  font-size: var(--font-sm);
 }
 
 .loading,

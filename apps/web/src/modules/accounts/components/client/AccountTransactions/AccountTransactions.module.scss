@@ -284,3 +284,165 @@
     }
   }
 }
+
+
+/* Indica que a linha abre os detalhes completos da movimentação. */
+.clickableRow {
+  cursor: pointer;
+
+  &:focus-visible > td {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: -2px;
+  }
+}
+
+
+/* Distribuição adaptável dos filtros das movimentações da conta. */
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  align-items: end;
+  gap: var(--spacing-md);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin-bottom: var(--spacing-xs);
+}
+
+.filterField {
+  display: grid;
+  gap: var(--spacing-xs);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+
+  input,
+  select {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+.clearButton {
+  justify-self: start;
+  max-width: 100%;
+}
+
+@media (max-width: 720px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .clearButton {
+    justify-self: stretch;
+    width: 100%;
+  }
+}
+
+/* Agrupamento dos filtros da conta por finalidade. */
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(190px, 0.8fr);
+  align-items: stretch;
+  gap: var(--spacing-md);
+  width: 100%;
+}
+
+.filterGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  min-width: 0;
+  padding: var(--spacing-md);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-lg);
+  background: var(--surface-secondary);
+}
+
+.filterGroupTitle {
+  margin: 0;
+  padding-bottom: var(--spacing-sm);
+  border-bottom: 1px solid var(--border-secondary);
+  color: var(--text-secondary);
+  font-size: var(--font-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.filterControls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: var(--spacing-md);
+  min-width: 0;
+}
+
+.filterField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-xs);
+}
+
+.filterField input,
+.filterField select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-height-md);
+  box-sizing: border-box;
+  padding: 0 var(--spacing-sm);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--font-sm);
+}
+
+.filterField input:focus-visible,
+.filterField select:focus-visible {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgb(var(--accent-primary-rgb) / 0.15);
+}
+
+.filterActionsGroup .filterControls {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.filterActionsGroup .clearButton {
+  width: 100%;
+}
+
+@media (max-width: 1050px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .movementGroup {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .movementGroup {
+    grid-column: auto;
+  }
+
+  .filterGroup {
+    padding: var(--spacing-md);
+  }
+
+  .filterControls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

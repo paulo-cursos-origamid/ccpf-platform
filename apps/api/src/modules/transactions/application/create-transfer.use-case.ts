@@ -54,6 +54,7 @@ export class CreateTransferUseCase {
             id: { in: accountIds },
             tenantId: input.tenantId,
             archivedAt: null,
+          status: 'ACTIVE',
           },
         });
 
@@ -159,6 +160,7 @@ export class CreateTransferUseCase {
             id: fromAccount.id,
             tenantId: input.tenantId,
             archivedAt: null,
+          status: 'ACTIVE',
           },
           data: { balance: { decrement: amount } },
         });
@@ -174,6 +176,7 @@ export class CreateTransferUseCase {
             id: toAccount.id,
             tenantId: input.tenantId,
             archivedAt: null,
+          status: 'ACTIVE',
           },
           data: { balance: { increment: amount } },
         });

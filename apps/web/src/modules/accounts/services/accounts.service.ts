@@ -45,6 +45,14 @@ class AccountsService {
   update(id: string, data: UpdateAccountInput) {
     return api.patch<Account>(`/accounts/${id}`, data);
   }
+  activate(id: string) {
+    return api.post<Account>(`/accounts/${id}/activate`, {});
+  }
+
+  deactivate(id: string) {
+    return api.post<Account>(`/accounts/${id}/deactivate`, {});
+  }
+
   listMembers(accountId: string) {
     return api.get<AccountMember[]>(`/accounts/${accountId}/members`);
   }

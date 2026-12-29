@@ -1,0 +1,1 @@
+ALTER TYPE "CreditCardStatus" ADD VALUE 'INACTIVE';

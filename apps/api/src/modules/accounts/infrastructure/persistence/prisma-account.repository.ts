@@ -10,6 +10,7 @@ import { PrismaService } from '../../../../infrastructure/database/prisma.servic
 import { AccountEntity } from '../../domain/entities/account.entity';
 import { AccountStatus } from '../../domain/enums/account-status.enum';
 import { AccountType } from '../../domain/enums/account-type.enum';
+import { AccountStatusConflictError } from '../../domain/errors/account-status-conflict.error';
 import { AccountRepository } from '../../domain/repositories/account.repository';
 
 /**
@@ -74,11 +75,14 @@ export class PrismaAccountRepository implements AccountRepository {
   async update(
     account: AccountEntity,
     tenantId: string,
+    expectedStatus: AccountStatus,
   ): Promise<AccountEntity> {
+    // A escrita só ocorre se o status não tiver mudado desde a leitura.
     const updatedAccount = await this.prisma.account.updateMany({
       where: {
         id: account.id,
         tenantId,
+        status: expectedStatus as PrismaAccountStatus,
       },
       data: {
         name: account.name,
@@ -90,7 +94,7 @@ export class PrismaAccountRepository implements AccountRepository {
     });
 
     if (updatedAccount.count === 0) {
-      throw new Error('Account not found in the specified Tenant');
+      throw new AccountStatusConflictError();
     }
 
     const persistedAccount = await this.prisma.account.findUnique({

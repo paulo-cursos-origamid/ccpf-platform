@@ -1,1 +1,63 @@
-/* Estilos locais de loading, componente reutilizável da interface web. */
+/**
+ * Estilos da tela global de carregamento.
+ * Os desenhos e movimentos das moedas pertencem ao AnimatedCoins.
+ */
+
+.loading {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--surface-primary, #f8fafc);
+  color: var(--text-primary, #172033);
+  font-family: inherit;
+}
+
+.content {
+  display: flex;
+  width: min(340px, calc(100% - 40px));
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: appear 0.5s ease both;
+
+  h1 {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: 3px;
+  }
+}
+
+.coinStage {
+  display: grid;
+  width: 100%;
+  place-items: center;
+  margin-bottom: 12px;
+}
+
+.description {
+  margin: 9px 0 0;
+  color: var(--text-secondary, #64748b);
+  font-size: 13px;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content {
+    animation: none;
+  }
+}

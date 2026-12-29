@@ -1,6 +1,17 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { LedgerEntryType, LedgerReferenceType, Prisma } from '@prisma/client';
 import { ReverseTransactionUseCase } from './reverse-transaction.use-case';
+import { PrismaService } from '../../../infrastructure/database/prisma.service';
+
+// O mock expõe somente os delegates utilizados pelo caso de uso.
+// Cada método é um mock assíncrono para preservar a API do Jest sem usar any.
+type MockMethod = jest.Mock<Promise<unknown>, [args?: unknown]>;
+type TransactionMock = Record<string, Record<string, MockMethod>>;
+
+function resolvedMock(value: unknown): MockMethod {
+  const mock: MockMethod = jest.fn<Promise<unknown>, [args?: unknown]>();
+  return mock.mockResolvedValue(value);
+}
 
 // Cenários de teste para ReverseTransactionUseCase; cobre comportamentos e exceções relevantes da unidade.
 describe('ReverseTransactionUseCase', () => {
@@ -21,51 +32,64 @@ describe('ReverseTransactionUseCase', () => {
     reversedAt: null,
   };
 
-  let tx: any;
-  let prisma: any;
+  let tx: TransactionMock;
+  let prisma: {
+    $transaction: jest.Mock<
+      Promise<unknown>,
+      [(client: TransactionMock) => Promise<unknown>]
+    >;
+  };
   let useCase: ReverseTransactionUseCase;
 
   beforeEach(() => {
     tx = {
       transaction: {
-        findFirst: jest.fn().mockResolvedValue(transaction),
-        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+        findFirst: resolvedMock(transaction),
+        updateMany: resolvedMock({ count: 1 }),
       },
       ledgerEntry: {
-        findFirst: jest.fn().mockResolvedValue(original),
-        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
-        create: jest.fn().mockResolvedValue({ id: 'reversal-1' }),
+        findMany: resolvedMock([original]),
+        updateMany: resolvedMock({ count: 1 }),
+        create: resolvedMock({ id: 'reversal-1' }),
       },
       recurringBillOccurrence: {
-        findFirst: jest.fn().mockResolvedValue(null),
-        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+        findFirst: resolvedMock(null),
+        updateMany: resolvedMock({ count: 1 }),
       },
       financialObligation: {
-        findFirst: jest.fn().mockResolvedValue(null),
-        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+        findFirst: resolvedMock(null),
+        updateMany: resolvedMock({ count: 1 }),
       },
       financialObligationSettlement: {
-        findFirst: jest.fn().mockResolvedValue(null),
-        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
-        findMany: jest.fn().mockResolvedValue([]),
+        findFirst: resolvedMock(null),
+        updateMany: resolvedMock({ count: 1 }),
+        findMany: resolvedMock([]),
       },
       vehicleOperation: {
-        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+        updateMany: resolvedMock({ count: 1 }),
       },
       installment: {
-        findFirst: jest.fn().mockResolvedValue(null),
-        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+        findFirst: resolvedMock(null),
+        updateMany: resolvedMock({ count: 1 }),
       },
       accountMember: {
-        findFirst: jest.fn().mockResolvedValue({ accountId: 'account-1' }),
+        findFirst: resolvedMock({ accountId: 'account-1' }),
       },
       account: {
-        findFirst: jest.fn().mockResolvedValue({ id: 'account-1' }),
-        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+        findFirst: resolvedMock({ id: 'account-1' }),
+        updateMany: resolvedMock({ count: 1 }),
       },
+    } satisfies TransactionMock;
+
+    prisma = {
+      $transaction: jest.fn(
+        (callback: (client: TransactionMock) => Promise<unknown>) =>
+          callback(tx),
+      ),
     };
-    prisma = { $transaction: jest.fn((callback) => callback(tx)) };
-    useCase = new ReverseTransactionUseCase(prisma);
+
+    // O mock parcial representa o PrismaService apenas neste teste unitário.
+    useCase = new ReverseTransactionUseCase(prisma as unknown as PrismaService);
   });
 
   it('estorna receita, cria lançamento DEBIT e reduz o saldo', async () => {
@@ -75,8 +99,10 @@ describe('ReverseTransactionUseCase', () => {
     expect(tx.transaction.findFirst).toHaveBeenCalledWith({
       where: { id: input.id, tenantId: input.tenantId, deletedAt: null },
     });
-    expect(tx.ledgerEntry.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({
+    const createCall = tx.ledgerEntry.create.mock.calls[0]?.[0];
+
+    expect(createCall).toMatchObject({
+      data: {
         tenantId: input.tenantId,
         accountId: original.accountId,
         type: LedgerEntryType.DEBIT,
@@ -84,7 +110,7 @@ describe('ReverseTransactionUseCase', () => {
         referenceId: original.id,
         referenceType: LedgerReferenceType.REVERSAL,
         reversalOfId: original.id,
-      }),
+      },
     });
     expect(tx.account.updateMany).toHaveBeenCalledWith({
       where: { id: 'account-1', tenantId: input.tenantId },
@@ -92,7 +118,7 @@ describe('ReverseTransactionUseCase', () => {
     });
     expect(tx.transaction.updateMany).toHaveBeenCalledWith({
       where: { id: transaction.id, tenantId: input.tenantId, deletedAt: null },
-      data: { deletedAt: expect.any(Date) },
+      data: { deletedAt: expect.any(Date) as Date },
     });
   });
 
@@ -104,22 +130,23 @@ describe('ReverseTransactionUseCase', () => {
   });
 
   it('rejeita lançamento original ausente ou inconsistente', async () => {
-    tx.ledgerEntry.findFirst.mockResolvedValue(null);
+    tx.ledgerEntry.findMany.mockResolvedValue([]);
     await expect(useCase.execute(input)).rejects.toThrow(ConflictException);
 
-    tx.ledgerEntry.findFirst.mockResolvedValue({
-      ...original,
-      accountId: 'account-other',
-    });
+    tx.ledgerEntry.findMany.mockResolvedValue([
+      {
+        ...original,
+        amount: new Prisma.Decimal('100.00'),
+      },
+    ]);
     await expect(useCase.execute(input)).rejects.toThrow(ConflictException);
     expect(tx.ledgerEntry.create).not.toHaveBeenCalled();
   });
 
   it('rejeita transação já estornada', async () => {
-    tx.ledgerEntry.findFirst.mockResolvedValue({
-      ...original,
-      reversedAt: new Date(),
-    });
+    tx.ledgerEntry.findMany.mockResolvedValue([
+      { ...original, reversedAt: new Date() },
+    ]);
     await expect(useCase.execute(input)).rejects.toThrow(ConflictException);
     expect(tx.ledgerEntry.create).not.toHaveBeenCalled();
   });
@@ -220,7 +247,7 @@ describe('ReverseTransactionUseCase', () => {
         transactionId: transaction.id,
         reversedAt: null,
       },
-      data: { reversedAt: expect.any(Date) },
+      data: { reversedAt: expect.any(Date) as Date },
     });
 
     expect(tx.financialObligation.updateMany).toHaveBeenCalledWith({
@@ -287,7 +314,7 @@ describe('ReverseTransactionUseCase', () => {
         tenantId: input.tenantId,
         reversedAt: null,
       },
-      data: { reversedAt: expect.any(Date) },
+      data: { reversedAt: expect.any(Date) as Date },
     });
     expect(tx.financialObligationSettlement.findMany).toHaveBeenCalledWith({
       where: {
@@ -388,9 +415,7 @@ describe('ReverseTransactionUseCase', () => {
 
     tx.installment.updateMany.mockResolvedValue({ count: 0 });
 
-    await expect(useCase.execute(input)).rejects.toThrow(
-      ConflictException,
-    );
+    await expect(useCase.execute(input)).rejects.toThrow(ConflictException);
 
     expect(tx.installment.updateMany).toHaveBeenCalledTimes(1);
   });
@@ -406,9 +431,7 @@ describe('ReverseTransactionUseCase', () => {
       count: 0,
     });
 
-    await expect(useCase.execute(input)).rejects.toThrow(
-      ConflictException,
-    );
+    await expect(useCase.execute(input)).rejects.toThrow(ConflictException);
 
     expect(tx.recurringBillOccurrence.updateMany).toHaveBeenCalledTimes(1);
   });

@@ -42,6 +42,8 @@ import { ListAvailableAccountUsersUseCase } from '../../application/use-cases/li
 import { UnblockAccountMemberUseCase } from '../../application/use-cases/unblock-account-member/unblock-account-member.use-case';
 import { UpdateAccountMemberRoleUseCase } from '../../application/use-cases/update-account-member-role/update-account-member-role.use-case';
 import { UpdateAccountUseCase } from '../../application/use-cases/update-account/update-account.use-case';
+import { ActivateAccountUseCase } from '../../application/use-cases/activate-account/activate-account.use-case';
+import { DeactivateAccountUseCase } from '../../application/use-cases/deactivate-account/deactivate-account.use-case';
 
 import { AddAccountMemberDto } from '../dto/add-account-member.dto';
 import { CreateAccountDto } from '../dto/create-account.dto';
@@ -75,6 +77,8 @@ export class AccountsController {
     private readonly listAccountsUseCase: ListAccountsUseCase,
     private readonly getAccountUseCase: GetAccountUseCase,
     private readonly updateAccountUseCase: UpdateAccountUseCase,
+    private readonly activateAccountUseCase: ActivateAccountUseCase,
+    private readonly deactivateAccountUseCase: DeactivateAccountUseCase,
     private readonly addAccountMemberUseCase: AddAccountMemberUseCase,
     private readonly listAccountMembersUseCase: ListAccountMembersUseCase,
     private readonly listAvailableAccountUsersUseCase: ListAvailableAccountUsersUseCase,
@@ -139,7 +143,7 @@ export class AccountsController {
           },
           status: {
             type: 'string',
-            enum: ['ACTIVE', 'ARCHIVED'],
+            enum: ['ACTIVE', 'INACTIVE', 'ARCHIVED'],
             example: 'ACTIVE',
           },
           archivedAt: {
@@ -299,6 +303,88 @@ export class AccountsController {
       accountId,
       name: dto.name,
       type: dto.type,
+    });
+  }
+
+  /**
+   * Inativa temporariamente uma conta, preservando seu histórico financeiro.
+   */
+  @Post(':id/deactivate')
+  @ApiOperation({
+    summary: 'Inativar conta',
+    description:
+      'Inativa temporariamente a conta. Somente OWNER e MANAGER com vínculo ativo podem executar a operação.',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'Identificador da conta.',
+    example: 'account-uuid',
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Conta inativada com sucesso.',
+    schema: {
+      example: {
+        id: 'account-uuid',
+        name: 'Conta Principal',
+        status: 'INACTIVE',
+        balance: 1250.5,
+      },
+    },
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Conta não encontrada ou usuário sem permissão.',
+  })
+  async deactivate(
+    @CurrentTenant() tenant: TenantContext,
+    @Param('id') accountId: string,
+  ) {
+    return this.deactivateAccountUseCase.execute({
+      userId: tenant.userId,
+      tenantId: tenant.tenantId,
+      accountId,
+    });
+  }
+
+  /**
+   * Reativa uma conta temporariamente inativa.
+   */
+  @Post(':id/activate')
+  @ApiOperation({
+    summary: 'Ativar conta',
+    description:
+      'Reativa uma conta temporariamente inativa. Contas arquivadas não podem ser reativadas.',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'Identificador da conta.',
+    example: 'account-uuid',
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Conta ativada com sucesso.',
+    schema: {
+      example: {
+        id: 'account-uuid',
+        name: 'Conta Principal',
+        status: 'ACTIVE',
+        balance: 1250.5,
+      },
+    },
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Conta não encontrada ou usuário sem permissão.',
+  })
+  async activate(
+    @CurrentTenant() tenant: TenantContext,
+    @Param('id') accountId: string,
+  ) {
+    return this.activateAccountUseCase.execute({
+      userId: tenant.userId,
+      tenantId: tenant.tenantId,
+      accountId,
     });
   }
 

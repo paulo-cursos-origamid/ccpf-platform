@@ -304,3 +304,439 @@
     }
   }
 }
+
+/* Pagamentos compostos e paginação do histórico */
+.dateField {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  color: var(--text-secondary);
+  font-size: var(--font-sm);
+  white-space: nowrap;
+
+  input {
+    min-height: var(--control-height-md);
+    padding: 0 var(--spacing-sm);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-md);
+    background: var(--surface-secondary);
+    color: var(--text-primary);
+    font: inherit;
+  }
+}
+
+.paymentList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  min-width: 150px;
+}
+
+.paymentItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  white-space: normal;
+
+  strong {
+    color: var(--text-primary);
+    font-size: var(--font-sm);
+    font-weight: var(--font-weight-medium);
+  }
+
+  small {
+    color: var(--text-secondary);
+    font-size: var(--font-xs);
+  }
+}
+
+.paymentCategory {
+  padding-top: var(--spacing-xs);
+  border-top: 1px solid var(--border-secondary);
+  color: var(--text-secondary);
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+}
+
+.paginationInfo,
+.pageIndicator {
+  color: var(--text-secondary);
+  font-size: var(--font-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.paginationActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.pageSize {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  color: var(--text-secondary);
+  font-size: var(--font-sm);
+
+  select {
+    min-height: var(--control-height-md);
+    padding: 0 var(--spacing-sm);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-md);
+    background: var(--surface-secondary);
+    color: var(--text-primary);
+    font: inherit;
+  }
+}
+
+.paginationButton {
+  min-height: var(--control-height-md);
+  padding: 0 var(--spacing-md);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--font-sm);
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &:not(:disabled):hover {
+    border-color: var(--accent-primary);
+  }
+}
+
+@media (max-width: 720px) {
+  .dateField {
+    width: 100%;
+    justify-content: space-between;
+
+    input {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  .pagination {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .paginationActions {
+    justify-content: space-between;
+  }
+}
+
+/* Ajuste de espaçamento dos filtros do histórico */
+.filters {
+  display: grid;
+  grid-template-columns:
+    minmax(220px, 1.3fr)
+    minmax(165px, 1fr)
+    minmax(165px, 1fr)
+    minmax(150px, 0.9fr)
+    minmax(150px, 0.9fr);
+  align-items: end;
+  gap: var(--spacing-md);
+
+  > input[type="search"],
+  > select {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+}
+
+.dateField {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-xs);
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+
+  input {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    flex: none;
+  }
+}
+
+.paymentList {
+  gap: var(--spacing-sm);
+  padding-block: var(--spacing-xs);
+}
+
+.pagination {
+  margin-top: var(--spacing-xs);
+  gap: var(--spacing-lg);
+}
+
+.paginationActions {
+  gap: var(--spacing-md);
+}
+
+@media (max-width: 1050px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    > input[type="search"] {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+@media (max-width: 720px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+
+    > input[type="search"] {
+      grid-column: auto;
+    }
+  }
+
+  .paginationActions {
+    gap: var(--spacing-sm);
+  }
+}
+
+/* Identidade visual semântica dos ícones financeiros */
+.operationIcon,
+.summaryIcon {
+  border: 1px solid transparent;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 3px 10px rgb(0 0 0 / 0.12);
+}
+
+.operationIcon {
+  width: 40px;
+  height: 40px;
+  flex-basis: 40px;
+  border-radius: 12px;
+  font-size: 1.3rem;
+}
+
+.operationIconIncome,
+.incomeIcon {
+  background: rgb(16 185 129 / 0.16);
+  border-color: rgb(52 211 153 / 0.28);
+  color: #34d399;
+}
+
+.operationIconExpense,
+.expenseIcon {
+  background: rgb(239 68 68 / 0.16);
+  border-color: rgb(248 113 113 / 0.28);
+  color: #f87171;
+}
+
+.operationIconTransfer,
+.resultIcon {
+  background: rgb(59 130 246 / 0.17);
+  border-color: rgb(96 165 250 / 0.30);
+  color: #60a5fa;
+}
+
+.operationIconReversed {
+  background: rgb(245 158 11 / 0.17);
+  border-color: rgb(251 191 36 / 0.30);
+  color: #fbbf24;
+}
+
+.summaryIcon {
+  border-radius: 12px;
+}
+
+
+/* Indica que a linha abre os detalhes completos da movimentação. */
+.clickableRow {
+  cursor: pointer;
+
+  &:focus-visible > td {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: -2px;
+  }
+}
+
+
+/* Layout responsivo definitivo dos filtros do histórico financeiro. */
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  align-items: end;
+  gap: var(--spacing-md);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+
+  > input[type="search"],
+  > select {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  > input[type="search"] {
+    grid-column: span 2;
+  }
+}
+
+.dateField {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-xs);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+
+  input {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 720px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+
+    > input[type="search"] {
+      grid-column: auto;
+    }
+  }
+}
+
+/* Organização dos filtros por finalidade. */
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--spacing-md);
+  width: 100%;
+}
+
+.filterGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  min-width: 0;
+  padding: var(--spacing-md);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-lg);
+  background: var(--surface-secondary);
+}
+
+.filterGroupTitle {
+  margin: 0;
+  padding-bottom: var(--spacing-sm);
+  border-bottom: 1px solid var(--border-secondary);
+  color: var(--text-secondary);
+  font-size: var(--font-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.filterControls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: var(--spacing-md);
+  min-width: 0;
+}
+
+.movementGroup .filterControls {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.movementGroup .filterField:first-child {
+  grid-column: 1 / -1;
+}
+
+.filterField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-xs);
+}
+
+.filterField input,
+.filterField select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-height-md);
+  box-sizing: border-box;
+  padding: 0 var(--spacing-sm);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--font-sm);
+}
+
+.filterField input:focus-visible,
+.filterField select:focus-visible {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgb(var(--accent-primary-rgb) / 0.15);
+}
+
+.filterGroup .dateField {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .movementGroup {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .movementGroup {
+    grid-column: auto;
+  }
+
+  .filterGroup {
+    padding: var(--spacing-md);
+  }
+
+  .filterControls,
+  .movementGroup .filterControls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .movementGroup .filterField:first-child {
+    grid-column: auto;
+  }
+}

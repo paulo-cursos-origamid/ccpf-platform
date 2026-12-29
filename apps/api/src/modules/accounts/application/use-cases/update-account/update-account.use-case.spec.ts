@@ -1,10 +1,12 @@
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 
 import { AccountEntity } from '../../../domain/entities/account.entity';
 import { AccountMemberEntity } from '../../../domain/entities/account-member.entity';
 import { AccountMemberRole } from '../../../domain/enums/account-member-role.enum';
 import { AccountMemberStatus } from '../../../domain/enums/account-member-status.enum';
 import { AccountType } from '../../../domain/enums/account-type.enum';
+import { AccountStatus } from '../../../domain/enums/account-status.enum';
+import { AccountStatusConflictError } from '../../../domain/errors/account-status-conflict.error';
 import { AccountMemberRepository } from '../../../domain/repositories/account-member.repository';
 import { AccountRepository } from '../../../domain/repositories/account.repository';
 import { UpdateAccountUseCase } from './update-account.use-case';
@@ -95,5 +97,53 @@ describe('UpdateAccountUseCase — isolamento e autorização', () => {
       input.tenantId,
     );
     expect(accountRepository.update).not.toHaveBeenCalled();
+  });
+
+  it('atualiza a conta usando o status ACTIVE esperado', async () => {
+    const account = new AccountEntity({
+      id: input.accountId,
+      name: 'Conta principal',
+      type: AccountType.CHECKING,
+      currency: 'BRL',
+      initialBalance: 1000,
+      balance: 1250,
+    });
+
+    accountMemberRepository.findByAccountIdAndUserId.mockResolvedValue(
+      member(AccountMemberRole.OWNER, AccountMemberStatus.ACTIVE),
+    );
+    accountRepository.findById.mockResolvedValue(account);
+    accountRepository.update.mockImplementation(async (updated) => updated);
+
+    await useCase.execute(input);
+
+    expect(accountRepository.update).toHaveBeenCalledWith(
+      account,
+      input.tenantId,
+      AccountStatus.ACTIVE,
+    );
+  });
+
+  it('retorna conflito quando o status muda durante a edição', async () => {
+    const account = new AccountEntity({
+      id: input.accountId,
+      name: 'Conta principal',
+      type: AccountType.CHECKING,
+      currency: 'BRL',
+      initialBalance: 1000,
+      balance: 1250,
+    });
+
+    accountMemberRepository.findByAccountIdAndUserId.mockResolvedValue(
+      member(AccountMemberRole.OWNER, AccountMemberStatus.ACTIVE),
+    );
+    accountRepository.findById.mockResolvedValue(account);
+    accountRepository.update.mockRejectedValue(
+      new AccountStatusConflictError(),
+    );
+
+    await expect(useCase.execute(input)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
   });
 });

@@ -30,11 +30,29 @@ describe('GetTransactionUseCase', () => {
             some: { userId: 'user-1', status: 'ACTIVE' },
           },
         },
+        payments: {
+          every: {
+            account: {
+              accountMembers: {
+                some: { userId: 'user-1', status: 'ACTIVE' },
+              },
+            },
+          },
+        },
       },
       include: {
         account: true,
         category: true,
         subCategory: true,
+        payments: {
+          include: {
+            account: true,
+          },
+        },
+        installments: true,
+        recurringBillOccurrences: true,
+        financialObligation: true,
+        vehicleOperation: true,
       },
     });
   });

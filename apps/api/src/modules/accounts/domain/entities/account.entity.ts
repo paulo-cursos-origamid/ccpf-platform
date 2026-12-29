@@ -110,7 +110,31 @@ export class AccountEntity {
     this.touch();
   }
 
-  /** Arquiva a ocorrência sem excluir seu histórico. */
+  /**
+   * Inativa temporariamente a conta sem alterar saldo, lançamentos ou obrigações.
+   * Enquanto estiver inativa, novas movimentações e edições cadastrais são bloqueadas.
+   */
+  deactivate(): void {
+    this.ensureActive();
+
+    this._status = AccountStatus.INACTIVE;
+    this.touch();
+  }
+
+  /**
+   * Reativa somente contas temporariamente inativas.
+   * Uma conta arquivada permanece definitiva e não pode voltar a operar.
+   */
+  activate(): void {
+    if (this._status !== AccountStatus.INACTIVE) {
+      throw new Error('Only inactive accounts can be activated');
+    }
+
+    this._status = AccountStatus.ACTIVE;
+    this.touch();
+  }
+
+  /** Arquiva a conta sem excluir seu histórico, inclusive quando estiver inativa. */
   archive(): void {
     if (this._status === AccountStatus.ARCHIVED) {
       throw new Error('Account is already archived');
@@ -124,7 +148,7 @@ export class AccountEntity {
 
   private ensureActive(): void {
     if (this._status !== AccountStatus.ACTIVE) {
-      throw new Error('Archived account cannot be modified');
+      throw new Error('Only active accounts can be modified');
     }
   }
 

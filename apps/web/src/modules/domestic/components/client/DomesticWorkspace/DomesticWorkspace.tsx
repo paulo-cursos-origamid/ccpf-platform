@@ -1,5 +1,6 @@
 "use client";
 import { FormGrid, FormActions, FormSection } from "@/components/ui/forms";
+import Link from "next/link";
 
 /**
  * Workspace do domínio Doméstico.
@@ -160,8 +161,6 @@ export function DomesticWorkspace() {
   );
 
   const refreshRecurringBills = useCallback(async () => {
-    setRecurringLoading(true);
-
     try {
       const result = await recurringBillsService.list("DOMESTIC");
       setRecurringBills(result.filter((bill) => bill.isActive));
@@ -173,8 +172,33 @@ export function DomesticWorkspace() {
   }, []);
 
   useEffect(() => {
-    void refreshRecurringBills();
-  }, [refreshRecurringBills]);
+    let active = true;
+
+    // A carga inicial atualiza o estado somente após a resposta assíncrona.
+    async function loadInitialRecurringBills() {
+      try {
+        const result = await recurringBillsService.list("DOMESTIC");
+
+        if (active) {
+          setRecurringBills(result.filter((bill) => bill.isActive));
+        }
+      } catch {
+        if (active) {
+          setRecurringBills([]);
+        }
+      } finally {
+        if (active) {
+          setRecurringLoading(false);
+        }
+      }
+    }
+
+    void loadInitialRecurringBills();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Os cadastros do modal compartilhado disparam estes eventos após salvar.
   useEffect(() => {
@@ -430,8 +454,6 @@ export function DomesticWorkspace() {
     setObligationModalOpen(false);
     setObligationError("");
   }
-
-  const loading = transactionsLoading || obligationsLoading;
 
   return (
     <main className={styles.workspace}>
@@ -797,12 +819,32 @@ export function DomesticWorkspace() {
           <section className={styles.panel}>
             <div className={styles.panelHeader}>
               <div>
+                <h2>Gestão financeira doméstica</h2>
+                <p>Acesse os cadastros e compromissos compartilhados do Espaço.</p>
+              </div>
+            </div>
+            <div className={styles.panelActions}>
+              <Link href="/dashboard/accounts" className={styles.textAction}>
+                Gerenciar contas <ArrowRight size={15} />
+              </Link>
+              <Link
+                href="/dashboard/accounts-payable-receivable"
+                className={styles.textAction}
+              >
+                Gerenciar compromissos <ArrowRight size={15} />
+              </Link>
+            </div>
+          </section>
+
+          <section className={styles.panel}>
+            <div className={styles.panelHeader}>
+              <div>
                 <h2>Contas financeiras</h2>
                 <p>Contas disponíveis para registrar e pagar despesas domésticas</p>
               </div>
-              <a href="/dashboard/accounts" className={styles.textAction}>
+              <Link href="/dashboard/accounts" className={styles.textAction}>
                 Gerenciar contas <ArrowRight size={15} />
-              </a>
+              </Link>
             </div>
 
             {accounts.length === 0 ? (
@@ -940,9 +982,20 @@ export function DomesticWorkspace() {
                 <h2>Compromissos financeiros</h2>
                 <p>Obrigações domésticas e respectivos estados</p>
               </div>
-              <span className={styles.countBadge}>
-                {obligations.length} registros
-              </span>
+
+              <div className={styles.panelActions}>
+                <span className={styles.countBadge}>
+                  {obligations.length} registros
+                </span>
+
+                <Link
+                  href="/dashboard/accounts-payable-receivable"
+                  className={styles.textAction}
+                >
+                  Gerenciar compromissos
+                  <ArrowRight size={15} />
+                </Link>
+              </div>
             </div>
 
             {obligationsLoading ? (

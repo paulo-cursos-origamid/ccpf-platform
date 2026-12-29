@@ -10,6 +10,7 @@ import { TenantSelector } from "@/modules/tenant";
 
 import { BrandIcon } from "@/components/shared/BrandIcon";
 import styles from "./Header.module.scss";
+import { InstallAppButton } from "@/components/ui/layout/InstallAppButton/InstallAppButton";
 
 interface HeaderProps {
   onMenuClick: () => void;
@@ -54,6 +55,7 @@ export function Header({ onMenuClick, isMenuOpen }: HeaderProps) {
       <div className={styles.right}>
         <ThemeSwitch />
         <NotificationBell />
+        <InstallAppButton />
 
         <div className={styles.user}>
           <button

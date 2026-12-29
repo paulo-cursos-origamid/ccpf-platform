@@ -4,10 +4,14 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { Plus, Users } from "@/components/icons";
+import { Button } from "@/components/ui/forms";
 
 import { CreateAccountModal } from "@/modules/accounts/components/client/CreateAccountModal";
 import { AccountTransactions } from "@/modules/accounts/components/client/AccountTransactions";
-import { useAccounts } from "@/modules/accounts/hooks";
+import {
+  useAccounts,
+  useChangeAccountStatus,
+} from "@/modules/accounts/hooks";
 import {
   AccountStatus,
   AccountType,
@@ -27,6 +31,7 @@ const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
 
 const ACCOUNT_STATUS_LABELS: Record<AccountStatus, string> = {
   ACTIVE: "Ativa",
+  INACTIVE: "Inativa",
   ARCHIVED: "Arquivada",
 };
 
@@ -41,6 +46,30 @@ export function ListAccounts() {
   const [createModalOpen, setCreateModalOpen] = useState(false);
 
   const { accounts, loading, error, loadAccounts } = useAccounts();
+  const {
+    changeStatus,
+    loadingAccountId,
+    error: statusError,
+  } = useChangeAccountStatus();
+
+  async function handleStatusChange(account: Account) {
+    const activate = account.status === AccountStatus.INACTIVE;
+    const action = activate ? "ativar" : "inativar";
+
+    const confirmed = window.confirm(
+      `Deseja ${action} a conta ${account.name}?`,
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    const updated = await changeStatus(account.id, activate);
+
+    if (updated) {
+      await loadAccounts();
+    }
+  }
 
   function handleCreated() {
     void loadAccounts();
@@ -139,7 +168,9 @@ export function ListAccounts() {
                         className={
                           account.status === AccountStatus.ACTIVE
                             ? styles.active
-                            : styles.archived
+                            : account.status === AccountStatus.INACTIVE
+                              ? styles.inactive
+                              : styles.archived
                         }
                       >
                         {ACCOUNT_STATUS_LABELS[account.status] ??
@@ -151,6 +182,29 @@ export function ListAccounts() {
                       {(account.role === "OWNER" ||
                         account.role === "MANAGER") && (
                         <div className={styles.actions}>
+                          {account.status !== AccountStatus.ARCHIVED && (
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              loading={loadingAccountId === account.id}
+                              onClick={() => void handleStatusChange(account)}
+                              aria-label={
+                                account.status === AccountStatus.ACTIVE
+                                  ? `Inativar conta ${account.name}`
+                                  : `Ativar conta ${account.name}`
+                              }
+                              title={
+                                account.status === AccountStatus.ACTIVE
+                                  ? "Inativar conta"
+                                  : "Ativar conta"
+                              }
+                            >
+                              {account.status === AccountStatus.ACTIVE
+                                ? "Inativar"
+                                : "Ativar"}
+                            </Button>
+                          )}
+
                           <Link
                             href={`/dashboard/accounts/${account.id}`}
                             className={styles.actionButton}
@@ -167,6 +221,12 @@ export function ListAccounts() {
               </tbody>
             </table>
           </div>
+        )}
+
+        {statusError && (
+          <p className={styles.statusError}>
+            Não foi possível alterar o status da conta. Atualize a página e tente novamente.
+          </p>
         )}
       </section>
 
