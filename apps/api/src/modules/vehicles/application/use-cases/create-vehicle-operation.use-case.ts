@@ -202,9 +202,7 @@ export class CreateVehicleOperationUseCase {
       }
     }
 
-    const accountPaymentAmount = hasSplitPayment
-      ? splitAccountAmount!
-      : amount;
+    const accountPaymentAmount = hasSplitPayment ? splitAccountAmount! : amount;
     const creditCardPaymentAmount = hasSplitPayment
       ? splitCreditCardAmount!
       : amount;
@@ -243,6 +241,17 @@ export class CreateVehicleOperationUseCase {
 
     if (dto.type === 'EXPENSE' && !dto.expenseCategory) {
       throw new BadRequestException('Informe a categoria da despesa.');
+    }
+
+    // O vínculo preventivo é permitido exclusivamente em operações de manutenção.
+    // Essa validação antecede a transação porque não depende de leitura ou escrita no banco.
+    if (
+      dto.maintenancePlanId &&
+      dto.type !== VehicleOperationType.MAINTENANCE
+    ) {
+      throw new BadRequestException(
+        'Um planejamento preventivo só pode ser vinculado a uma manutenção.',
+      );
     }
 
     return runSerializableTransaction(
@@ -300,6 +309,24 @@ export class CreateVehicleOperationUseCase {
           if (!compatibleFuelTypes[vehicle.fuelType].includes(dto.fuelType)) {
             throw new BadRequestException(
               'O combustível informado não é compatível com o tipo de combustível do veículo.',
+            );
+          }
+        }
+
+        if (dto.maintenancePlanId) {
+          const plan = await tx.vehicleMaintenancePlan.findFirst({
+            where: {
+              id: dto.maintenancePlanId,
+              tenantId,
+              vehicleId: vehicle.id,
+              active: true,
+            },
+            select: { id: true },
+          });
+
+          if (!plan) {
+            throw new NotFoundException(
+              'Planejamento não encontrado, inativo ou pertencente a outro veículo.',
             );
           }
         }
@@ -434,6 +461,7 @@ export class CreateVehicleOperationUseCase {
             tenantId,
             userId,
             vehicleId: vehicle.id,
+            maintenancePlanId: dto.maintenancePlanId ?? null,
             type: dto.type,
             fuelType:
               dto.type === VehicleOperationType.FUELING ? dto.fuelType! : null,
@@ -494,8 +522,7 @@ export class CreateVehicleOperationUseCase {
                     laborWarrantyUntil: item.laborWarrantyUntil
                       ? new Date(item.laborWarrantyUntil)
                       : null,
-                    laborWarrantyUntilOdometer:
-                      item.laborWarrantyUntilOdometer,
+                    laborWarrantyUntilOdometer: item.laborWarrantyUntilOdometer,
                     laborWarrantyTerms: item.laborWarrantyTerms,
                     parts: item.parts?.length
                       ? {
@@ -512,8 +539,7 @@ export class CreateVehicleOperationUseCase {
                             warrantyUntil: part.warrantyUntil
                               ? new Date(part.warrantyUntil)
                               : null,
-                            warrantyUntilOdometer:
-                              part.warrantyUntilOdometer,
+                            warrantyUntilOdometer: part.warrantyUntilOdometer,
                             warrantyTerms: part.warrantyTerms,
                             notes: part.notes,
                           })),
@@ -525,15 +551,30 @@ export class CreateVehicleOperationUseCase {
           },
         });
 
+        // O plano só avança quando a manutenção foi efetivamente concluída.
+        // Operações agendadas ou em andamento permanecem vinculadas, mas não reiniciam os intervalos.
+        if (
+          dto.maintenancePlanId &&
+          operation.status === VehicleOperationStatus.COMPLETED
+        ) {
+          await tx.vehicleMaintenancePlan.updateMany({
+            where: {
+              id: dto.maintenancePlanId,
+              tenantId,
+              vehicleId: vehicle.id,
+              active: true,
+            },
+            data: {
+              lastPerformedAt: new Date(dto.date),
+              lastPerformedOdometer: dto.odometer ?? vehicle.currentOdometer,
+            },
+          });
+        }
+
         // Uma operação não paga gera um compromisso no módulo financeiro.
         // A conta fica nula porque será escolhida pelo usuário na liquidação;
         // nenhum lançamento contábil ou alteração de saldo ocorre neste momento.
-        if (
-          amount &&
-          !hasImmediatePayment &&
-          !hasCardPayment &&
-          category
-        ) {
+        if (amount && !hasImmediatePayment && !hasCardPayment && category) {
           await tx.financialObligation.create({
             data: {
               tenantId,

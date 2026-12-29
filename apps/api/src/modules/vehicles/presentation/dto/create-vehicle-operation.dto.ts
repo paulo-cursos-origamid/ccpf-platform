@@ -177,6 +177,10 @@ export class CreateVehicleOperationDto {
   station?: string;
 
   @IsOptional()
+  @IsString()
+  maintenancePlanId?: string;
+
+  @IsOptional()
   @IsEnum(VehicleMaintenanceType)
   maintenanceType?: VehicleMaintenanceType;
 

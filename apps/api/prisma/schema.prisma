@@ -144,6 +144,7 @@ model Tenant {
   vehicleMaintenanceItems        VehicleMaintenanceItem[]
   vehicleMaintenanceParts        VehicleMaintenancePart[]
   transactionPayments            TransactionPayment[]
+  vehicleMaintenancePlans        VehicleMaintenancePlan[]
 
   @@index([billingAccountId])
 }
@@ -1105,8 +1106,9 @@ model Vehicle {
   createdAt        DateTime             @default(now())
   updatedAt        DateTime             @updatedAt
 
-  tenant     Tenant             @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  operations VehicleOperation[]
+  tenant           Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  operations       VehicleOperation[]
+  maintenancePlans VehicleMaintenancePlan[]
 
   @@unique([id, tenantId])
   @@unique([tenantId, plate])
@@ -1120,6 +1122,7 @@ model VehicleOperation {
   id                      String                  @id @default(cuid())
   tenantId                String
   vehicleId               String
+  maintenancePlanId       String?
   userId                  String
   type                    VehicleOperationType
   fuelType                VehicleFuelType?
@@ -1148,10 +1151,11 @@ model VehicleOperation {
   createdAt               DateTime                @default(now())
   updatedAt               DateTime                @updatedAt
 
-  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  vehicle     Vehicle      @relation(fields: [vehicleId, tenantId], references: [id, tenantId], onDelete: Restrict)
-  user        User         @relation(fields: [userId], references: [id], onDelete: Restrict)
-  transaction Transaction? @relation(fields: [transactionId, tenantId], references: [id, tenantId], onDelete: Restrict)
+  tenant          Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  vehicle         Vehicle                 @relation(fields: [vehicleId, tenantId], references: [id, tenantId], onDelete: Restrict)
+  maintenancePlan VehicleMaintenancePlan? @relation(fields: [maintenancePlanId, tenantId], references: [id, tenantId], onDelete: Restrict)
+  user            User                    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  transaction     Transaction?            @relation(fields: [transactionId, tenantId], references: [id, tenantId], onDelete: Restrict)
 
   // Mantém a compra vinculada ao mesmo Tenant, sem movimentar uma conta diretamente.
   creditCardPurchase CreditCardPurchase?      @relation(fields: [creditCardPurchaseId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: Cascade)
@@ -1161,6 +1165,7 @@ model VehicleOperation {
   @@unique([transactionId, tenantId])
   @@unique([creditCardPurchaseId, tenantId])
   @@index([tenantId, vehicleId, date])
+  @@index([tenantId, maintenancePlanId])
   @@index([tenantId, type, date])
   @@index([tenantId, financialStatus, date])
   @@index([tenantId, deletedAt])
@@ -1220,6 +1225,33 @@ model VehicleMaintenancePart {
   @@index([tenantId, maintenanceItemId])
   @@index([tenantId, warrantyUntil])
   @@index([tenantId, warrantyUntilOdometer])
+}
+
+// Plano preventivo independente do histórico de operações.
+// A situação e os próximos vencimentos são calculados na aplicação,
+// evitando persistir alertas que podem ficar desatualizados com o odômetro.
+model VehicleMaintenancePlan {
+  id                    String                  @id @default(cuid())
+  tenantId              String
+  vehicleId             String
+  title                 String
+  maintenanceType       VehicleMaintenanceType?
+  description           String?
+  intervalKm            Int?
+  intervalMonths        Int?
+  lastPerformedAt       DateTime
+  lastPerformedOdometer Int
+  active                Boolean                 @default(true)
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime                @updatedAt
+
+  tenant     Tenant             @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  vehicle    Vehicle            @relation(fields: [vehicleId, tenantId], references: [id, tenantId], onDelete: Restrict)
+  operations VehicleOperation[]
+
+  @@unique([id, tenantId])
+  @@index([tenantId, vehicleId, active])
+  @@index([tenantId, active])
 }
 
 // Planejamento de uma compra parcelada. Não movimenta saldo nem ledger.

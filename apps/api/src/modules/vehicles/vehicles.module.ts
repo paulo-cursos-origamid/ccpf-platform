@@ -10,6 +10,7 @@ import { ManageVehiclesUseCase } from './application/use-cases/manage-vehicles.u
 import { CreateVehicleOperationUseCase } from './application/use-cases/create-vehicle-operation.use-case';
 import { ListVehicleOperationsUseCase } from './application/use-cases/list-vehicle-operations.use-case';
 import { GetVehiclesDashboardUseCase } from './application/use-cases/get-vehicles-dashboard.use-case';
+import { ManageVehicleMaintenancePlansUseCase } from './application/use-cases/manage-vehicle-maintenance-plans.use-case';
 import { VehiclesController } from './presentation/controllers/vehicles.controller';
 
 /**
@@ -33,6 +34,7 @@ import { VehiclesController } from './presentation/controllers/vehicles.controll
     CreateVehicleOperationUseCase,
     ListVehicleOperationsUseCase,
     GetVehiclesDashboardUseCase,
+    ManageVehicleMaintenancePlansUseCase,
   ],
 })
 export class VehiclesModule {}
