@@ -14,6 +14,9 @@ import type {
   VehicleDashboard,
   VehicleOperation,
   VehicleWithOperations,
+  VehicleMaintenancePlan,
+  CreateVehicleMaintenancePlanInput,
+  UpdateVehicleMaintenancePlanInput,
 } from "../types/vehicle";
 
 class VehiclesService {
@@ -49,6 +52,35 @@ class VehiclesService {
 
   listOperations(vehicleId: string) {
     return api.get<VehicleOperation[]>(`/vehicles/${vehicleId}/operations`);
+  }
+
+  listMaintenancePlans(vehicleId?: string) {
+    const query = vehicleId
+      ? `?vehicleId=${encodeURIComponent(vehicleId)}`
+      : "";
+    return api.get<VehicleMaintenancePlan[]>(
+      `/vehicles/maintenance-plans${query}`,
+    );
+  }
+
+  createMaintenancePlan(data: CreateVehicleMaintenancePlanInput) {
+    return api.post<VehicleMaintenancePlan>(
+      "/vehicles/maintenance-plans",
+      data,
+    );
+  }
+
+  updateMaintenancePlan(id: string, data: UpdateVehicleMaintenancePlanInput) {
+    return api.patch<VehicleMaintenancePlan>(
+      `/vehicles/maintenance-plans/${id}`,
+      data,
+    );
+  }
+
+  archiveMaintenancePlan(id: string) {
+    return api.post<{ id: string; active: boolean }>(
+      `/vehicles/maintenance-plans/${id}/archive`,
+    );
   }
 }
 

@@ -32,6 +32,9 @@ import { CreateVehicleOperationDto } from '../dto/create-vehicle-operation.dto';
 import { CreateVehicleOperationUseCase } from '../../application/use-cases/create-vehicle-operation.use-case';
 import { ListVehicleOperationsUseCase } from '../../application/use-cases/list-vehicle-operations.use-case';
 import { GetVehiclesDashboardUseCase } from '../../application/use-cases/get-vehicles-dashboard.use-case';
+import { ManageVehicleMaintenancePlansUseCase } from '../../application/use-cases/manage-vehicle-maintenance-plans.use-case';
+import { CreateVehicleMaintenancePlanDto } from '../dto/create-vehicle-maintenance-plan.dto';
+import { UpdateVehicleMaintenancePlanDto } from '../dto/update-vehicle-maintenance-plan.dto';
 
 /** Expõe o gerenciamento de veículos respeitando autenticação, plano e Espaço ativo. */
 @ApiTags('Vehicles')
@@ -55,6 +58,7 @@ export class VehiclesController {
     private readonly createOperation: CreateVehicleOperationUseCase,
     private readonly listOperations: ListVehicleOperationsUseCase,
     private readonly getDashboard: GetVehiclesDashboardUseCase,
+    private readonly maintenancePlans: ManageVehicleMaintenancePlansUseCase,
   ) {}
 
   @Post()
@@ -82,6 +86,42 @@ export class VehiclesController {
     return this.getDashboard.execute({
       tenantId: tenant.tenantId,
     });
+  }
+
+  @Post('maintenance-plans')
+  @ApiOperation({ summary: 'Criar planejamento preventivo de veículo' })
+  createMaintenancePlan(
+    @CurrentTenant() tenant: TenantContext,
+    @Body() dto: CreateVehicleMaintenancePlanDto,
+  ) {
+    return this.maintenancePlans.create(tenant.tenantId, dto);
+  }
+
+  @Get('maintenance-plans')
+  @ApiOperation({ summary: 'Listar planejamentos preventivos do Espaço' })
+  listMaintenancePlans(
+    @CurrentTenant() tenant: TenantContext,
+  ) {
+    return this.maintenancePlans.list(tenant.tenantId);
+  }
+
+  @Patch('maintenance-plans/:id')
+  @ApiOperation({ summary: 'Atualizar planejamento preventivo' })
+  updateMaintenancePlan(
+    @CurrentTenant() tenant: TenantContext,
+    @Param('id') id: string,
+    @Body() dto: UpdateVehicleMaintenancePlanDto,
+  ) {
+    return this.maintenancePlans.update(tenant.tenantId, id, dto);
+  }
+
+  @Post('maintenance-plans/:id/archive')
+  @ApiOperation({ summary: 'Arquivar planejamento preventivo' })
+  archiveMaintenancePlan(
+    @CurrentTenant() tenant: TenantContext,
+    @Param('id') id: string,
+  ) {
+    return this.maintenancePlans.archive(tenant.tenantId, id);
   }
 
   @Get(':id')

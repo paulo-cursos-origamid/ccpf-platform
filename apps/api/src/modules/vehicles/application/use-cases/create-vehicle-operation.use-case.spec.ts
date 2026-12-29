@@ -71,6 +71,10 @@ describe('CreateVehicleOperationUseCase', () => {
       vehicleOperation: {
         create: jest.fn().mockResolvedValue(operation),
       },
+      vehicleMaintenancePlan: {
+        findFirst: jest.fn().mockResolvedValue({ id: 'plan-1' }),
+        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+      },
       financialObligation: {
         create: jest.fn().mockResolvedValue({ id: 'obligation-1' }),
       },
@@ -484,9 +488,9 @@ describe('CreateVehicleOperationUseCase', () => {
         type: TransactionType.EXPENSE,
       }),
     });
-    expect(
-      tx.transaction.create.mock.calls[0][0].data.amount.toString(),
-    ).toBe('300');
+    expect(tx.transaction.create.mock.calls[0][0].data.amount.toString()).toBe(
+      '300',
+    );
 
     expect(createCreditCardPurchase.execute).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -541,7 +545,6 @@ describe('CreateVehicleOperationUseCase', () => {
     expect(tx.transaction.create).not.toHaveBeenCalled();
     expect(createCreditCardPurchase.execute).not.toHaveBeenCalled();
   });
-
 
   it('permite pagar integralmente no cartão no modo dividido sem debitar uma conta', async () => {
     const dto = {
@@ -619,9 +622,9 @@ describe('CreateVehicleOperationUseCase', () => {
       tx,
     );
 
-    expect(
-      tx.transaction.create.mock.calls[0][0].data.amount.toString(),
-    ).toBe('300');
+    expect(tx.transaction.create.mock.calls[0][0].data.amount.toString()).toBe(
+      '300',
+    );
 
     const operation = tx.vehicleOperation.create.mock.calls[0][0].data;
     expect(operation.amount.toString()).toBe('1000');
@@ -639,9 +642,7 @@ describe('CreateVehicleOperationUseCase', () => {
 
     await expect(
       useCase.execute('tenant-1', 'user-1', dto as any),
-    ).rejects.toThrow(
-      'Informe uma quantidade de parcelas entre 1 e 48.',
-    );
+    ).rejects.toThrow('Informe uma quantidade de parcelas entre 1 e 48.');
 
     expect(createCreditCardPurchase.execute).not.toHaveBeenCalled();
     expect(tx.vehicleOperation.create).not.toHaveBeenCalled();
@@ -719,5 +720,87 @@ describe('CreateVehicleOperationUseCase', () => {
     await useCase.execute('tenant-1', 'user-1', dto as any);
 
     expect(tx.vehicle.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('atualiza a última execução do plano quando a manutenção é concluída', async () => {
+    tx.vehicleOperation.create.mockResolvedValue({
+      ...operation,
+      status: VehicleOperationStatus.COMPLETED,
+    });
+
+    const dto = {
+      ...baseDto(),
+      type: 'MAINTENANCE',
+      maintenanceType: 'OIL_CHANGE',
+      maintenancePlanId: 'plan-1',
+      odometer: 12500,
+      status: VehicleOperationStatus.COMPLETED,
+    };
+
+    await useCase.execute('tenant-1', 'user-1', dto as any);
+
+    expect(tx.vehicleMaintenancePlan.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'plan-1',
+        tenantId: 'tenant-1',
+        vehicleId: 'vehicle-1',
+        active: true,
+      },
+      data: {
+        lastPerformedAt: new Date(dto.date),
+        lastPerformedOdometer: 12500,
+      },
+    });
+  });
+
+  it('não reinicia o intervalo quando a manutenção está em andamento', async () => {
+    tx.vehicleOperation.create.mockResolvedValue({
+      ...operation,
+      status: VehicleOperationStatus.IN_PROGRESS,
+    });
+
+    const dto = {
+      ...baseDto(),
+      type: 'MAINTENANCE',
+      maintenanceType: 'OIL_CHANGE',
+      maintenancePlanId: 'plan-1',
+      status: VehicleOperationStatus.IN_PROGRESS,
+    };
+
+    await useCase.execute('tenant-1', 'user-1', dto as any);
+
+    expect(tx.vehicleMaintenancePlan.findFirst).toHaveBeenCalled();
+    expect(tx.vehicleMaintenancePlan.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('não permite vincular planejamento a uma operação que não seja manutenção', async () => {
+    const dto = {
+      ...baseDto(),
+      maintenancePlanId: 'plan-1',
+    };
+
+    await expect(
+      useCase.execute('tenant-1', 'user-1', dto as any),
+    ).rejects.toThrow(
+      'Um planejamento preventivo só pode ser vinculado a uma manutenção.',
+    );
+
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it('rejeita plano que não pertence ao veículo ou Espaço da operação', async () => {
+    tx.vehicleMaintenancePlan.findFirst.mockResolvedValue(null);
+
+    const dto = {
+      ...baseDto(),
+      type: 'MAINTENANCE',
+      maintenancePlanId: 'foreign-plan',
+    };
+
+    await expect(
+      useCase.execute('tenant-1', 'user-1', dto as any),
+    ).rejects.toThrow();
+
+    expect(tx.vehicleOperation.create).not.toHaveBeenCalled();
   });
 });

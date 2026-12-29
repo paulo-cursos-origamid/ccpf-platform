@@ -36,6 +36,7 @@ import { useCategories } from "@/modules/categories/hooks";
 import { useCreditCards } from "@/modules/credit-cards/hooks/client/useCreditCards";
 
 import { useVehicles } from "../../../hooks";
+import { vehiclesService } from "../../../services/vehicles.service";
 import type {
   CreateVehicleInput,
   CreateVehicleOperationInput,
@@ -43,6 +44,9 @@ import type {
   VehicleFuelType,
   VehicleMaintenanceItem,
   VehicleMaintenancePart,
+  VehicleMaintenancePlan,
+  VehicleMaintenancePlanStatus,
+  CreateVehicleMaintenancePlanInput,
   VehicleMaintenanceType,
   VehicleOperation,
   VehicleOperationType,
@@ -50,13 +54,22 @@ import type {
 
 import styles from "../VehiclesPreview/VehiclesPreview.module.scss";
 
-type TabId = "overview" | "vehicles" | "operations" | "history";
+type TabId = "overview" | "vehicles" | "operations" | "history" | "maintenance";
 type FormMode = "vehicle" | "operation" | null;
 
 type VehicleDetailSelection =
   | { kind: "operation"; operation: VehicleOperation }
-  | { kind: "maintenance"; operation: VehicleOperation; item: VehicleMaintenanceItem }
-  | { kind: "part"; operation: VehicleOperation; item: VehicleMaintenanceItem; part: VehicleMaintenancePart }
+  | {
+      kind: "maintenance";
+      operation: VehicleOperation;
+      item: VehicleMaintenanceItem;
+    }
+  | {
+      kind: "part";
+      operation: VehicleOperation;
+      item: VehicleMaintenanceItem;
+      part: VehicleMaintenancePart;
+    }
   | null;
 
 const tabs: { id: TabId; label: string }[] = [
@@ -64,6 +77,7 @@ const tabs: { id: TabId; label: string }[] = [
   { id: "vehicles", label: "Gerenciamento" },
   { id: "operations", label: "Operações" },
   { id: "history", label: "Histórico" },
+  { id: "maintenance", label: "Planejamento" },
 ];
 
 const currency = (value: string | number | null | undefined) =>
@@ -520,6 +534,7 @@ function createMaintenancePart(): MaintenancePartForm {
 
 function OperationForm({
   vehicles,
+  maintenancePlans,
   accounts,
   categories,
   saving,
@@ -527,6 +542,7 @@ function OperationForm({
   onSave,
 }: {
   vehicles: Vehicle[];
+  maintenancePlans: VehicleMaintenancePlan[];
   accounts: Array<{ id: string; name: string; archivedAt: string | null }>;
   categories: Array<{
     id: string;
@@ -693,8 +709,9 @@ function OperationForm({
         throw new Error("Preencha o nome de todas as peças adicionadas.");
       }
 
-      input.workshop =
-        String(data.get("workshop") ?? "").trim() || undefined;
+      input.workshop = String(data.get("workshop") ?? "").trim() || undefined;
+      input.maintenancePlanId =
+        String(data.get("maintenancePlanId") ?? "") || undefined;
 
       input.maintenanceItems = maintenanceItems.map((item) => ({
         maintenanceType: item.maintenanceType,
@@ -741,9 +758,7 @@ function OperationForm({
 
       if (type === "MAINTENANCE") {
         const accountPart = Number((accountAmount ?? 0).toFixed(2));
-        const cardPart = Number(
-          (maintenanceTotal - accountPart).toFixed(2),
-        );
+        const cardPart = Number((maintenanceTotal - accountPart).toFixed(2));
 
         if (
           !Number.isFinite(accountPart) ||
@@ -983,6 +998,23 @@ function OperationForm({
 
         {type === "MAINTENANCE" ? (
           <>
+            <label className={styles.formWide}>
+              Plano preventivo (opcional)
+              <Select name="maintenancePlanId" defaultValue="">
+                <option value="">Não vincular a um plano</option>
+                {maintenancePlans
+                  .filter((plan) => plan.vehicleId === selectedVehicleId)
+                  .map((plan) => (
+                    <option key={plan.id} value={plan.id}>
+                      {plan.title}
+                    </option>
+                  ))}
+              </Select>
+              <small>
+                Ao registrar a manutenção concluída, o plano terá sua última
+                execução atualizada.
+              </small>
+            </label>
             <label>
               Oficina
               <input name="workshop" placeholder="Nome da oficina" />
@@ -1021,33 +1053,46 @@ function OperationForm({
                     </button>
                   </div>
 
-                  <Field label="Tipo de serviço">                    <Select
+                  <Field label="Tipo de serviço">
+                    {" "}
+                    <Select
                       value={item.maintenanceType}
                       onChange={(event) =>
                         updateMaintenanceItem(item.id, {
-                          maintenanceType: event.target.value as VehicleMaintenanceType,
+                          maintenanceType: event.target
+                            .value as VehicleMaintenanceType,
                         })
                       }
                     >
                       <option value="MECHANICAL">Mecânica</option>
                       <option value="ELECTRICAL">Elétrica</option>
                       <option value="TIRE_SHOP">Pneus</option>
-                      <option value="BODYWORK_PAINT">Funilaria e pintura</option>
+                      <option value="BODYWORK_PAINT">
+                        Funilaria e pintura
+                      </option>
                       <option value="OIL_CHANGE">Troca de óleo</option>
-                      <option value="ALIGNMENT_BALANCING">Alinhamento e balanceamento</option>
+                      <option value="ALIGNMENT_BALANCING">
+                        Alinhamento e balanceamento
+                      </option>
                       <option value="BRAKES">Freios</option>
                       <option value="SUSPENSION">Suspensão</option>
                       <option value="ENGINE">Motor</option>
                       <option value="AIR_CONDITIONING">Ar-condicionado</option>
-                      <option value="PREVENTIVE_INSPECTION">Revisão preventiva</option>
-                      <option value="GLASS_ACCESSORIES">Vidros e acessórios</option>
+                      <option value="PREVENTIVE_INSPECTION">
+                        Revisão preventiva
+                      </option>
+                      <option value="GLASS_ACCESSORIES">
+                        Vidros e acessórios
+                      </option>
                       <option value="CLEANING">Limpeza</option>
                       <option value="DOCUMENTATION">Documentação</option>
                       <option value="OTHER">Outro</option>
                     </Select>
                   </Field>
 
-                  <Field label="Nome do serviço">                    <Input
+                  <Field label="Nome do serviço">
+                    {" "}
+                    <Input
                       value={item.title}
                       onChange={(event) =>
                         updateMaintenanceItem(item.id, {
@@ -1059,7 +1104,12 @@ function OperationForm({
                     />
                   </Field>
 
-                  <Field label="Descrição do serviço" className={styles.formWide}>                    <Textarea
+                  <Field
+                    label="Descrição do serviço"
+                    className={styles.formWide}
+                  >
+                    {" "}
+                    <Textarea
                       rows={2}
                       value={item.description}
                       onChange={(event) =>
@@ -1081,7 +1131,9 @@ function OperationForm({
                     />
                   </Field>
 
-                  <Field label="Próxima manutenção">                    <Input
+                  <Field label="Próxima manutenção">
+                    {" "}
+                    <Input
                       type="date"
                       value={item.nextMaintenanceDate}
                       onChange={(event) =>
@@ -1092,7 +1144,9 @@ function OperationForm({
                     />
                   </Field>
 
-                  <Field label="Próxima manutenção (km)">                    <Input
+                  <Field label="Próxima manutenção (km)">
+                    {" "}
+                    <Input
                       type="number"
                       min="0"
                       value={item.nextMaintenanceOdometer}
@@ -1104,7 +1158,9 @@ function OperationForm({
                     />
                   </Field>
 
-                  <Field label="Garantia da mão de obra até">                    <Input
+                  <Field label="Garantia da mão de obra até">
+                    {" "}
+                    <Input
                       type="date"
                       value={item.laborWarrantyUntil}
                       onChange={(event) =>
@@ -1115,7 +1171,9 @@ function OperationForm({
                     />
                   </Field>
 
-                  <Field label="Garantia da mão de obra (km)">                    <Input
+                  <Field label="Garantia da mão de obra (km)">
+                    {" "}
+                    <Input
                       type="number"
                       min="0"
                       value={item.laborWarrantyUntilOdometer}
@@ -1127,7 +1185,12 @@ function OperationForm({
                     />
                   </Field>
 
-                  <Field label="Condições da garantia da mão de obra" className={styles.formWide}>                    <Textarea
+                  <Field
+                    label="Condições da garantia da mão de obra"
+                    className={styles.formWide}
+                  >
+                    {" "}
+                    <Textarea
                       rows={2}
                       value={item.laborWarrantyTerms}
                       onChange={(event) =>
@@ -1159,7 +1222,9 @@ function OperationForm({
                         key={`${item.id}-part-${partIndex}`}
                         className={styles.maintenancePart}
                       >
-                        <Field label="Nome da peça">                          <Input
+                        <Field label="Nome da peça">
+                          {" "}
+                          <Input
                             value={part.name}
                             onChange={(event) =>
                               updateMaintenancePart(item.id, partIndex, {
@@ -1170,7 +1235,9 @@ function OperationForm({
                           />
                         </Field>
 
-                        <Field label="Fabricante">                          <Input
+                        <Field label="Fabricante">
+                          {" "}
+                          <Input
                             value={part.manufacturer}
                             onChange={(event) =>
                               updateMaintenancePart(item.id, partIndex, {
@@ -1180,7 +1247,9 @@ function OperationForm({
                           />
                         </Field>
 
-                        <Field label="Código da peça">                          <Input
+                        <Field label="Código da peça">
+                          {" "}
+                          <Input
                             value={part.partNumber}
                             onChange={(event) =>
                               updateMaintenancePart(item.id, partIndex, {
@@ -1190,7 +1259,9 @@ function OperationForm({
                           />
                         </Field>
 
-                        <Field label="Fornecedor">                          <Input
+                        <Field label="Fornecedor">
+                          {" "}
+                          <Input
                             value={part.supplier}
                             onChange={(event) =>
                               updateMaintenancePart(item.id, partIndex, {
@@ -1200,7 +1271,9 @@ function OperationForm({
                           />
                         </Field>
 
-                        <Field label="Quantidade">                          <Input
+                        <Field label="Quantidade">
+                          {" "}
+                          <Input
                             type="number"
                             min="0.001"
                             step="0.001"
@@ -1226,7 +1299,9 @@ function OperationForm({
                           />
                         </Field>
 
-                        <Field label="Garantia da peça até">                          <Input
+                        <Field label="Garantia da peça até">
+                          {" "}
+                          <Input
                             type="date"
                             value={part.warrantyUntil}
                             onChange={(event) =>
@@ -1237,7 +1312,9 @@ function OperationForm({
                           />
                         </Field>
 
-                        <Field label="Garantia da peça (km)">                          <Input
+                        <Field label="Garantia da peça (km)">
+                          {" "}
+                          <Input
                             type="number"
                             min="0"
                             value={part.warrantyUntilOdometer}
@@ -1249,7 +1326,12 @@ function OperationForm({
                           />
                         </Field>
 
-                        <Field label="Condições da garantia" className={styles.formWide}>                          <Textarea
+                        <Field
+                          label="Condições da garantia"
+                          className={styles.formWide}
+                        >
+                          {" "}
+                          <Textarea
                             rows={2}
                             value={part.warrantyTerms}
                             onChange={(event) =>
@@ -1260,7 +1342,9 @@ function OperationForm({
                           />
                         </Field>
 
-                        <Field label="Observações" className={styles.formWide}>                          <Textarea
+                        <Field label="Observações" className={styles.formWide}>
+                          {" "}
+                          <Textarea
                             rows={2}
                             value={part.notes}
                             onChange={(event) =>
@@ -1386,8 +1470,8 @@ function OperationForm({
                       Pagamento da manutenção
                     </span>
                     <p>
-                      Informe quanto será pago pela conta. O saldo restante
-                      será lançado no cartão de crédito.
+                      Informe quanto será pago pela conta. O saldo restante será
+                      lançado no cartão de crédito.
                     </p>
                   </div>
 
@@ -1596,6 +1680,328 @@ function OperationForm({
   );
 }
 
+function MaintenancePlansPanel({
+  vehicles,
+  plans,
+  onRefresh,
+  onNotice,
+  onFailure,
+}: {
+  vehicles: Vehicle[];
+  plans: VehicleMaintenancePlan[];
+  onRefresh: () => Promise<void>;
+  onNotice: (message: string) => void;
+  onFailure: (message: string) => void;
+}) {
+  const [editing, setEditing] = useState<VehicleMaintenancePlan | null>(null);
+  const [savingPlan, setSavingPlan] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const intervalKm = Number(data.get("intervalKm")) || undefined;
+    const intervalMonths = Number(data.get("intervalMonths")) || undefined;
+
+    if (!intervalKm && !intervalMonths) {
+      onFailure("Informe um intervalo em quilômetros, meses ou ambos.");
+      return;
+    }
+
+    const input: CreateVehicleMaintenancePlanInput = {
+      vehicleId: String(data.get("vehicleId") ?? ""),
+      title: String(data.get("title") ?? "").trim(),
+      maintenanceType:
+        (String(data.get("maintenanceType") ?? "") as VehicleMaintenanceType) ||
+        undefined,
+      description: String(data.get("description") ?? "").trim() || undefined,
+      intervalKm,
+      intervalMonths,
+      lastPerformedAt: String(data.get("lastPerformedAt") ?? "") || undefined,
+      lastPerformedOdometer:
+        Number(data.get("lastPerformedOdometer")) || undefined,
+    };
+
+    if (!input.vehicleId || !input.title) {
+      onFailure("Selecione o veículo e informe o nome da manutenção.");
+      return;
+    }
+
+    setSavingPlan(true);
+    onFailure("");
+    try {
+      if (editing) {
+        const { vehicleId: _vehicleId, ...update } = input;
+        await vehiclesService.updateMaintenancePlan(editing.id, update);
+        onNotice("Plano preventivo atualizado com sucesso.");
+      } else {
+        await vehiclesService.createMaintenancePlan(input);
+        onNotice("Plano preventivo cadastrado com sucesso.");
+      }
+      setEditing(null);
+      await onRefresh();
+    } catch (error) {
+      onFailure(errorMessage(error));
+    } finally {
+      setSavingPlan(false);
+    }
+  }
+
+  async function archive(plan: VehicleMaintenancePlan) {
+    if (!window.confirm(`Arquivar o plano "${plan.title}"?`)) return;
+    onFailure("");
+    try {
+      await vehiclesService.archiveMaintenancePlan(plan.id);
+      onNotice("Plano preventivo arquivado.");
+      await onRefresh();
+    } catch (error) {
+      onFailure(errorMessage(error));
+    }
+  }
+
+  const statusLabel: Record<VehicleMaintenancePlanStatus, string> = {
+    ON_TRACK: "Em dia",
+    UPCOMING: "Próximo do vencimento",
+    OVERDUE: "Vencido",
+  };
+
+  return (
+    <section className={styles.panel}>
+      <div className={styles.panelHeader}>
+        <div>
+          <h2>Planejamento preventivo</h2>
+          <p>
+            Cadastre intervalos de manutenção por quilometragem, tempo ou ambos.
+          </p>
+        </div>
+        <span className={styles.countBadge}>{plans.length} planos</span>
+      </div>
+
+      <form
+        key={editing?.id ?? "new-maintenance-plan"}
+        className={styles.dataForm}
+        onSubmit={submit}
+      >
+        <h3 className={styles.formWide}>
+          {editing ? "Editar plano" : "Novo plano preventivo"}
+        </h3>
+
+        <label>
+          Veículo
+          <Select
+            name="vehicleId"
+            required
+            defaultValue={editing?.vehicleId ?? ""}
+            disabled={Boolean(editing)}
+          >
+            <option value="" disabled>
+              Selecione o veículo
+            </option>
+            {vehicles
+              .filter((vehicle) => vehicle.active)
+              .map((vehicle) => (
+                <option key={vehicle.id} value={vehicle.id}>
+                  {vehicle.name}
+                </option>
+              ))}
+          </Select>
+        </label>
+
+        <label>
+          Nome da manutenção
+          <input
+            name="title"
+            required
+            defaultValue={editing?.title ?? ""}
+            placeholder="Ex.: Troca de óleo"
+          />
+        </label>
+
+        <label>
+          Tipo
+          <Select
+            name="maintenanceType"
+            defaultValue={editing?.maintenanceType ?? ""}
+          >
+            <option value="">Não especificado</option>
+            {Object.entries(maintenanceTypeLabels).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </Select>
+        </label>
+
+        <label>
+          Intervalo (quilômetros)
+          <input
+            name="intervalKm"
+            type="number"
+            min="1"
+            step="1"
+            defaultValue={editing?.intervalKm ?? ""}
+            placeholder="Ex.: 10000"
+          />
+        </label>
+
+        <label>
+          Intervalo (meses)
+          <input
+            name="intervalMonths"
+            type="number"
+            min="1"
+            step="1"
+            defaultValue={editing?.intervalMonths ?? ""}
+            placeholder="Ex.: 6"
+          />
+        </label>
+
+        <label>
+          Última execução
+          <input
+            name="lastPerformedAt"
+            type="date"
+            defaultValue={
+              editing?.lastPerformedAt
+                ? editing.lastPerformedAt.slice(0, 10)
+                : localDateInput()
+            }
+          />
+        </label>
+
+        <label>
+          Quilometragem da última execução
+          <input
+            name="lastPerformedOdometer"
+            type="number"
+            min="0"
+            step="1"
+            defaultValue={editing?.lastPerformedOdometer ?? ""}
+          />
+        </label>
+
+        <label className={styles.formWide}>
+          Observações
+          <textarea
+            name="description"
+            rows={2}
+            defaultValue={editing?.description ?? ""}
+            placeholder="Detalhes ou recomendações da manutenção"
+          />
+        </label>
+
+        <FormActions>
+          {editing ? (
+            <button
+              type="button"
+              className={styles.secondaryButton}
+              onClick={() => setEditing(null)}
+            >
+              Cancelar edição
+            </button>
+          ) : null}
+          <button
+            type="submit"
+            className={styles.primaryButton}
+            disabled={savingPlan}
+          >
+            {savingPlan
+              ? "Salvando..."
+              : editing
+                ? "Salvar alterações"
+                : "Cadastrar plano"}
+          </button>
+        </FormActions>
+      </form>
+
+      <div className={styles.vehicleGrid}>
+        {plans.map((plan) => {
+          const vehicle = vehicles.find((item) => item.id === plan.vehicleId);
+          return (
+            <article key={plan.id} className={styles.vehicleCard}>
+              <div className={styles.panelHeader}>
+                <div>
+                  <h3>{plan.title}</h3>
+                  <p>{vehicle?.name ?? "Veículo não encontrado"}</p>
+                </div>
+                <span
+                  className={
+                    plan.status === "ON_TRACK"
+                      ? styles.statusActive
+                      : styles.statusWarning
+                  }
+                >
+                  {statusLabel[plan.status]}
+                </span>
+              </div>
+
+              <dl>
+                <div>
+                  <dt>Intervalo</dt>
+                  <dd>
+                    {plan.intervalKm
+                      ? `${numberLabel(plan.intervalKm, 0)} km`
+                      : ""}
+                    {plan.intervalKm && plan.intervalMonths ? " ou " : ""}
+                    {plan.intervalMonths ? `${plan.intervalMonths} meses` : ""}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Próxima quilometragem</dt>
+                  <dd>
+                    {plan.nextDueOdometer != null
+                      ? `${numberLabel(plan.nextDueOdometer, 0)} km`
+                      : "—"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Próxima data</dt>
+                  <dd>
+                    {plan.nextDueDate ? dateLabel(plan.nextDueDate) : "—"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Última execução</dt>
+                  <dd>
+                    {dateLabel(plan.lastPerformedAt)} ·{" "}
+                    {numberLabel(plan.lastPerformedOdometer, 0)} km
+                  </dd>
+                </div>
+              </dl>
+
+              <div className={styles.vehicleActions}>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={() => setEditing(plan)}
+                >
+                  Editar
+                </button>
+                <button
+                  type="button"
+                  className={styles.archiveButton}
+                  onClick={() => archive(plan)}
+                >
+                  Arquivar
+                </button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      {plans.length === 0 ? (
+        <div className={styles.emptyState}>
+          <p>Nenhum plano preventivo cadastrado.</p>
+          <small>
+            Cadastre um plano para acompanhar vencimentos por tempo ou
+            quilometragem.
+          </small>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 export function VehiclesWorkspace() {
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const [formMode, setFormMode] = useState<FormMode>(null);
@@ -1610,6 +2016,8 @@ export function VehiclesWorkspace() {
     vehicles,
     dashboard,
     operations,
+    maintenancePlans,
+    refresh,
     loading,
     error,
     createVehicle,
@@ -1788,6 +2196,7 @@ export function VehiclesWorkspace() {
       {formMode === "operation" ? (
         <OperationForm
           vehicles={vehicles}
+          maintenancePlans={maintenancePlans}
           accounts={accounts}
           categories={expenseCategories}
           saving={saving}
@@ -1814,6 +2223,16 @@ export function VehiclesWorkspace() {
         <section className={styles.panel}>
           <p>Carregando informações do Espaço...</p>
         </section>
+      ) : null}
+
+      {!loading && activeTab === "maintenance" ? (
+        <MaintenancePlansPanel
+          vehicles={vehicles}
+          plans={maintenancePlans}
+          onRefresh={refresh}
+          onNotice={setNotice}
+          onFailure={setFailure}
+        />
       ) : null}
 
       {!loading && activeTab === "overview" ? (
@@ -2629,7 +3048,9 @@ export function VehiclesWorkspace() {
                     <tr
                       key={operation.id}
                       className={styles.operationDetailRow}
-                      onClick={() => setDetailSelection({ kind: "operation", operation })}
+                      onClick={() =>
+                        setDetailSelection({ kind: "operation", operation })
+                      }
                       onKeyDown={(event) => {
                         if (event.key === "Enter" || event.key === " ") {
                           event.preventDefault();
@@ -2677,7 +3098,6 @@ export function VehiclesWorkspace() {
         </section>
       ) : null}
 
-
       {detailSelection ? (
         <div
           className={styles.vehicleDetailOverlay}
@@ -2708,8 +3128,10 @@ export function VehiclesWorkspace() {
                       : detailSelection.operation.title}
                 </h2>
                 <p>
-                  {vehicleNames.get(detailSelection.operation.vehicleId) ?? "Veículo"}
-                  {" · "}{dateLabel(detailSelection.operation.date)}
+                  {vehicleNames.get(detailSelection.operation.vehicleId) ??
+                    "Veículo"}
+                  {" · "}
+                  {dateLabel(detailSelection.operation.date)}
                 </p>
               </div>
               <button
@@ -2727,13 +3149,53 @@ export function VehiclesWorkspace() {
                 <div className={styles.vehicleDetailSection}>
                   <h3>Informações da operação</h3>
                   <dl className={styles.vehicleDetailGrid}>
-                    <div><dt>Tipo</dt><dd>{operationLabels[detailSelection.operation.type]}</dd></div>
-                    <div><dt>Situação</dt><dd>{operationStatusLabels[detailSelection.operation.status] ?? detailSelection.operation.status}</dd></div>
-                    <div><dt>Data</dt><dd>{dateLabel(detailSelection.operation.date)}</dd></div>
-                    <div><dt>Vencimento</dt><dd>{detailSelection.operation.dueDate ? dateLabel(detailSelection.operation.dueDate) : "Não informado"}</dd></div>
-                    <div><dt>Quilometragem</dt><dd>{detailSelection.operation.odometer != null ? `${detailSelection.operation.odometer.toLocaleString("pt-BR")} km` : "Não informada"}</dd></div>
-                    <div><dt>Oficina / estabelecimento</dt><dd>{detailSelection.operation.workshop || detailSelection.operation.station || "Não informado"}</dd></div>
-                    <div className={styles.vehicleDetailFull}><dt>Descrição</dt><dd>{detailSelection.operation.description || "Não informada"}</dd></div>
+                    <div>
+                      <dt>Tipo</dt>
+                      <dd>{operationLabels[detailSelection.operation.type]}</dd>
+                    </div>
+                    <div>
+                      <dt>Situação</dt>
+                      <dd>
+                        {operationStatusLabels[
+                          detailSelection.operation.status
+                        ] ?? detailSelection.operation.status}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Data</dt>
+                      <dd>{dateLabel(detailSelection.operation.date)}</dd>
+                    </div>
+                    <div>
+                      <dt>Vencimento</dt>
+                      <dd>
+                        {detailSelection.operation.dueDate
+                          ? dateLabel(detailSelection.operation.dueDate)
+                          : "Não informado"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Quilometragem</dt>
+                      <dd>
+                        {detailSelection.operation.odometer != null
+                          ? `${detailSelection.operation.odometer.toLocaleString("pt-BR")} km`
+                          : "Não informada"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Oficina / estabelecimento</dt>
+                      <dd>
+                        {detailSelection.operation.workshop ||
+                          detailSelection.operation.station ||
+                          "Não informado"}
+                      </dd>
+                    </div>
+                    <div className={styles.vehicleDetailFull}>
+                      <dt>Descrição</dt>
+                      <dd>
+                        {detailSelection.operation.description ||
+                          "Não informada"}
+                      </dd>
+                    </div>
                   </dl>
                 </div>
 
@@ -2741,10 +3203,40 @@ export function VehiclesWorkspace() {
                   <div className={styles.vehicleDetailSection}>
                     <h3>Abastecimento</h3>
                     <dl className={styles.vehicleDetailGrid}>
-                      <div><dt>Combustível</dt><dd>{detailSelection.operation.fuelType ? fuelTypeLabels[detailSelection.operation.fuelType] : "Não informado"}</dd></div>
-                      <div><dt>Litros</dt><dd>{detailSelection.operation.liters != null ? `${numberLabel(Number(detailSelection.operation.liters), 2)} L` : "Não informado"}</dd></div>
-                      <div><dt>Preço por litro</dt><dd>{detailSelection.operation.pricePerLiter != null ? currency(detailSelection.operation.pricePerLiter) : "Não informado"}</dd></div>
-                      <div><dt>Tanque cheio</dt><dd>{detailSelection.operation.fullTank == null ? "Não informado" : detailSelection.operation.fullTank ? "Sim" : "Não"}</dd></div>
+                      <div>
+                        <dt>Combustível</dt>
+                        <dd>
+                          {detailSelection.operation.fuelType
+                            ? fuelTypeLabels[detailSelection.operation.fuelType]
+                            : "Não informado"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Litros</dt>
+                        <dd>
+                          {detailSelection.operation.liters != null
+                            ? `${numberLabel(Number(detailSelection.operation.liters), 2)} L`
+                            : "Não informado"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Preço por litro</dt>
+                        <dd>
+                          {detailSelection.operation.pricePerLiter != null
+                            ? currency(detailSelection.operation.pricePerLiter)
+                            : "Não informado"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Tanque cheio</dt>
+                        <dd>
+                          {detailSelection.operation.fullTank == null
+                            ? "Não informado"
+                            : detailSelection.operation.fullTank
+                              ? "Sim"
+                              : "Não"}
+                        </dd>
+                      </div>
                     </dl>
                   </div>
                 ) : null}
@@ -2754,54 +3246,112 @@ export function VehiclesWorkspace() {
                     <div className={styles.vehicleDetailSection}>
                       <h3>Resumo da manutenção</h3>
                       <dl className={styles.vehicleDetailGrid}>
-                        <div><dt>Peças</dt><dd>{currency(detailSelection.operation.partsCost)}</dd></div>
-                        <div><dt>Mão de obra</dt><dd>{currency(detailSelection.operation.laborCost)}</dd></div>
-                        <div><dt>Total</dt><dd>{currency(detailSelection.operation.amount)}</dd></div>
-                        <div><dt>Garantia geral</dt><dd>{detailSelection.operation.warrantyUntil ? dateLabel(detailSelection.operation.warrantyUntil) : "Não informada"}</dd></div>
-                        <div><dt>Próxima manutenção</dt><dd>{detailSelection.operation.nextMaintenanceDate ? dateLabel(detailSelection.operation.nextMaintenanceDate) : "Não informada"}</dd></div>
-                        <div><dt>Quilometragem prevista</dt><dd>{detailSelection.operation.nextMaintenanceOdometer != null ? `${detailSelection.operation.nextMaintenanceOdometer.toLocaleString("pt-BR")} km` : "Não informada"}</dd></div>
+                        <div>
+                          <dt>Peças</dt>
+                          <dd>
+                            {currency(detailSelection.operation.partsCost)}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>Mão de obra</dt>
+                          <dd>
+                            {currency(detailSelection.operation.laborCost)}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>Total</dt>
+                          <dd>{currency(detailSelection.operation.amount)}</dd>
+                        </div>
+                        <div>
+                          <dt>Garantia geral</dt>
+                          <dd>
+                            {detailSelection.operation.warrantyUntil
+                              ? dateLabel(
+                                  detailSelection.operation.warrantyUntil,
+                                )
+                              : "Não informada"}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>Próxima manutenção</dt>
+                          <dd>
+                            {detailSelection.operation.nextMaintenanceDate
+                              ? dateLabel(
+                                  detailSelection.operation.nextMaintenanceDate,
+                                )
+                              : "Não informada"}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>Quilometragem prevista</dt>
+                          <dd>
+                            {detailSelection.operation
+                              .nextMaintenanceOdometer != null
+                              ? `${detailSelection.operation.nextMaintenanceOdometer.toLocaleString("pt-BR")} km`
+                              : "Não informada"}
+                          </dd>
+                        </div>
                       </dl>
                     </div>
                     <div className={styles.vehicleDetailSection}>
                       <div className={styles.vehicleDetailSectionHeader}>
                         <h3>Serviços realizados</h3>
-                        <span>{detailSelection.operation.maintenanceItems?.length ?? 0} serviços</span>
+                        <span>
+                          {detailSelection.operation.maintenanceItems?.length ??
+                            0}{" "}
+                          serviços
+                        </span>
                       </div>
                       {detailSelection.operation.maintenanceItems?.length ? (
                         <div className={styles.vehicleDetailItems}>
-                          {detailSelection.operation.maintenanceItems.map((item) => {
-                            const partsTotal = (item.parts ?? []).reduce(
-                              (total, part) => total + Number(part.quantity) * Number(part.unitCost),
-                              0,
-                            );
-                            return (
-                              <button
-                                type="button"
-                                key={item.id}
-                                className={styles.vehicleDetailItem}
-                                onClick={() => setDetailSelection({
-                                  kind: "maintenance",
-                                  operation: detailSelection.operation,
-                                  item,
-                                })}
-                              >
-                                <span>
-                                  <strong>{item.title}</strong>
-                                  <small>
-                                    {maintenanceTypeLabels[item.maintenanceType] ?? item.maintenanceType}
-                                    {" · "}{item.parts?.length ?? 0} peças
-                                  </small>
-                                </span>
-                                <span className={styles.vehicleDetailItemValue}>
-                                  {currency(Number(item.laborCost) + partsTotal)}
-                                  <span>Ver detalhes →</span>
-                                </span>
-                              </button>
-                            );
-                          })}
+                          {detailSelection.operation.maintenanceItems.map(
+                            (item) => {
+                              const partsTotal = (item.parts ?? []).reduce(
+                                (total, part) =>
+                                  total +
+                                  Number(part.quantity) * Number(part.unitCost),
+                                0,
+                              );
+                              return (
+                                <button
+                                  type="button"
+                                  key={item.id}
+                                  className={styles.vehicleDetailItem}
+                                  onClick={() =>
+                                    setDetailSelection({
+                                      kind: "maintenance",
+                                      operation: detailSelection.operation,
+                                      item,
+                                    })
+                                  }
+                                >
+                                  <span>
+                                    <strong>{item.title}</strong>
+                                    <small>
+                                      {maintenanceTypeLabels[
+                                        item.maintenanceType
+                                      ] ?? item.maintenanceType}
+                                      {" · "}
+                                      {item.parts?.length ?? 0} peças
+                                    </small>
+                                  </span>
+                                  <span
+                                    className={styles.vehicleDetailItemValue}
+                                  >
+                                    {currency(
+                                      Number(item.laborCost) + partsTotal,
+                                    )}
+                                    <span>Ver detalhes →</span>
+                                  </span>
+                                </button>
+                              );
+                            },
+                          )}
                         </div>
                       ) : (
-                        <p className={styles.vehicleDetailMuted}>Nenhum serviço detalhado registrado.</p>
+                        <p className={styles.vehicleDetailMuted}>
+                          Nenhum serviço detalhado registrado.
+                        </p>
                       )}
                     </div>
                   </>
@@ -2810,9 +3360,30 @@ export function VehiclesWorkspace() {
                 <div className={styles.vehicleDetailSection}>
                   <h3>Resumo financeiro</h3>
                   <dl className={styles.vehicleDetailGrid}>
-                    <div><dt>Valor</dt><dd>{currency(detailSelection.operation.amount)}</dd></div>
-                    <div><dt>Situação financeira</dt><dd>{financialLabels[detailSelection.operation.financialStatus] ?? detailSelection.operation.financialStatus}</dd></div>
-                    <div><dt>Forma de pagamento</dt><dd>{detailSelection.operation.transaction?.paymentMethod ? paymentMethodLabels[detailSelection.operation.transaction.paymentMethod] ?? detailSelection.operation.transaction.paymentMethod : "Não informada"}</dd></div>
+                    <div>
+                      <dt>Valor</dt>
+                      <dd>{currency(detailSelection.operation.amount)}</dd>
+                    </div>
+                    <div>
+                      <dt>Situação financeira</dt>
+                      <dd>
+                        {financialLabels[
+                          detailSelection.operation.financialStatus
+                        ] ?? detailSelection.operation.financialStatus}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Forma de pagamento</dt>
+                      <dd>
+                        {detailSelection.operation.transaction?.paymentMethod
+                          ? (paymentMethodLabels[
+                              detailSelection.operation.transaction
+                                .paymentMethod
+                            ] ??
+                            detailSelection.operation.transaction.paymentMethod)
+                          : "Não informada"}
+                      </dd>
+                    </div>
                   </dl>
                 </div>
               </>
@@ -2823,34 +3394,85 @@ export function VehiclesWorkspace() {
                 <button
                   type="button"
                   className={styles.vehicleDetailBack}
-                  onClick={() => setDetailSelection({
-                    kind: "operation",
-                    operation: detailSelection.operation,
-                  })}
+                  onClick={() =>
+                    setDetailSelection({
+                      kind: "operation",
+                      operation: detailSelection.operation,
+                    })
+                  }
                 >
                   ← Voltar para a operação
                 </button>
                 <div className={styles.vehicleDetailSection}>
                   <h3>Dados do serviço</h3>
                   <dl className={styles.vehicleDetailGrid}>
-                    <div><dt>Tipo</dt><dd>{maintenanceTypeLabels[detailSelection.item.maintenanceType] ?? detailSelection.item.maintenanceType}</dd></div>
-                    <div><dt>Mão de obra</dt><dd>{currency(detailSelection.item.laborCost)}</dd></div>
-                    <div className={styles.vehicleDetailFull}><dt>Descrição</dt><dd>{detailSelection.item.description || "Não informada"}</dd></div>
+                    <div>
+                      <dt>Tipo</dt>
+                      <dd>
+                        {maintenanceTypeLabels[
+                          detailSelection.item.maintenanceType
+                        ] ?? detailSelection.item.maintenanceType}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Mão de obra</dt>
+                      <dd>{currency(detailSelection.item.laborCost)}</dd>
+                    </div>
+                    <div className={styles.vehicleDetailFull}>
+                      <dt>Descrição</dt>
+                      <dd>
+                        {detailSelection.item.description || "Não informada"}
+                      </dd>
+                    </div>
                   </dl>
                 </div>
                 <div className={styles.vehicleDetailSection}>
                   <h3>Próxima manutenção</h3>
                   <dl className={styles.vehicleDetailGrid}>
-                    <div><dt>Data prevista</dt><dd>{detailSelection.item.nextMaintenanceDate ? dateLabel(detailSelection.item.nextMaintenanceDate) : "Não informada"}</dd></div>
-                    <div><dt>Quilometragem prevista</dt><dd>{detailSelection.item.nextMaintenanceOdometer != null ? `${detailSelection.item.nextMaintenanceOdometer.toLocaleString("pt-BR")} km` : "Não informada"}</dd></div>
+                    <div>
+                      <dt>Data prevista</dt>
+                      <dd>
+                        {detailSelection.item.nextMaintenanceDate
+                          ? dateLabel(detailSelection.item.nextMaintenanceDate)
+                          : "Não informada"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Quilometragem prevista</dt>
+                      <dd>
+                        {detailSelection.item.nextMaintenanceOdometer != null
+                          ? `${detailSelection.item.nextMaintenanceOdometer.toLocaleString("pt-BR")} km`
+                          : "Não informada"}
+                      </dd>
+                    </div>
                   </dl>
                 </div>
                 <div className={styles.vehicleDetailSection}>
                   <h3>Garantia da mão de obra</h3>
                   <dl className={styles.vehicleDetailGrid}>
-                    <div><dt>Válida até</dt><dd>{detailSelection.item.laborWarrantyUntil ? dateLabel(detailSelection.item.laborWarrantyUntil) : "Não informada"}</dd></div>
-                    <div><dt>Limite de quilometragem</dt><dd>{detailSelection.item.laborWarrantyUntilOdometer != null ? `${detailSelection.item.laborWarrantyUntilOdometer.toLocaleString("pt-BR")} km` : "Não informado"}</dd></div>
-                    <div className={styles.vehicleDetailFull}><dt>Condições</dt><dd>{detailSelection.item.laborWarrantyTerms || "Não informadas"}</dd></div>
+                    <div>
+                      <dt>Válida até</dt>
+                      <dd>
+                        {detailSelection.item.laborWarrantyUntil
+                          ? dateLabel(detailSelection.item.laborWarrantyUntil)
+                          : "Não informada"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Limite de quilometragem</dt>
+                      <dd>
+                        {detailSelection.item.laborWarrantyUntilOdometer != null
+                          ? `${detailSelection.item.laborWarrantyUntilOdometer.toLocaleString("pt-BR")} km`
+                          : "Não informado"}
+                      </dd>
+                    </div>
+                    <div className={styles.vehicleDetailFull}>
+                      <dt>Condições</dt>
+                      <dd>
+                        {detailSelection.item.laborWarrantyTerms ||
+                          "Não informadas"}
+                      </dd>
+                    </div>
                   </dl>
                 </div>
                 <div className={styles.vehicleDetailSection}>
@@ -2865,26 +3487,35 @@ export function VehiclesWorkspace() {
                           type="button"
                           key={part.id}
                           className={styles.vehicleDetailItem}
-                          onClick={() => setDetailSelection({
-                            kind: "part",
-                            operation: detailSelection.operation,
-                            item: detailSelection.item,
-                            part,
-                          })}
+                          onClick={() =>
+                            setDetailSelection({
+                              kind: "part",
+                              operation: detailSelection.operation,
+                              item: detailSelection.item,
+                              part,
+                            })
+                          }
                         >
                           <span>
                             <strong>{part.name}</strong>
-                            <small>{part.manufacturer || "Fabricante não informado"} · Qtd. {numberLabel(Number(part.quantity), 2)}</small>
+                            <small>
+                              {part.manufacturer || "Fabricante não informado"}{" "}
+                              · Qtd. {numberLabel(Number(part.quantity), 2)}
+                            </small>
                           </span>
                           <span className={styles.vehicleDetailItemValue}>
-                            {currency(Number(part.quantity) * Number(part.unitCost))}
+                            {currency(
+                              Number(part.quantity) * Number(part.unitCost),
+                            )}
                             <span>Ver detalhes →</span>
                           </span>
                         </button>
                       ))}
                     </div>
                   ) : (
-                    <p className={styles.vehicleDetailMuted}>Nenhuma peça vinculada a este serviço.</p>
+                    <p className={styles.vehicleDetailMuted}>
+                      Nenhuma peça vinculada a este serviço.
+                    </p>
                   )}
                 </div>
               </>
@@ -2895,37 +3526,95 @@ export function VehiclesWorkspace() {
                 <button
                   type="button"
                   className={styles.vehicleDetailBack}
-                  onClick={() => setDetailSelection({
-                    kind: "maintenance",
-                    operation: detailSelection.operation,
-                    item: detailSelection.item,
-                  })}
+                  onClick={() =>
+                    setDetailSelection({
+                      kind: "maintenance",
+                      operation: detailSelection.operation,
+                      item: detailSelection.item,
+                    })
+                  }
                 >
                   ← Voltar para {detailSelection.item.title}
                 </button>
                 <div className={styles.vehicleDetailSection}>
                   <h3>Identificação da peça</h3>
                   <dl className={styles.vehicleDetailGrid}>
-                    <div><dt>Nome</dt><dd>{detailSelection.part.name}</dd></div>
-                    <div><dt>Fabricante</dt><dd>{detailSelection.part.manufacturer || "Não informado"}</dd></div>
-                    <div><dt>Código / referência</dt><dd>{detailSelection.part.partNumber || "Não informado"}</dd></div>
-                    <div><dt>Fornecedor</dt><dd>{detailSelection.part.supplier || "Não informado"}</dd></div>
-                    <div><dt>Quantidade</dt><dd>{numberLabel(Number(detailSelection.part.quantity), 2)}</dd></div>
-                    <div><dt>Valor unitário</dt><dd>{currency(detailSelection.part.unitCost)}</dd></div>
-                    <div><dt>Custo total</dt><dd>{currency(Number(detailSelection.part.quantity) * Number(detailSelection.part.unitCost))}</dd></div>
+                    <div>
+                      <dt>Nome</dt>
+                      <dd>{detailSelection.part.name}</dd>
+                    </div>
+                    <div>
+                      <dt>Fabricante</dt>
+                      <dd>
+                        {detailSelection.part.manufacturer || "Não informado"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Código / referência</dt>
+                      <dd>
+                        {detailSelection.part.partNumber || "Não informado"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Fornecedor</dt>
+                      <dd>
+                        {detailSelection.part.supplier || "Não informado"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Quantidade</dt>
+                      <dd>
+                        {numberLabel(Number(detailSelection.part.quantity), 2)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Valor unitário</dt>
+                      <dd>{currency(detailSelection.part.unitCost)}</dd>
+                    </div>
+                    <div>
+                      <dt>Custo total</dt>
+                      <dd>
+                        {currency(
+                          Number(detailSelection.part.quantity) *
+                            Number(detailSelection.part.unitCost),
+                        )}
+                      </dd>
+                    </div>
                   </dl>
                 </div>
                 <div className={styles.vehicleDetailSection}>
                   <h3>Garantia</h3>
                   <dl className={styles.vehicleDetailGrid}>
-                    <div><dt>Válida até</dt><dd>{detailSelection.part.warrantyUntil ? dateLabel(detailSelection.part.warrantyUntil) : "Não informada"}</dd></div>
-                    <div><dt>Limite de quilometragem</dt><dd>{detailSelection.part.warrantyUntilOdometer != null ? `${detailSelection.part.warrantyUntilOdometer.toLocaleString("pt-BR")} km` : "Não informado"}</dd></div>
-                    <div className={styles.vehicleDetailFull}><dt>Condições</dt><dd>{detailSelection.part.warrantyTerms || "Não informadas"}</dd></div>
+                    <div>
+                      <dt>Válida até</dt>
+                      <dd>
+                        {detailSelection.part.warrantyUntil
+                          ? dateLabel(detailSelection.part.warrantyUntil)
+                          : "Não informada"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Limite de quilometragem</dt>
+                      <dd>
+                        {detailSelection.part.warrantyUntilOdometer != null
+                          ? `${detailSelection.part.warrantyUntilOdometer.toLocaleString("pt-BR")} km`
+                          : "Não informado"}
+                      </dd>
+                    </div>
+                    <div className={styles.vehicleDetailFull}>
+                      <dt>Condições</dt>
+                      <dd>
+                        {detailSelection.part.warrantyTerms || "Não informadas"}
+                      </dd>
+                    </div>
                   </dl>
                 </div>
                 <div className={styles.vehicleDetailSection}>
                   <h3>Observações</h3>
-                  <p className={styles.vehicleDetailNotes}>{detailSelection.part.notes || "Nenhuma observação registrada."}</p>
+                  <p className={styles.vehicleDetailNotes}>
+                    {detailSelection.part.notes ||
+                      "Nenhuma observação registrada."}
+                  </p>
                 </div>
               </>
             ) : null}

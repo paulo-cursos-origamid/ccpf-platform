@@ -7,33 +7,96 @@
  */
 
 export type VehicleType =
-  | "CAR" | "MOTORCYCLE" | "UTILITY" | "TRUCK" | "BUS" | "OTHER";
+  "CAR" | "MOTORCYCLE" | "UTILITY" | "TRUCK" | "BUS" | "OTHER";
 
 export type VehicleFuelType =
-  | "GASOLINE" | "ETHANOL" | "FLEX" | "DIESEL"
-  | "GNV" | "ELECTRIC" | "HYBRID" | "OTHER";
+  | "GASOLINE"
+  | "ETHANOL"
+  | "FLEX"
+  | "DIESEL"
+  | "GNV"
+  | "ELECTRIC"
+  | "HYBRID"
+  | "OTHER";
 
 export type VehicleTransmission =
-  | "MANUAL" | "AUTOMATIC" | "CVT" | "SEMI_AUTOMATIC" | "OTHER";
+  "MANUAL" | "AUTOMATIC" | "CVT" | "SEMI_AUTOMATIC" | "OTHER";
 
 export type VehicleOperationType =
-  | "FUELING" | "MAINTENANCE" | "EXPENSE" | "OTHER";
+  "FUELING" | "MAINTENANCE" | "EXPENSE" | "OTHER";
 
 export type VehicleMaintenanceType =
-  | "MECHANICAL" | "ELECTRICAL" | "TIRE_SHOP" | "BODYWORK_PAINT"
-  | "OIL_CHANGE" | "ALIGNMENT_BALANCING" | "BRAKES" | "SUSPENSION"
-  | "ENGINE" | "AIR_CONDITIONING" | "PREVENTIVE_INSPECTION"
-  | "GLASS_ACCESSORIES" | "CLEANING" | "DOCUMENTATION" | "OTHER";
+  | "MECHANICAL"
+  | "ELECTRICAL"
+  | "TIRE_SHOP"
+  | "BODYWORK_PAINT"
+  | "OIL_CHANGE"
+  | "ALIGNMENT_BALANCING"
+  | "BRAKES"
+  | "SUSPENSION"
+  | "ENGINE"
+  | "AIR_CONDITIONING"
+  | "PREVENTIVE_INSPECTION"
+  | "GLASS_ACCESSORIES"
+  | "CLEANING"
+  | "DOCUMENTATION"
+  | "OTHER";
 
 export type VehicleExpenseCategory =
-  | "IPVA" | "LICENSING" | "INSURANCE" | "PARKING"
-  | "TOLL" | "WASHING" | "FINE" | "OTHER";
+  | "IPVA"
+  | "LICENSING"
+  | "INSURANCE"
+  | "PARKING"
+  | "TOLL"
+  | "WASHING"
+  | "FINE"
+  | "OTHER";
 
 export type VehicleOperationStatus =
-  | "SCHEDULED" | "IN_PROGRESS" | "COMPLETED" | "CANCELED";
+  "SCHEDULED" | "IN_PROGRESS" | "COMPLETED" | "CANCELED";
 
 export type VehicleFinancialStatus =
-  | "NOT_APPLICABLE" | "PENDING" | "PAID" | "REVERSED";
+  "NOT_APPLICABLE" | "PENDING" | "PAID" | "REVERSED";
+
+export type VehicleMaintenancePlanStatus = "ON_TRACK" | "UPCOMING" | "OVERDUE";
+
+/** Resultado do cálculo de vencimento feito pelo backend para o Espaço ativo. */
+export interface VehicleMaintenancePlan {
+  id: string;
+  tenantId: string;
+  vehicleId: string;
+  title: string;
+  maintenanceType: VehicleMaintenanceType | null;
+  description: string | null;
+  intervalKm: number | null;
+  intervalMonths: number | null;
+  lastPerformedAt: string;
+  lastPerformedOdometer: number;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+  nextDueDate: string | null;
+  nextDueOdometer: number | null;
+  remainingKm: number | null;
+  daysRemaining: number | null;
+  status: VehicleMaintenancePlanStatus;
+  vehicle: { currentOdometer: number };
+}
+
+export interface CreateVehicleMaintenancePlanInput {
+  vehicleId: string;
+  title: string;
+  maintenanceType?: VehicleMaintenanceType;
+  description?: string;
+  intervalKm?: number;
+  intervalMonths?: number;
+  lastPerformedAt?: string;
+  lastPerformedOdometer?: number;
+}
+
+export type UpdateVehicleMaintenancePlanInput = Partial<
+  Omit<CreateVehicleMaintenancePlanInput, "vehicleId">
+>;
 
 export type DecimalValue = string | number;
 
@@ -298,6 +361,7 @@ export interface CreateVehicleOperationInput {
   fullTank?: boolean;
   station?: string;
   maintenanceType?: VehicleMaintenanceType;
+  maintenancePlanId?: string;
   maintenanceItems?: CreateVehicleMaintenanceItemInput[];
   workshop?: string;
   partsCost?: number;
