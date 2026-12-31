@@ -144,7 +144,8 @@ export function useDashboardTransactions(
         });
     }
 
-    const previousClosingMonth = getPreviousMonths(selectedMonth, 1)[0];
+    // A lista inclui a competência selecionada; o primeiro item é o mês anterior.
+    const previousClosingMonth = getPreviousMonths(selectedMonth, 2)[0];
 
     /**
      * Os dois saldos são consultados no ledger, sem recalcular
