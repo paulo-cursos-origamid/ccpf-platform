@@ -26,7 +26,7 @@ export class GetMonthlyClosingBalanceUseCase {
       where: {
         tenantId: input.tenantId,
         userId: input.userId,
-        createdAt: { lt: endDate },
+        effectiveAt: { lt: endDate },
         account: {
           is: {
             currency: 'BRL',

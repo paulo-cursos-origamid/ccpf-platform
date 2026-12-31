@@ -48,7 +48,7 @@ describe('GetMonthlyClosingBalanceUseCase', () => {
         where: expect.objectContaining({
           tenantId: input.tenantId,
           userId: input.userId,
-          createdAt: { lt: new Date('2026-12-01T00:00:00.000Z') },
+          effectiveAt: { lt: new Date('2026-12-01T00:00:00.000Z') },
         }),
       }),
     );

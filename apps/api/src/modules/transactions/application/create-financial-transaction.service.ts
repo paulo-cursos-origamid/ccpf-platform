@@ -73,11 +73,13 @@ export class CreateFinancialTransactionService {
     const payments: CreateFinancialTransactionPaymentInput[] = isSplit
       ? input.payments!
       : input.accountId && input.paymentMethod
-        ? [{
-            accountId: input.accountId,
-            paymentMethod: input.paymentMethod,
-            amount: input.amount,
-          }]
+        ? [
+            {
+              accountId: input.accountId,
+              paymentMethod: input.paymentMethod,
+              amount: input.amount,
+            },
+          ]
         : [];
 
     if (payments.length === 0) {
@@ -87,10 +89,7 @@ export class CreateFinancialTransactionService {
     }
 
     const paymentTotal = payments.reduce((total, payment) => {
-      if (
-        !payment.amount.isFinite() ||
-        payment.amount.lessThanOrEqualTo(0)
-      ) {
+      if (!payment.amount.isFinite() || payment.amount.lessThanOrEqualTo(0)) {
         throw new BadRequestException(
           'Cada pagamento deve possuir um valor maior que zero.',
         );
@@ -118,7 +117,9 @@ export class CreateFinancialTransactionService {
     }
 
     // Cada conta é validada uma única vez, mesmo que receba mais de um pagamento.
-    const accountIds = [...new Set(payments.map((payment) => payment.accountId))];
+    const accountIds = [
+      ...new Set(payments.map((payment) => payment.accountId)),
+    ];
     const accounts = new Map<string, { id: string }>();
 
     for (const accountId of accountIds) {
@@ -133,7 +134,9 @@ export class CreateFinancialTransactionService {
       });
 
       if (!account) {
-        throw new NotFoundException('Uma das contas selecionadas não foi encontrada ou está inativa.');
+        throw new NotFoundException(
+          'Uma das contas selecionadas não foi encontrada ou está inativa.',
+        );
       }
 
       const membership = await tx.accountMember.findFirst({
@@ -222,13 +225,10 @@ export class CreateFinancialTransactionService {
     const totalsByAccount = new Map<string, Prisma.Decimal>();
 
     for (const payment of payments) {
-      const current = totalsByAccount.get(payment.accountId)
-        ?? new Prisma.Decimal(0);
+      const current =
+        totalsByAccount.get(payment.accountId) ?? new Prisma.Decimal(0);
 
-      totalsByAccount.set(
-        payment.accountId,
-        current.plus(payment.amount),
-      );
+      totalsByAccount.set(payment.accountId, current.plus(payment.amount));
     }
 
     const ledgerType =
@@ -251,6 +251,7 @@ export class CreateFinancialTransactionService {
           amount: accountAmount,
           referenceId: transaction.id,
           referenceType: LedgerReferenceType.TRANSACTION,
+          effectiveAt: transaction.date,
           description: ledgerDescription,
         },
       });

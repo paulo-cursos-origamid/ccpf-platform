@@ -1,9 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import {
-  LedgerEntryType,
-  LedgerReferenceType,
-  Prisma,
-} from '@prisma/client';
+import { LedgerEntryType, LedgerReferenceType, Prisma } from '@prisma/client';
 
 import { PrismaService } from '../../../../../infrastructure/database/prisma.service';
 import { AccountMemberEntity } from '../../../domain/entities/account-member.entity';
@@ -95,6 +91,7 @@ export class CreateAccountUseCase {
             description: 'Saldo inicial da conta',
             referenceId: savedAccount.id,
             referenceType: LedgerReferenceType.ADJUSTMENT,
+            effectiveAt: savedAccount.createdAt,
           },
         });
       }

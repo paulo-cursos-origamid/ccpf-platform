@@ -710,6 +710,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
                   referenceId: settlement.id,
                   referenceType:
                     LedgerReferenceType.CREDIT_CARD_INVOICE_PAYMENT,
+                  effectiveAt: settlement.settledAt,
                 },
               });
 
@@ -718,7 +719,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
                   id: account.id,
                   tenantId: current.tenantId,
                   archivedAt: null,
-              status: 'ACTIVE',
+                  status: 'ACTIVE',
                 },
                 data: {
                   balance: { decrement: cashAmount },
@@ -806,6 +807,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
                   description,
                   referenceId: transaction.id,
                   referenceType: LedgerReferenceType.TRANSACTION,
+                  effectiveAt: settlement.settledAt,
                 },
               });
 
@@ -814,7 +816,7 @@ export class PrismaFinancialObligationRepository implements FinancialObligationR
                   id: account.id,
                   tenantId: current.tenantId,
                   archivedAt: null,
-              status: 'ACTIVE',
+                  status: 'ACTIVE',
                 },
                 data:
                   transactionType === TransactionType.INCOME

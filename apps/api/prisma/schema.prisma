@@ -1366,6 +1366,7 @@ model LedgerEntry {
   referenceId   String
   referenceType LedgerReferenceType
   createdAt     DateTime            @default(now())
+  effectiveAt   DateTime            @default(now())
   reversedAt    DateTime?
   reversalOfId  String?
 
@@ -1384,6 +1385,7 @@ model LedgerEntry {
   @@index([tenantId, accountId, createdAt])
   @@index([tenantId, referenceType, referenceId])
   @@index([tenantId, reversalOfId])
+  @@index([tenantId, userId, effectiveAt])
 }
 
 // ============================================================

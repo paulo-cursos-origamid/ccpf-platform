@@ -54,7 +54,7 @@ export class CreateTransferUseCase {
             id: { in: accountIds },
             tenantId: input.tenantId,
             archivedAt: null,
-          status: 'ACTIVE',
+            status: 'ACTIVE',
           },
         });
 
@@ -141,6 +141,7 @@ export class CreateTransferUseCase {
               description,
               referenceId: transfer.id,
               referenceType: LedgerReferenceType.TRANSFER,
+              effectiveAt: transfer.createdAt,
             },
             {
               tenantId: input.tenantId,
@@ -151,6 +152,7 @@ export class CreateTransferUseCase {
               description,
               referenceId: transfer.id,
               referenceType: LedgerReferenceType.TRANSFER,
+              effectiveAt: transfer.createdAt,
             },
           ],
         });
@@ -160,7 +162,7 @@ export class CreateTransferUseCase {
             id: fromAccount.id,
             tenantId: input.tenantId,
             archivedAt: null,
-          status: 'ACTIVE',
+            status: 'ACTIVE',
           },
           data: { balance: { decrement: amount } },
         });
@@ -176,7 +178,7 @@ export class CreateTransferUseCase {
             id: toAccount.id,
             tenantId: input.tenantId,
             archivedAt: null,
-          status: 'ACTIVE',
+            status: 'ACTIVE',
           },
           data: { balance: { increment: amount } },
         });
