@@ -29,6 +29,9 @@ export function useFinancialDashboard(selectedMonth: string) {
     paymentMethodsSummary,
     monthlyData,
     closingBalance,
+    previousClosingBalance,
+    previousClosingBalanceLoading,
+    previousClosingBalanceError,
     transactionsLoading,
     transactionsError,
     paymentMethodsLoading,
@@ -48,11 +51,8 @@ export function useFinancialDashboard(selectedMonth: string) {
     [selectedMonth, monthlyData],
   );
 
-  const {
-    categoryNames,
-    upcomingPayments,
-    installmentPaymentStatus,
-  } = useDashboardAdditionalData(tenantId);
+  const { categoryNames, upcomingPayments, installmentPaymentStatus } =
+    useDashboardAdditionalData(tenantId);
 
   const categoryExpenses = useMemo(
     () => calculateCategoryExpenses(transactions, categoryNames),
@@ -97,6 +97,9 @@ export function useFinancialDashboard(selectedMonth: string) {
     closingBalance: closingBalance?.closingBalance ?? null,
     closingBalanceLoading,
     closingBalanceError,
+    previousClosingBalance: previousClosingBalance?.closingBalance ?? null,
+    previousClosingBalanceLoading,
+    previousClosingBalanceError,
     paymentMethodsSummary,
     categoryExpenses,
     categoryColors,

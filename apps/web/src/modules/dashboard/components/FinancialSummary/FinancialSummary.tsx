@@ -24,6 +24,9 @@ export function FinancialSummary({
   closingBalance,
   closingBalanceLoading,
   closingBalanceError,
+  previousClosingBalance,
+  previousClosingBalanceLoading,
+  previousClosingBalanceError,
   transactionsLoading,
   transactionsError,
   paymentMethodsLoading,
@@ -37,6 +40,9 @@ export function FinancialSummary({
   closingBalance: number | null;
   closingBalanceLoading: boolean;
   closingBalanceError: boolean;
+  previousClosingBalance: number | null;
+  previousClosingBalanceLoading: boolean;
+  previousClosingBalanceError: boolean;
   transactionsLoading: boolean;
   transactionsError: boolean;
   paymentMethodsLoading: boolean;
@@ -49,8 +55,6 @@ export function FinancialSummary({
 }) {
   const incomeUnavailable = transactionsLoading || transactionsError;
   const expenseUnavailable = paymentMethodsLoading || paymentMethodsError;
-  const resultUnavailable = incomeUnavailable || expenseUnavailable;
-
   const incomeTrendUnavailable =
     incomeUnavailable ||
     previousTransactionsLoading ||
@@ -59,30 +63,32 @@ export function FinancialSummary({
     expenseUnavailable ||
     previousPaymentMethodsLoading ||
     previousPaymentMethodsError;
-  const resultTrendUnavailable =
-    incomeTrendUnavailable || expenseTrendUnavailable;
-
   return (
-    <section className={styles.dashboardMetrics} aria-label="Indicadores financeiros">
+    <section
+      className={styles.dashboardMetrics}
+      aria-label="Indicadores financeiros"
+    >
       <DashboardMetricCard
         icon={<Wallet size={20} />}
         iconClassName={styles.metricBalance}
-        label="Saldo no fechamento"
+        label="Saldo do mês anterior"
         value={
-          closingBalanceLoading
+          previousClosingBalanceLoading
             ? "..."
-            : closingBalanceError || closingBalance === null
+            : previousClosingBalanceError || previousClosingBalance === null
               ? "—"
-              : formatCurrency(closingBalance, "BRL")
+              : formatCurrency(previousClosingBalance, "BRL")
         }
-        description="Saldo acumulado até o fim do mês"
-        trendUnavailableText="Saldo histórico da competência"
+        description="Fechamento da competência anterior"
+        trendUnavailableText="Saldo histórico do mês anterior"
       />
       <DashboardMetricCard
         icon={<CircleDollarSign size={20} />}
         iconClassName={styles.metricIncome}
         label="Receitas do mês"
-        value={incomeUnavailable ? "—" : formatCurrency(financial.income, "BRL")}
+        value={
+          incomeUnavailable ? "—" : formatCurrency(financial.income, "BRL")
+        }
         description="Entradas registradas"
         trend={
           incomeTrendUnavailable
@@ -99,7 +105,9 @@ export function FinancialSummary({
         icon={<CreditCard size={20} />}
         iconClassName={styles.metricExpense}
         label="Despesas do mês"
-        value={expenseUnavailable ? "—" : formatCurrency(financial.expense, "BRL")}
+        value={
+          expenseUnavailable ? "—" : formatCurrency(financial.expense, "BRL")
+        }
         description="Despesas consolidadas"
         trend={
           expenseTrendUnavailable
@@ -115,22 +123,16 @@ export function FinancialSummary({
       <DashboardMetricCard
         icon={<Coins size={20} />}
         iconClassName={styles.metricResult}
-        label="Resultado do mês"
+        label="Saldo atual"
         value={
-          resultUnavailable
-            ? "—"
-            : formatCurrency(financial.income - financial.expense, "BRL")
+          closingBalanceLoading
+            ? "..."
+            : closingBalanceError || closingBalance === null
+              ? "—"
+              : formatCurrency(closingBalance, "BRL")
         }
-        description="Receitas menos despesas"
-        trend={
-          resultTrendUnavailable
-            ? undefined
-            : {
-                current: financial.income - financial.expense,
-                previous: financial.previousIncome - financial.previousExpense,
-                increaseIsPositive: true,
-              }
-        }
+        description="Fechamento da competência selecionada"
+        trendUnavailableText="Saldo consolidado no fechamento do mês"
       />
     </section>
   );

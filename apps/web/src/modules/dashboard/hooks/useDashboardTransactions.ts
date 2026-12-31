@@ -15,6 +15,9 @@ interface DashboardRequestState {
   closingBalance: MonthlyClosingBalance | null;
   closingBalanceLoading: boolean;
   closingBalanceError: boolean;
+  previousClosingBalance: MonthlyClosingBalance | null;
+  previousClosingBalanceLoading: boolean;
+  previousClosingBalanceError: boolean;
 }
 
 /** Implementa o comportamento exportado `getPreviousMonths` neste módulo. */
@@ -55,6 +58,9 @@ function createRequestState(
     closingBalance: null,
     closingBalanceLoading: true,
     closingBalanceError: false,
+    previousClosingBalance: null,
+    previousClosingBalanceLoading: true,
+    previousClosingBalanceError: false,
   };
 }
 
@@ -75,6 +81,9 @@ export function useDashboardTransactions(
     closingBalance: null,
     closingBalanceLoading: false,
     closingBalanceError: false,
+    previousClosingBalance: null,
+    previousClosingBalanceLoading: false,
+    previousClosingBalanceError: false,
   });
 
   useEffect(() => {
@@ -85,8 +94,7 @@ export function useDashboardTransactions(
 
     /** Ignora respostas de requisições associadas a outro tenant ou ciclo cancelado. */
     const isCurrentRequest = () =>
-      !cancelled &&
-      useTenantStore.getState().activeTenantId === tenantId;
+      !cancelled && useTenantStore.getState().activeTenantId === tenantId;
 
     /** Atualiza somente o mês correspondente à resposta assíncrona recebida. */
     const updateMonth = (
@@ -136,42 +144,70 @@ export function useDashboardTransactions(
         });
     }
 
-    transactionsService
-      .getMonthlyClosingBalance(selectedMonth)
-      .then((closingBalance) => {
-        if (!isCurrentRequest()) return;
+    const previousClosingMonth = getPreviousMonths(selectedMonth, 1)[0];
 
-        setRequestState((current) => {
-          const base =
-            current.requestKey === requestKey
-              ? current
-              : createRequestState(requestKey, months);
+    /**
+     * Os dois saldos são consultados no ledger, sem recalcular
+     * o fechamento a partir das receitas e despesas do dashboard.
+     */
+    const loadClosingBalance = (
+      month: string,
+      target: "current" | "previous",
+    ) => {
+      transactionsService
+        .getMonthlyClosingBalance(month)
+        .then((closingBalance) => {
+          if (!isCurrentRequest()) return;
 
-          return {
-            ...base,
-            closingBalance,
-            closingBalanceLoading: false,
-            closingBalanceError: false,
-          };
+          setRequestState((current) => {
+            const base =
+              current.requestKey === requestKey
+                ? current
+                : createRequestState(requestKey, months);
+
+            return target === "current"
+              ? {
+                  ...base,
+                  closingBalance,
+                  closingBalanceLoading: false,
+                  closingBalanceError: false,
+                }
+              : {
+                  ...base,
+                  previousClosingBalance: closingBalance,
+                  previousClosingBalanceLoading: false,
+                  previousClosingBalanceError: false,
+                };
+          });
+        })
+        .catch(() => {
+          if (!isCurrentRequest()) return;
+
+          setRequestState((current) => {
+            const base =
+              current.requestKey === requestKey
+                ? current
+                : createRequestState(requestKey, months);
+
+            return target === "current"
+              ? {
+                  ...base,
+                  closingBalance: null,
+                  closingBalanceLoading: false,
+                  closingBalanceError: true,
+                }
+              : {
+                  ...base,
+                  previousClosingBalance: null,
+                  previousClosingBalanceLoading: false,
+                  previousClosingBalanceError: true,
+                };
+          });
         });
-      })
-      .catch(() => {
-        if (!isCurrentRequest()) return;
+    };
 
-        setRequestState((current) => {
-          const base =
-            current.requestKey === requestKey
-              ? current
-              : createRequestState(requestKey, months);
-
-          return {
-            ...base,
-            closingBalance: null,
-            closingBalanceLoading: false,
-            closingBalanceError: true,
-          };
-        });
-      });
+    loadClosingBalance(selectedMonth, "current");
+    loadClosingBalance(previousClosingMonth, "previous");
 
     return () => {
       cancelled = true;
@@ -179,9 +215,7 @@ export function useDashboardTransactions(
   }, [tenantId, selectedMonth, requestKey]);
 
   const current =
-    tenantId && requestState.requestKey === requestKey
-      ? requestState
-      : null;
+    tenantId && requestState.requestKey === requestKey ? requestState : null;
 
   const monthlyData = current?.monthlyData ?? [];
   const selected = monthlyData.find((item) => item.month === selectedMonth);
@@ -195,27 +229,27 @@ export function useDashboardTransactions(
   const previous = monthlyData.find((item) => item.month === previousMonth);
 
   const transactionsLoading = Boolean(
-    tenantId && (!selected || (
-      selected.transactions === null && !selected.transactionsError
-    )),
+    tenantId &&
+    (!selected ||
+      (selected.transactions === null && !selected.transactionsError)),
   );
   const paymentMethodsLoading = Boolean(
-    tenantId && (!selected || (
-      selected.paymentMethodsSummary === null &&
-      !selected.paymentMethodsError
-    )),
+    tenantId &&
+    (!selected ||
+      (selected.paymentMethodsSummary === null &&
+        !selected.paymentMethodsError)),
   );
 
   const previousTransactionsLoading = Boolean(
-    tenantId && (!previous || (
-      previous.transactions === null && !previous.transactionsError
-    )),
+    tenantId &&
+    (!previous ||
+      (previous.transactions === null && !previous.transactionsError)),
   );
   const previousPaymentMethodsLoading = Boolean(
-    tenantId && (!previous || (
-      previous.paymentMethodsSummary === null &&
-      !previous.paymentMethodsError
-    )),
+    tenantId &&
+    (!previous ||
+      (previous.paymentMethodsSummary === null &&
+        !previous.paymentMethodsError)),
   );
 
   return {
@@ -227,6 +261,11 @@ export function useDashboardTransactions(
       ? (current?.closingBalanceLoading ?? true)
       : false,
     closingBalanceError: current?.closingBalanceError ?? false,
+    previousClosingBalance: current?.previousClosingBalance ?? null,
+    previousClosingBalanceLoading: tenantId
+      ? (current?.previousClosingBalanceLoading ?? true)
+      : false,
+    previousClosingBalanceError: current?.previousClosingBalanceError ?? false,
 
     transactionsLoading,
     transactionsError: selected?.transactionsError ?? false,
@@ -239,9 +278,11 @@ export function useDashboardTransactions(
     previousPaymentMethodsError: previous?.paymentMethodsError ?? false,
 
     chartLoading: tenantId
-      ? monthlyData.length === 0 || monthlyData.some((item) =>
-          (item.transactions === null && !item.transactionsError) ||
-          (item.paymentMethodsSummary === null && !item.paymentMethodsError),
+      ? monthlyData.length === 0 ||
+        monthlyData.some(
+          (item) =>
+            (item.transactions === null && !item.transactionsError) ||
+            (item.paymentMethodsSummary === null && !item.paymentMethodsError),
         )
       : false,
     chartError: monthlyData.some(

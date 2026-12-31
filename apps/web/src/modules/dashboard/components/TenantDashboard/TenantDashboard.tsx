@@ -129,6 +129,9 @@ export function TenantDashboard() {
     closingBalance,
     closingBalanceLoading,
     closingBalanceError,
+    previousClosingBalance,
+    previousClosingBalanceLoading,
+    previousClosingBalanceError,
     paymentMethodsSummary,
     categoryExpenses,
     categoryColors,
@@ -212,7 +215,10 @@ export function TenantDashboard() {
         </section>
       ) : null}
 
-      <section className={styles.monthSelector} aria-label="Competência do dashboard">
+      <section
+        className={styles.monthSelector}
+        aria-label="Competência do dashboard"
+      >
         <div>
           <span className={styles.monthSelectorLabel}>Competência</span>
           <strong>{dashboardMonthLabel(selectedMonth)}</strong>
@@ -221,7 +227,9 @@ export function TenantDashboard() {
           <button
             type="button"
             aria-label="Mês anterior"
-            onClick={() => setSelectedMonth((month) => shiftDashboardMonth(month, -1))}
+            onClick={() =>
+              setSelectedMonth((month) => shiftDashboardMonth(month, -1))
+            }
           >
             <ArrowLeft size={18} aria-hidden="true" />
           </button>
@@ -236,7 +244,9 @@ export function TenantDashboard() {
           <button
             type="button"
             aria-label="Próximo mês"
-            onClick={() => setSelectedMonth((month) => shiftDashboardMonth(month, 1))}
+            onClick={() =>
+              setSelectedMonth((month) => shiftDashboardMonth(month, 1))
+            }
           >
             <ArrowRight size={18} aria-hidden="true" />
           </button>
@@ -247,6 +257,9 @@ export function TenantDashboard() {
         closingBalance={closingBalance}
         closingBalanceLoading={closingBalanceLoading}
         closingBalanceError={closingBalanceError}
+        previousClosingBalance={previousClosingBalance}
+        previousClosingBalanceLoading={previousClosingBalanceLoading}
+        previousClosingBalanceError={previousClosingBalanceError}
         transactionsLoading={transactionsLoading}
         transactionsError={transactionsError}
         paymentMethodsLoading={paymentMethodsLoading}
@@ -271,7 +284,9 @@ export function TenantDashboard() {
         </div>
 
         {creditCardsLoading ? (
-          <p className={styles.dashboardEmpty}>Carregando indicadores dos cartões...</p>
+          <p className={styles.dashboardEmpty}>
+            Carregando indicadores dos cartões...
+          </p>
         ) : creditCardsError ? (
           <div className={styles.creditCardFeedback} role="alert">
             <p>Não foi possível carregar os indicadores dos cartões.</p>
@@ -290,73 +305,93 @@ export function TenantDashboard() {
           </p>
         ) : (
           <>
-          <div className={styles.creditCardChartSection}>
-            <div className={styles.creditCardChartHeading}>
-              <h3>Gastos dos últimos 6 meses</h3>
-              <span>Despesas lançadas nas faturas</span>
+            <div className={styles.creditCardChartSection}>
+              <div className={styles.creditCardChartHeading}>
+                <h3>Gastos dos últimos 6 meses</h3>
+                <span>Despesas lançadas nas faturas</span>
+              </div>
+
+              {creditCardDashboard.monthlyExpenses.length > 0 ? (
+                <div className={styles.creditCardChart}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={creditCardDashboard.monthlyExpenses
+                        .slice(-6)
+                        .map((item) => ({
+                          month: creditCardMonthLabel(item.referenceMonth),
+                          total: Number(item.totalAmount),
+                        }))}
+                      margin={{ top: 12, right: 12, left: 4, bottom: 4 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                      <XAxis dataKey="month" />
+                      <YAxis
+                        tickFormatter={(value: number) =>
+                          value.toLocaleString("pt-BR", {
+                            notation: "compact",
+                            maximumFractionDigits: 1,
+                          })
+                        }
+                      />
+                      <Tooltip
+                        formatter={(value) => [
+                          formatDashboardCurrency(Number(value)),
+                          "Despesas",
+                        ]}
+                      />
+                      <Bar
+                        dataKey="total"
+                        name="Despesas"
+                        fill="var(--accent-primary)"
+                        radius={[5, 5, 0, 0]}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              ) : (
+                <p className={styles.dashboardEmpty}>
+                  Ainda não existem despesas registradas nas faturas.
+                </p>
+              )}
             </div>
 
-            {creditCardDashboard.monthlyExpenses.length > 0 ? (
-              <div className={styles.creditCardChart}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    data={creditCardDashboard.monthlyExpenses.slice(-6).map((item) => ({
-                      month: creditCardMonthLabel(item.referenceMonth),
-                      total: Number(item.totalAmount),
-                    }))}
-                    margin={{ top: 12, right: 12, left: 4, bottom: 4 }}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="month" />
-                    <YAxis
-                      tickFormatter={(value: number) =>
-                        value.toLocaleString("pt-BR", {
-                          notation: "compact",
-                          maximumFractionDigits: 1,
-                        })
-                      }
-                    />
-                    <Tooltip
-                      formatter={(value) => [
-                        formatDashboardCurrency(Number(value)),
-                        "Despesas",
-                      ]}
-                    />
-                    <Bar
-                      dataKey="total"
-                      name="Despesas"
-                      fill="var(--accent-primary)"
-                      radius={[5, 5, 0, 0]}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            ) : (
-              <p className={styles.dashboardEmpty}>
-                Ainda não existem despesas registradas nas faturas.
-              </p>
-            )}
-          </div>
-
-          <div className={styles.creditCardMetrics}>
-            <article className={styles.creditCardMetric}>
-              <span>Limite total</span>
-              <strong>{formatDashboardCurrency(creditCardDashboard.summary.totalLimit)}</strong>
-            </article>
-            <article className={styles.creditCardMetric}>
-              <span>Limite comprometido</span>
-              <strong>{formatDashboardCurrency(creditCardDashboard.summary.committedLimit)}</strong>
-            </article>
-            <article className={styles.creditCardMetric}>
-              <span>Limite disponível</span>
-              <strong>{formatDashboardCurrency(creditCardDashboard.summary.availableLimit)}</strong>
-            </article>
-            <article className={styles.creditCardMetric}>
-              <span>Faturas em aberto</span>
-              <strong>{formatDashboardCurrency(creditCardDashboard.summary.openInvoiceAmount)}</strong>
-              <small>{creditCardDashboard.summary.openInvoiceCount} fatura(s)</small>
-            </article>
-          </div>
+            <div className={styles.creditCardMetrics}>
+              <article className={styles.creditCardMetric}>
+                <span>Limite total</span>
+                <strong>
+                  {formatDashboardCurrency(
+                    creditCardDashboard.summary.totalLimit,
+                  )}
+                </strong>
+              </article>
+              <article className={styles.creditCardMetric}>
+                <span>Limite comprometido</span>
+                <strong>
+                  {formatDashboardCurrency(
+                    creditCardDashboard.summary.committedLimit,
+                  )}
+                </strong>
+              </article>
+              <article className={styles.creditCardMetric}>
+                <span>Limite disponível</span>
+                <strong>
+                  {formatDashboardCurrency(
+                    creditCardDashboard.summary.availableLimit,
+                  )}
+                </strong>
+              </article>
+              <article className={styles.creditCardMetric}>
+                <span>Faturas em aberto</span>
+                <strong>
+                  {formatDashboardCurrency(
+                    creditCardDashboard.summary.openInvoiceAmount,
+                  )}
+                </strong>
+                <small>
+                  {creditCardDashboard.summary.openInvoiceCount} fatura(s)
+                </small>
+              </article>
+            </div>
           </>
         )}
       </section>
@@ -448,9 +483,8 @@ export function TenantDashboard() {
           loading={paymentMethodsLoading}
           error={paymentMethodsError}
         />
-          <InstallmentPaymentStatus status={installmentPaymentStatus} />
+        <InstallmentPaymentStatus status={installmentPaymentStatus} />
       </section>
-
 
       <section
         className={styles.dashboardOverviewGrid}

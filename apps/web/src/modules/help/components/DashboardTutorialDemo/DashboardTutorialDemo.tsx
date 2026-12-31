@@ -181,6 +181,9 @@ export function DashboardTutorialDemo() {
         closingBalance={closingBalance}
         closingBalanceLoading={false}
         closingBalanceError={false}
+        previousClosingBalance={0}
+        previousClosingBalanceLoading={false}
+        previousClosingBalanceError={false}
         transactionsLoading={false}
         transactionsError={false}
         paymentMethodsLoading={false}
