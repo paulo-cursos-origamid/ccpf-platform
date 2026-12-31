@@ -72,6 +72,7 @@ describe('CreateVehicleOperationUseCase', () => {
         create: jest.fn().mockResolvedValue(operation),
       },
       vehicleMaintenancePlan: {
+        create: jest.fn().mockResolvedValue({ id: 'auto-plan-1' }),
         findFirst: jest.fn().mockResolvedValue({ id: 'plan-1' }),
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
       },
@@ -720,6 +721,59 @@ describe('CreateVehicleOperationUseCase', () => {
     await useCase.execute('tenant-1', 'user-1', dto as any);
 
     expect(tx.vehicle.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('não cria planejamento quando a manutenção é registrada sem confirmação', async () => {
+    const dto = {
+      ...baseDto(),
+      type: 'MAINTENANCE',
+      maintenanceType: 'OIL_CHANGE',
+    };
+
+    await useCase.execute('tenant-1', 'user-1', dto as any);
+
+    expect(tx.vehicleMaintenancePlan.create).not.toHaveBeenCalled();
+    expect(tx.vehicleOperation.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ maintenancePlanId: null }),
+      }),
+    );
+  });
+
+  it('cria e vincula um novo planejamento quando o usuário confirma', async () => {
+    const dto = {
+      ...baseDto(),
+      type: 'MAINTENANCE',
+      title: 'Troca de óleo',
+      maintenanceType: 'OIL_CHANGE',
+      createMaintenancePlan: true,
+      odometer: 12500,
+    };
+
+    await useCase.execute('tenant-1', 'user-1', dto as any);
+
+    expect(tx.vehicleMaintenancePlan.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          tenantId: 'tenant-1',
+          vehicleId: 'vehicle-1',
+          title: 'Troca de óleo',
+          maintenanceType: 'OIL_CHANGE',
+          intervalKm: null,
+          intervalMonths: null,
+          lastPerformedAt: new Date(dto.date),
+          lastPerformedOdometer: 12500,
+        }),
+        select: { id: true },
+      }),
+    );
+    expect(tx.vehicleOperation.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          maintenancePlanId: 'auto-plan-1',
+        }),
+      }),
+    );
   });
 
   it('atualiza a última execução do plano quando a manutenção é concluída', async () => {

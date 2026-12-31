@@ -254,6 +254,15 @@ export class CreateVehicleOperationUseCase {
       );
     }
 
+    if (
+      dto.createMaintenancePlan === true &&
+      dto.type !== VehicleOperationType.MAINTENANCE
+    ) {
+      throw new BadRequestException(
+        'Um planejamento preventivo só pode ser criado em uma manutenção.',
+      );
+    }
+
     return runSerializableTransaction(
       this.prisma,
       async (tx) => {
@@ -431,6 +440,14 @@ export class CreateVehicleOperationUseCase {
             );
           }
 
+          // Diagnóstico temporário: identifica a data recebida antes do cálculo da fatura.
+          console.info('[VEHICLE_OPERATION_DATE_DIAGNOSTIC]', {
+            receivedDate: dto.date,
+            parsedDate: new Date(dto.date).toISOString(),
+            serverDate: new Date().toISOString(),
+            serverUtcDay: new Date().toISOString().slice(0, 10),
+          });
+
           const purchase = await createCreditCardPurchase.execute(
             {
               tenantId,
@@ -456,12 +473,40 @@ export class CreateVehicleOperationUseCase {
           creditCardPurchaseId = purchase.id;
         }
 
+        // Só cria um planejamento sem vínculo existente quando o usuário confirma
+        // explicitamente essa intenção no formulário; a criação permanece transacional.
+        const maintenancePlanId =
+          dto.maintenancePlanId ??
+          (dto.createMaintenancePlan === true
+            ? (
+                await tx.vehicleMaintenancePlan.create({
+                  data: {
+                    tenantId,
+                    vehicleId: vehicle.id,
+                    title: dto.title.trim(),
+                    maintenanceType:
+                      dto.maintenanceType ??
+                      (dto.maintenanceItems?.length === 1
+                        ? dto.maintenanceItems[0].maintenanceType
+                        : null),
+                    description: dto.description,
+                    intervalKm: null,
+                    intervalMonths: null,
+                    lastPerformedAt: new Date(dto.date),
+                    lastPerformedOdometer:
+                      dto.odometer ?? vehicle.currentOdometer,
+                  },
+                  select: { id: true },
+                })
+              ).id
+            : null);
+
         const operation = await tx.vehicleOperation.create({
           data: {
             tenantId,
             userId,
             vehicleId: vehicle.id,
-            maintenancePlanId: dto.maintenancePlanId ?? null,
+            maintenancePlanId,
             type: dto.type,
             fuelType:
               dto.type === VehicleOperationType.FUELING ? dto.fuelType! : null,

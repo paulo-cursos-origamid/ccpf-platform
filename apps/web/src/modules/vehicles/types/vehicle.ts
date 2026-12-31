@@ -362,6 +362,7 @@ export interface CreateVehicleOperationInput {
   station?: string;
   maintenanceType?: VehicleMaintenanceType;
   maintenancePlanId?: string;
+  createMaintenancePlan?: boolean;
   maintenanceItems?: CreateVehicleMaintenanceItemInput[];
   workshop?: string;
   partsCost?: number;

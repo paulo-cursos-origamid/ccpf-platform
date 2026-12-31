@@ -181,6 +181,10 @@ export class CreateVehicleOperationDto {
   maintenancePlanId?: string;
 
   @IsOptional()
+  @IsBoolean()
+  createMaintenancePlan?: boolean;
+
+  @IsOptional()
   @IsEnum(VehicleMaintenanceType)
   maintenanceType?: VehicleMaintenanceType;
 

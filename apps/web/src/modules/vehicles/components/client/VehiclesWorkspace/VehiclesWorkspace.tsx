@@ -291,7 +291,9 @@ function VehicleForm({
     <section className={styles.formPanel}>
       <div className={styles.panelHeader}>
         <div>
-          <h2>{vehicle ? "Editar veículo" : "Cadastrar veículo"}</h2>
+          <h2 id="vehicle-form-title">
+            {vehicle ? "Editar veículo" : "Cadastrar veículo"}
+          </h2>
           <p>Os dados serão vinculados ao Espaço atualmente selecionado.</p>
         </div>
         <button type="button" className={styles.formClose} onClick={onCancel}>
@@ -559,12 +561,32 @@ function OperationForm({
     "PAID" | "PENDING" | "NONE"
   >("PAID");
   const [selectedVehicleId, setSelectedVehicleId] = useState("");
+  const [selectedMaintenancePlanId, setSelectedMaintenancePlanId] =
+    useState("");
+  // A criação de um novo planejamento exige confirmação explícita no formulário.
+  const [createMaintenancePlan, setCreateMaintenancePlan] = useState(false);
+  // Guarda somente os campos substituídos pelo plano para restaurá-los ao desvincular.
+  const [maintenancePlanOriginalValues, setMaintenancePlanOriginalValues] =
+    useState<Pick<
+      MaintenanceItemForm,
+      "maintenanceType" | "title" | "description"
+    > | null>(null);
   const [fuelType, setFuelType] = useState<VehicleFuelType | "">("");
 
   const selectedVehicle =
     vehicles.find(
       (vehicle) => vehicle.id === selectedVehicleId && vehicle.active,
     ) ?? null;
+
+  // O plano só pode ser utilizado no veículo ao qual pertence.
+  const selectedMaintenancePlan =
+    maintenancePlans.find(
+      (plan) =>
+        plan.id === selectedMaintenancePlanId &&
+        plan.vehicleId === selectedVehicleId &&
+        plan.active,
+    ) ?? null;
+
   const availableFuelTypes = selectedVehicle
     ? fuelOptionsByVehicle[selectedVehicle.fuelType]
     : [];
@@ -602,6 +624,64 @@ function OperationForm({
         item.id === itemId ? { ...item, ...changes } : item,
       ),
     );
+  }
+
+  function handleMaintenancePlanChange(planId: string) {
+    // Ao trocar o vínculo, exige uma nova decisão explícita sobre criar outro plano.
+    setCreateMaintenancePlan(false);
+
+    const plan = maintenancePlans.find(
+      (item) =>
+        item.id === planId &&
+        item.vehicleId === selectedVehicleId &&
+        item.active,
+    );
+
+    // Ao remover o vínculo, devolve apenas os campos que o plano substituiu.
+    // Custos, peças, garantias e demais serviços permanecem intactos.
+    if (!plan) {
+      setSelectedMaintenancePlanId("");
+
+      if (maintenancePlanOriginalValues) {
+        setMaintenanceItems((current) =>
+          current.length > 0
+            ? [
+                { ...current[0], ...maintenancePlanOriginalValues },
+                ...current.slice(1),
+              ]
+            : current,
+        );
+        setMaintenancePlanOriginalValues(null);
+      }
+      return;
+    }
+
+    const firstItem = maintenanceItems[0] ?? createMaintenanceItem();
+    const originalValues = maintenancePlanOriginalValues ?? {
+      maintenanceType: firstItem.maintenanceType,
+      title: firstItem.title,
+      description: firstItem.description,
+    };
+
+    setMaintenancePlanOriginalValues(originalValues);
+    setSelectedMaintenancePlanId(plan.id);
+
+    // Trocar de plano reaplica seus dados sobre a mesma base original,
+    // sem sobrescrever informações financeiras ou detalhes da execução.
+    setMaintenanceItems((current) => {
+      const currentFirstItem = current[0] ?? firstItem;
+      const plannedItem: MaintenanceItemForm = {
+        ...currentFirstItem,
+        ...originalValues,
+        maintenanceType: plan.maintenanceType ?? originalValues.maintenanceType,
+        title: plan.title,
+        description: plan.description ?? "",
+      };
+
+      return current.length > 0
+        ? [plannedItem, ...current.slice(1)]
+        : [plannedItem];
+    });
   }
 
   function updateMaintenancePart(
@@ -712,6 +792,8 @@ function OperationForm({
       input.workshop = String(data.get("workshop") ?? "").trim() || undefined;
       input.maintenancePlanId =
         String(data.get("maintenancePlanId") ?? "") || undefined;
+      input.createMaintenancePlan =
+        createMaintenancePlan && !input.maintenancePlanId;
 
       input.maintenanceItems = maintenanceItems.map((item) => ({
         maintenanceType: item.maintenanceType,
@@ -877,6 +959,13 @@ function OperationForm({
       </div>
 
       <form className={styles.dataForm} onSubmit={submit}>
+        <div className={styles.formSectionHeading}>
+          <span>01</span>
+          <div>
+            <h3>Identificação da operação</h3>
+            <p>Selecione o veículo e informe os dados básicos do registro.</p>
+          </div>
+        </div>
         <label>
           Veículo
           <Select
@@ -884,8 +973,24 @@ function OperationForm({
             required
             value={selectedVehicleId}
             onChange={(event) => {
-              setSelectedVehicleId(event.target.value);
+              const nextVehicleId = event.target.value;
+              setSelectedVehicleId(nextVehicleId);
               setFuelType("");
+
+              // Um plano pertence a um único veículo; a troca remove o vínculo
+              // e restaura os campos do serviço antes de continuar o cadastro.
+              setSelectedMaintenancePlanId("");
+              if (maintenancePlanOriginalValues) {
+                setMaintenanceItems((current) =>
+                  current.length > 0
+                    ? [
+                        { ...current[0], ...maintenancePlanOriginalValues },
+                        ...current.slice(1),
+                      ]
+                    : current,
+                );
+                setMaintenancePlanOriginalValues(null);
+              }
             }}
           >
             <option value="" disabled>
@@ -935,6 +1040,22 @@ function OperationForm({
           Quilometragem
           <input name="odometer" type="number" min="0" />
         </label>
+
+        <div className={styles.formSectionHeading}>
+          <span>02</span>
+          <div>
+            <h3>Detalhamento da operação</h3>
+            <p>
+              {type === "FUELING"
+                ? "Informe os dados do abastecimento."
+                : type === "MAINTENANCE"
+                  ? "Registre os serviços, peças e informações da manutenção."
+                  : type === "EXPENSE"
+                    ? "Informe os dados da despesa do veículo."
+                    : "Descreva a operação realizada com o veículo."}
+            </p>
+          </div>
+        </div>
 
         {type === "FUELING" ? (
           <>
@@ -998,12 +1119,25 @@ function OperationForm({
 
         {type === "MAINTENANCE" ? (
           <>
+            <div className={styles.formSectionSubheading}>
+              <h4>Planejamento e oficina</h4>
+              <p>Vincule um plano existente ou registre os dados da oficina.</p>
+            </div>
             <label className={styles.formWide}>
               Plano preventivo (opcional)
-              <Select name="maintenancePlanId" defaultValue="">
+              <Select
+                name="maintenancePlanId"
+                value={selectedMaintenancePlan?.id ?? ""}
+                onChange={(event) =>
+                  handleMaintenancePlanChange(event.target.value)
+                }
+              >
                 <option value="">Não vincular a um plano</option>
                 {maintenancePlans
-                  .filter((plan) => plan.vehicleId === selectedVehicleId)
+                  .filter(
+                    (plan) =>
+                      plan.vehicleId === selectedVehicleId && plan.active,
+                  )
                   .map((plan) => (
                     <option key={plan.id} value={plan.id}>
                       {plan.title}
@@ -1015,6 +1149,17 @@ function OperationForm({
                 execução atualizada.
               </small>
             </label>
+            {!selectedMaintenancePlan ? (
+              <Switch
+                name="createMaintenancePlan"
+                checked={createMaintenancePlan}
+                onChange={(event) =>
+                  setCreateMaintenancePlan(event.target.checked)
+                }
+                label="Criar planejamento preventivo com os dados desta manutenção"
+                className={`${styles.formWide} ${styles.maintenancePlanSwitch}`}
+              />
+            ) : null}
             <label>
               Oficina
               <input name="workshop" placeholder="Nome da oficina" />
@@ -1131,32 +1276,36 @@ function OperationForm({
                     />
                   </Field>
 
-                  <Field label="Próxima manutenção">
-                    {" "}
-                    <Input
-                      type="date"
-                      value={item.nextMaintenanceDate}
-                      onChange={(event) =>
-                        updateMaintenanceItem(item.id, {
-                          nextMaintenanceDate: event.target.value,
-                        })
-                      }
-                    />
-                  </Field>
+                  {!selectedMaintenancePlan ? (
+                    <>
+                      <Field label="Próxima manutenção">
+                        {" "}
+                        <Input
+                          type="date"
+                          value={item.nextMaintenanceDate}
+                          onChange={(event) =>
+                            updateMaintenanceItem(item.id, {
+                              nextMaintenanceDate: event.target.value,
+                            })
+                          }
+                        />
+                      </Field>
 
-                  <Field label="Próxima manutenção (km)">
-                    {" "}
-                    <Input
-                      type="number"
-                      min="0"
-                      value={item.nextMaintenanceOdometer}
-                      onChange={(event) =>
-                        updateMaintenanceItem(item.id, {
-                          nextMaintenanceOdometer: event.target.value,
-                        })
-                      }
-                    />
-                  </Field>
+                      <Field label="Próxima manutenção (km)">
+                        {" "}
+                        <Input
+                          type="number"
+                          min="0"
+                          value={item.nextMaintenanceOdometer}
+                          onChange={(event) =>
+                            updateMaintenanceItem(item.id, {
+                              nextMaintenanceOdometer: event.target.value,
+                            })
+                          }
+                        />
+                      </Field>
+                    </>
+                  ) : null}
 
                   <Field label="Garantia da mão de obra até">
                     {" "}
@@ -1397,6 +1546,16 @@ function OperationForm({
           </label>
         ) : null}
 
+        <div className={styles.formSectionHeading}>
+          <span>03</span>
+          <div>
+            <h3>Resumo e pagamento</h3>
+            <p>
+              Confira o valor da operação e defina como ela será registrada
+              financeiramente.
+            </p>
+          </div>
+        </div>
         <Field label="Valor total (R$)" htmlFor="vehicle-operation-amount">
           <CurrencyInput
             id="vehicle-operation-amount"
@@ -1708,7 +1867,7 @@ function MaintenancePlansPanel({
     }
 
     const input: CreateVehicleMaintenancePlanInput = {
-      vehicleId: String(data.get("vehicleId") ?? ""),
+      vehicleId: editing?.vehicleId ?? String(data.get("vehicleId") ?? ""),
       title: String(data.get("title") ?? "").trim(),
       maintenanceType:
         (String(data.get("maintenanceType") ?? "") as VehicleMaintenanceType) ||
@@ -1721,22 +1880,22 @@ function MaintenancePlansPanel({
         Number(data.get("lastPerformedOdometer")) || undefined,
     };
 
+    if (!editing) {
+      onFailure("Selecione um plano para editar.");
+      return;
+    }
+
     if (!input.vehicleId || !input.title) {
-      onFailure("Selecione o veículo e informe o nome da manutenção.");
+      onFailure("Informe o nome da manutenção.");
       return;
     }
 
     setSavingPlan(true);
     onFailure("");
     try {
-      if (editing) {
-        const { vehicleId: _vehicleId, ...update } = input;
-        await vehiclesService.updateMaintenancePlan(editing.id, update);
-        onNotice("Plano preventivo atualizado com sucesso.");
-      } else {
-        await vehiclesService.createMaintenancePlan(input);
-        onNotice("Plano preventivo cadastrado com sucesso.");
-      }
+      const { vehicleId: _vehicleId, ...update } = input;
+      await vehiclesService.updateMaintenancePlan(editing.id, update);
+      onNotice("Plano preventivo atualizado com sucesso.");
       setEditing(null);
       await onRefresh();
     } catch (error) {
@@ -1764,161 +1923,236 @@ function MaintenancePlansPanel({
     OVERDUE: "Vencido",
   };
 
+  // O backend é a fonte de verdade para os cálculos de vencimento.
+  const activePlans = plans.filter((plan) => plan.active);
+  const planMetrics = [
+    {
+      label: "Planos ativos",
+      value: activePlans.length,
+      description: "Manutenções monitoradas",
+      icon: "P",
+      iconClass: styles.maintenanceMetricIconTotal,
+    },
+    {
+      label: "Em dia",
+      value: activePlans.filter((plan) => plan.status === "ON_TRACK").length,
+      description: "Dentro do intervalo previsto",
+      icon: "✓",
+      iconClass: styles.maintenanceMetricIconOnTrack,
+    },
+    {
+      label: "Próximos do vencimento",
+      value: activePlans.filter((plan) => plan.status === "UPCOMING").length,
+      description: "Exigem atenção em breve",
+      icon: "!",
+      iconClass: styles.maintenanceMetricIconUpcoming,
+    },
+    {
+      label: "Vencidos",
+      value: activePlans.filter((plan) => plan.status === "OVERDUE").length,
+      description: "Precisam de manutenção",
+      icon: "×",
+      iconClass: styles.maintenanceMetricIconOverdue,
+    },
+  ];
+
   return (
     <section className={styles.panel}>
       <div className={styles.panelHeader}>
         <div>
           <h2>Planejamento preventivo</h2>
-          <p>
-            Cadastre intervalos de manutenção por quilometragem, tempo ou ambos.
-          </p>
+          <p>Acompanhe os intervalos e a situação dos planos de manutenção.</p>
         </div>
-        <span className={styles.countBadge}>{plans.length} planos</span>
+        <span className={styles.countBadge}>
+          {activePlans.length} planos ativos
+        </span>
       </div>
 
-      <form
-        key={editing?.id ?? "new-maintenance-plan"}
-        className={styles.dataForm}
-        onSubmit={submit}
-      >
-        <h3 className={styles.formWide}>
-          {editing ? "Editar plano" : "Novo plano preventivo"}
-        </h3>
-
-        <label>
-          Veículo
-          <Select
-            name="vehicleId"
-            required
-            defaultValue={editing?.vehicleId ?? ""}
-            disabled={Boolean(editing)}
+      <div className={styles.maintenanceMetrics}>
+        {planMetrics.map((metric) => (
+          <article
+            key={metric.label}
+            className={`${styles.metricCard} ${styles.maintenanceMetricCard}`}
           >
-            <option value="" disabled>
-              Selecione o veículo
-            </option>
-            {vehicles
-              .filter((vehicle) => vehicle.active)
-              .map((vehicle) => (
-                <option key={vehicle.id} value={vehicle.id}>
-                  {vehicle.name}
-                </option>
-              ))}
-          </Select>
-        </label>
+            <span className={styles.metricLabel}>{metric.label}</span>
+            <span className={`${styles.metricIcon} ${metric.iconClass}`}>
+              {metric.icon}
+            </span>
+            <strong>{metric.value}</strong>
+            <small>{metric.description}</small>
+          </article>
+        ))}
+      </div>
 
-        <label>
-          Nome da manutenção
-          <input
-            name="title"
-            required
-            defaultValue={editing?.title ?? ""}
-            placeholder="Ex.: Troca de óleo"
-          />
-        </label>
-
-        <label>
-          Tipo
-          <Select
-            name="maintenanceType"
-            defaultValue={editing?.maintenanceType ?? ""}
+      {editing ? (
+        <div
+          className={styles.vehicleDetailOverlay}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setEditing(null);
+          }}
+        >
+          <section
+            className={styles.vehicleDetailModal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="maintenance-plan-form-title"
           >
-            <option value="">Não especificado</option>
-            {Object.entries(maintenanceTypeLabels).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </Select>
-        </label>
+            <header className={styles.vehicleDetailHeader}>
+              <div>
+                <span className={styles.vehicleDetailEyebrow}>
+                  Planejamento preventivo
+                </span>
+                <h2 id="maintenance-plan-form-title">Editar plano</h2>
+                <p>Atualize os intervalos e as informações da manutenção.</p>
+              </div>
+              <button
+                type="button"
+                className={styles.vehicleDetailClose}
+                onClick={() => setEditing(null)}
+                aria-label="Fechar edição"
+              >
+                ×
+              </button>
+            </header>
 
-        <label>
-          Intervalo (quilômetros)
-          <input
-            name="intervalKm"
-            type="number"
-            min="1"
-            step="1"
-            defaultValue={editing?.intervalKm ?? ""}
-            placeholder="Ex.: 10000"
-          />
-        </label>
-
-        <label>
-          Intervalo (meses)
-          <input
-            name="intervalMonths"
-            type="number"
-            min="1"
-            step="1"
-            defaultValue={editing?.intervalMonths ?? ""}
-            placeholder="Ex.: 6"
-          />
-        </label>
-
-        <label>
-          Última execução
-          <input
-            name="lastPerformedAt"
-            type="date"
-            defaultValue={
-              editing?.lastPerformedAt
-                ? editing.lastPerformedAt.slice(0, 10)
-                : localDateInput()
-            }
-          />
-        </label>
-
-        <label>
-          Quilometragem da última execução
-          <input
-            name="lastPerformedOdometer"
-            type="number"
-            min="0"
-            step="1"
-            defaultValue={editing?.lastPerformedOdometer ?? ""}
-          />
-        </label>
-
-        <label className={styles.formWide}>
-          Observações
-          <textarea
-            name="description"
-            rows={2}
-            defaultValue={editing?.description ?? ""}
-            placeholder="Detalhes ou recomendações da manutenção"
-          />
-        </label>
-
-        <FormActions>
-          {editing ? (
-            <button
-              type="button"
-              className={styles.secondaryButton}
-              onClick={() => setEditing(null)}
+            <form
+              key={editing.id}
+              className={styles.dataForm}
+              onSubmit={submit}
             >
-              Cancelar edição
-            </button>
-          ) : null}
-          <button
-            type="submit"
-            className={styles.primaryButton}
-            disabled={savingPlan}
-          >
-            {savingPlan
-              ? "Salvando..."
-              : editing
-                ? "Salvar alterações"
-                : "Cadastrar plano"}
-          </button>
-        </FormActions>
-      </form>
+              <label>
+                Veículo
+                <Select
+                  name="vehicleId"
+                  required
+                  defaultValue={editing.vehicleId}
+                  disabled
+                >
+                  <option value={editing.vehicleId}>
+                    {vehicles.find(
+                      (vehicle) => vehicle.id === editing.vehicleId,
+                    )?.name ?? "Veículo"}
+                  </option>
+                </Select>
+              </label>
+
+              <label>
+                Nome da manutenção
+                <input
+                  name="title"
+                  required
+                  defaultValue={editing.title}
+                  placeholder="Ex.: Troca de óleo"
+                />
+              </label>
+
+              <label>
+                Tipo
+                <Select
+                  name="maintenanceType"
+                  defaultValue={editing.maintenanceType ?? ""}
+                >
+                  <option value="">Não especificado</option>
+                  {Object.entries(maintenanceTypeLabels).map(
+                    ([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ),
+                  )}
+                </Select>
+              </label>
+
+              <label>
+                Intervalo (quilômetros)
+                <input
+                  name="intervalKm"
+                  type="number"
+                  min="1"
+                  step="1"
+                  defaultValue={editing.intervalKm ?? ""}
+                  placeholder="Ex.: 10000"
+                />
+              </label>
+
+              <label>
+                Intervalo (meses)
+                <input
+                  name="intervalMonths"
+                  type="number"
+                  min="1"
+                  step="1"
+                  defaultValue={editing.intervalMonths ?? ""}
+                  placeholder="Ex.: 6"
+                />
+              </label>
+
+              <label>
+                Última execução
+                <input
+                  name="lastPerformedAt"
+                  type="date"
+                  defaultValue={
+                    editing.lastPerformedAt
+                      ? editing.lastPerformedAt.slice(0, 10)
+                      : localDateInput()
+                  }
+                />
+              </label>
+
+              <label>
+                Quilometragem da última execução
+                <input
+                  name="lastPerformedOdometer"
+                  type="number"
+                  min="0"
+                  step="1"
+                  defaultValue={editing.lastPerformedOdometer ?? ""}
+                />
+              </label>
+
+              <label className={styles.formWide}>
+                Observações
+                <textarea
+                  name="description"
+                  rows={2}
+                  defaultValue={editing.description ?? ""}
+                  placeholder="Detalhes ou recomendações da manutenção"
+                />
+              </label>
+
+              <FormActions>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={() => setEditing(null)}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className={styles.primaryButton}
+                  disabled={savingPlan}
+                >
+                  {savingPlan ? "Salvando..." : "Salvar alterações"}
+                </button>
+              </FormActions>
+            </form>
+          </section>
+        </div>
+      ) : null}
 
       <div className={styles.vehicleGrid}>
-        {plans.map((plan) => {
+        {activePlans.map((plan) => {
           const vehicle = vehicles.find((item) => item.id === plan.vehicleId);
           return (
-            <article key={plan.id} className={styles.vehicleCard}>
-              <div className={styles.panelHeader}>
+            <article
+              key={plan.id}
+              className={`${styles.vehicleCard} ${styles.maintenancePlanCard}`}
+            >
+              <div
+                className={`${styles.panelHeader} ${styles.maintenancePlanHeader}`}
+              >
                 <div>
                   <h3>{plan.title}</h3>
                   <p>{vehicle?.name ?? "Veículo não encontrado"}</p>
@@ -1927,14 +2161,35 @@ function MaintenancePlansPanel({
                   className={
                     plan.status === "ON_TRACK"
                       ? styles.statusActive
-                      : styles.statusWarning
+                      : plan.status === "OVERDUE"
+                        ? styles.maintenanceStatusOverdue
+                        : styles.statusWarning
                   }
                 >
                   {statusLabel[plan.status]}
                 </span>
               </div>
 
-              <dl>
+              <div className={styles.maintenancePlanDue}>
+                {plan.remainingKm != null ? (
+                  <span>
+                    {plan.remainingKm > 0
+                      ? `Faltam ${numberLabel(plan.remainingKm, 0)} km`
+                      : "Limite de quilometragem atingido"}
+                  </span>
+                ) : null}
+                {plan.daysRemaining != null ? (
+                  <span>
+                    {plan.daysRemaining > 0
+                      ? `Faltam ${plan.daysRemaining} dias`
+                      : plan.daysRemaining === 0
+                        ? "Vence hoje"
+                        : `${Math.abs(plan.daysRemaining)} dias de atraso`}
+                  </span>
+                ) : null}
+              </div>
+
+              <dl className={styles.maintenancePlanDetails}>
                 <div>
                   <dt>Intervalo</dt>
                   <dd>
@@ -1968,7 +2223,9 @@ function MaintenancePlansPanel({
                 </div>
               </dl>
 
-              <div className={styles.vehicleActions}>
+              <div
+                className={`${styles.vehicleActions} ${styles.maintenancePlanActions}`}
+              >
                 <button
                   type="button"
                   className={styles.secondaryButton}
@@ -1989,13 +2246,9 @@ function MaintenancePlansPanel({
         })}
       </div>
 
-      {plans.length === 0 ? (
+      {activePlans.length === 0 ? (
         <div className={styles.emptyState}>
-          <p>Nenhum plano preventivo cadastrado.</p>
-          <small>
-            Cadastre um plano para acompanhar vencimentos por tempo ou
-            quilometragem.
-          </small>
+          <p>Nenhum plano preventivo ativo para exibir.</p>
         </div>
       ) : null}
     </section>
@@ -2126,6 +2379,43 @@ export function VehiclesWorkspace() {
       : "Aguardando histórico de consumo";
   };
 
+  // Retorna todos os planejamentos ativos do veículo, priorizando os que exigem atenção.
+  const getVehicleMaintenancePlans = (vehicleId: string) => {
+    const statusPriority = {
+      OVERDUE: 0,
+      UPCOMING: 1,
+      ON_TRACK: 2,
+    } as const;
+
+    return maintenancePlans
+      .filter((plan) => plan.vehicleId === vehicleId && plan.active)
+      .sort((a, b) => {
+        const priorityDifference =
+          statusPriority[a.status] - statusPriority[b.status];
+
+        if (priorityDifference !== 0) return priorityDifference;
+
+        if (a.nextDueDate && b.nextDueDate) {
+          return (
+            new Date(a.nextDueDate).getTime() -
+            new Date(b.nextDueDate).getTime()
+          );
+        }
+
+        if (a.nextDueDate) return -1;
+        if (b.nextDueDate) return 1;
+
+        if (a.nextDueOdometer != null && b.nextDueOdometer != null) {
+          return a.nextDueOdometer - b.nextDueOdometer;
+        }
+
+        if (a.nextDueOdometer != null) return -1;
+        if (b.nextDueOdometer != null) return 1;
+
+        return 0;
+      });
+  };
+
   return (
     <main className={styles.page}>
       <header className={styles.header}>
@@ -2181,16 +2471,33 @@ export function VehiclesWorkspace() {
       ) : null}
 
       {formMode === "vehicle" ? (
-        <VehicleForm
-          key={editingVehicle?.id ?? "new-vehicle"}
-          vehicle={editingVehicle}
-          saving={saving}
-          onCancel={() => {
-            setFormMode(null);
-            setEditingVehicle(null);
+        <div
+          className={styles.vehicleDetailOverlay}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setFormMode(null);
+              setEditingVehicle(null);
+            }
           }}
-          onSave={saveVehicle}
-        />
+        >
+          <section
+            className={styles.vehicleDetailModal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="vehicle-form-title"
+          >
+            <VehicleForm
+              key={editingVehicle?.id ?? "new-vehicle"}
+              vehicle={editingVehicle}
+              saving={saving}
+              onCancel={() => {
+                setFormMode(null);
+                setEditingVehicle(null);
+              }}
+              onSave={saveVehicle}
+            />
+          </section>
+        </div>
       ) : null}
 
       {formMode === "operation" ? (
@@ -2983,6 +3290,120 @@ export function VehiclesWorkspace() {
                       <strong>{getTheoreticalRangeLabel(vehicle.id)}</strong>
                     </span>
                   </div>
+
+                  {(() => {
+                    const plans = getVehicleMaintenancePlans(vehicle.id);
+
+                    if (plans.length === 0) {
+                      return (
+                        <div className={styles.vehicleMaintenanceSummary}>
+                          <div className={styles.vehicleMaintenanceHeader}>
+                            <strong>Planejamentos de manutenção</strong>
+                            <span className={styles.vehicleMaintenanceEmpty}>
+                              Sem planejamento ativo
+                            </span>
+                          </div>
+                          <p>
+                            Cadastre um plano preventivo para acompanhar as
+                            próximas manutenções deste veículo.
+                          </p>
+                        </div>
+                      );
+                    }
+
+                    const statusLabel = {
+                      ON_TRACK: "Em dia",
+                      UPCOMING: "Próxima",
+                      OVERDUE: "Vencida",
+                    } as const;
+
+                    const statusClass = {
+                      ON_TRACK: styles.vehicleMaintenanceOnTrack,
+                      UPCOMING: styles.vehicleMaintenanceUpcoming,
+                      OVERDUE: styles.vehicleMaintenanceOverdue,
+                    } as const;
+
+                    return (
+                      <div className={styles.vehicleMaintenanceSummary}>
+                        <div className={styles.vehicleMaintenanceHeader}>
+                          <strong>Planejamentos de manutenção</strong>
+                          <span>
+                            {plans.length}{" "}
+                            {plans.length === 1
+                              ? "plano ativo"
+                              : "planos ativos"}
+                          </span>
+                        </div>
+
+                        <div className={styles.vehicleMaintenanceList}>
+                          {plans.map((plan) => (
+                            <div
+                              className={styles.vehicleMaintenanceItem}
+                              key={plan.id}
+                            >
+                              <div className={styles.vehicleMaintenanceHeader}>
+                                <strong>{plan.title}</strong>
+                                <span className={statusClass[plan.status]}>
+                                  {statusLabel[plan.status]}
+                                </span>
+                              </div>
+
+                              <div className={styles.vehicleMaintenanceDetails}>
+                                {plan.nextDueDate ? (
+                                  <span>
+                                    Próxima data
+                                    <strong>
+                                      {dateLabel(plan.nextDueDate)}
+                                    </strong>
+                                  </span>
+                                ) : null}
+
+                                {plan.nextDueOdometer != null ? (
+                                  <span>
+                                    Próxima quilometragem
+                                    <strong>
+                                      {numberLabel(plan.nextDueOdometer, 0)} km
+                                    </strong>
+                                  </span>
+                                ) : null}
+
+                                {plan.remainingKm != null ? (
+                                  <span>
+                                    {plan.remainingKm > 0
+                                      ? "Quilômetros restantes"
+                                      : "Limite de quilometragem"}
+                                    <strong>
+                                      {plan.remainingKm > 0
+                                        ? `${numberLabel(plan.remainingKm, 0)} km`
+                                        : "Atingido"}
+                                    </strong>
+                                  </span>
+                                ) : null}
+
+                                {plan.daysRemaining != null ? (
+                                  <span>
+                                    {plan.daysRemaining > 0
+                                      ? "Dias restantes"
+                                      : plan.daysRemaining === 0
+                                        ? "Vencimento"
+                                        : "Dias em atraso"}
+                                    <strong>
+                                      {plan.daysRemaining > 0
+                                        ? `${numberLabel(plan.daysRemaining, 0)} dias`
+                                        : plan.daysRemaining === 0
+                                          ? "Hoje"
+                                          : `${numberLabel(Math.abs(plan.daysRemaining), 0)} dias`}
+                                    </strong>
+                                  </span>
+                                ) : null}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
+
                   <div className={styles.vehicleActions}>
                     <button
                       type="button"
