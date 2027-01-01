@@ -140,6 +140,16 @@ export function useVehicles() {
     [load],
   );
 
+  const updateFueling = useCallback(
+    async (id: string, data: { fullTank: boolean }) => {
+      const result = await vehiclesService.updateFueling(id, data);
+      // Recarrega operações e dashboard para recalcular os ciclos de consumo.
+      await load();
+      return result;
+    },
+    [load],
+  );
+
   return {
     vehicles: state.vehicles,
     dashboard: state.dashboard,
@@ -152,5 +162,6 @@ export function useVehicles() {
     updateVehicle,
     archiveVehicle,
     createOperation,
+    updateFueling,
   };
 }

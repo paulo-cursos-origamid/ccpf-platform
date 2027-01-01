@@ -50,6 +50,13 @@ class VehiclesService {
     return api.post<VehicleOperation>("/vehicles/operations", data);
   }
 
+  updateFueling(id: string, data: { fullTank: boolean }) {
+    return api.patch<{ id: string; fullTank: boolean | null }>(
+      `/vehicles/operations/${id}/fueling`,
+      data,
+    );
+  }
+
   listOperations(vehicleId: string) {
     return api.get<VehicleOperation[]>(`/vehicles/${vehicleId}/operations`);
   }

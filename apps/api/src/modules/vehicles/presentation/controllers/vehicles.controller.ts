@@ -29,8 +29,10 @@ import { ManageVehiclesUseCase } from '../../application/use-cases/manage-vehicl
 import { CreateVehicleDto } from '../dto/create-vehicle.dto';
 import { UpdateVehicleDto } from '../dto/update-vehicle.dto';
 import { CreateVehicleOperationDto } from '../dto/create-vehicle-operation.dto';
+import { UpdateVehicleFuelingDto } from '../dto/update-vehicle-fueling.dto';
 import { CreateVehicleOperationUseCase } from '../../application/use-cases/create-vehicle-operation.use-case';
 import { ListVehicleOperationsUseCase } from '../../application/use-cases/list-vehicle-operations.use-case';
+import { UpdateVehicleFuelingUseCase } from '../../application/use-cases/update-vehicle-fueling.use-case';
 import { GetVehiclesDashboardUseCase } from '../../application/use-cases/get-vehicles-dashboard.use-case';
 import { ManageVehicleMaintenancePlansUseCase } from '../../application/use-cases/manage-vehicle-maintenance-plans.use-case';
 import { CreateVehicleMaintenancePlanDto } from '../dto/create-vehicle-maintenance-plan.dto';
@@ -57,6 +59,7 @@ export class VehiclesController {
     private readonly manageVehicles: ManageVehiclesUseCase,
     private readonly createOperation: CreateVehicleOperationUseCase,
     private readonly listOperations: ListVehicleOperationsUseCase,
+    private readonly updateVehicleFueling: UpdateVehicleFuelingUseCase,
     private readonly getDashboard: GetVehiclesDashboardUseCase,
     private readonly maintenancePlans: ManageVehicleMaintenancePlansUseCase,
   ) {}
@@ -99,9 +102,7 @@ export class VehiclesController {
 
   @Get('maintenance-plans')
   @ApiOperation({ summary: 'Listar planejamentos preventivos do Espaço' })
-  listMaintenancePlans(
-    @CurrentTenant() tenant: TenantContext,
-  ) {
+  listMaintenancePlans(@CurrentTenant() tenant: TenantContext) {
     return this.maintenancePlans.list(tenant.tenantId);
   }
 
@@ -126,10 +127,7 @@ export class VehiclesController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Consultar veículo e operações recentes' })
-  get(
-    @CurrentTenant() tenant: TenantContext,
-    @Param('id') id: string,
-  ) {
+  get(@CurrentTenant() tenant: TenantContext, @Param('id') id: string) {
     return this.manageVehicles.get(tenant.tenantId, id);
   }
 
@@ -144,16 +142,26 @@ export class VehiclesController {
   }
 
   @Post('operations')
-  @ApiOperation({ summary: 'Registrar abastecimento, manutenção ou despesa do veículo' })
+  @ApiOperation({
+    summary: 'Registrar abastecimento, manutenção ou despesa do veículo',
+  })
   createOperationRecord(
     @CurrentTenant() tenant: TenantContext,
     @Body() dto: CreateVehicleOperationDto,
   ) {
-    return this.createOperation.execute(
-      tenant.tenantId,
-      tenant.userId,
-      dto,
-    );
+    return this.createOperation.execute(tenant.tenantId, tenant.userId, dto);
+  }
+
+  @Patch('operations/:id/fueling')
+  @ApiOperation({
+    summary: 'Corrigir indicador de tanque cheio de um abastecimento',
+  })
+  updateFueling(
+    @CurrentTenant() tenant: TenantContext,
+    @Param('id') id: string,
+    @Body() dto: UpdateVehicleFuelingDto,
+  ) {
+    return this.updateVehicleFueling.execute(tenant.tenantId, id, dto.fullTank);
   }
 
   @Get(':id/operations')
@@ -168,10 +176,7 @@ export class VehiclesController {
   /** Desativa o veículo sem apagar seu histórico operacional ou financeiro. */
   @Post(':id/archive')
   @ApiOperation({ summary: 'Arquivar veículo preservando o histórico' })
-  archive(
-    @CurrentTenant() tenant: TenantContext,
-    @Param('id') id: string,
-  ) {
+  archive(@CurrentTenant() tenant: TenantContext, @Param('id') id: string) {
     return this.manageVehicles.archive(tenant.tenantId, id);
   }
 }

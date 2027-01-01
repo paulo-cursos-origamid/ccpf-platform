@@ -2264,6 +2264,9 @@ export function VehiclesWorkspace() {
   const [failure, setFailure] = useState("");
   const [detailSelection, setDetailSelection] =
     useState<VehicleDetailSelection>(null);
+  const [fuelingCorrectionOpen, setFuelingCorrectionOpen] = useState(false);
+  const [fuelingCorrectionFullTank, setFuelingCorrectionFullTank] =
+    useState(false);
 
   const {
     vehicles,
@@ -2277,6 +2280,7 @@ export function VehiclesWorkspace() {
     updateVehicle,
     archiveVehicle,
     createOperation,
+    updateFueling,
   } = useVehicles();
   const { accounts } = useAccounts();
   const { categories } = useCategories("EXPENSE");
@@ -2291,6 +2295,47 @@ export function VehiclesWorkspace() {
       category.isVehicleCategory ||
       category.domains?.some((domain) => domain.domain === "VEHICLES"),
   );
+
+  // Fecha o detalhe e descarta qualquer edição não salva do abastecimento.
+  function closeVehicleDetail() {
+    setDetailSelection(null);
+    setFuelingCorrectionOpen(false);
+    setFuelingCorrectionFullTank(false);
+  }
+
+  async function saveFuelingCorrection() {
+    const selection = detailSelection;
+
+    if (
+      selection?.kind !== "operation" ||
+      selection.operation.type !== "FUELING"
+    ) {
+      return;
+    }
+
+    setSaving(true);
+    setFailure("");
+
+    try {
+      const result = await updateFueling(selection.operation.id, {
+        fullTank: fuelingCorrectionFullTank,
+      });
+
+      setDetailSelection({
+        kind: "operation",
+        operation: {
+          ...selection.operation,
+          fullTank: result.fullTank,
+        },
+      });
+      setFuelingCorrectionOpen(false);
+      setNotice("Abastecimento corrigido. Indicadores de consumo atualizados.");
+    } catch (saveError) {
+      setFailure(errorMessage(saveError));
+    } finally {
+      setSaving(false);
+    }
+  }
 
   async function saveVehicle(data: CreateVehicleInput) {
     setSaving(true);
@@ -3523,7 +3568,7 @@ export function VehiclesWorkspace() {
         <div
           className={styles.vehicleDetailOverlay}
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setDetailSelection(null);
+            if (event.target === event.currentTarget) closeVehicleDetail();
           }}
         >
           <section
@@ -3558,7 +3603,7 @@ export function VehiclesWorkspace() {
               <button
                 type="button"
                 className={styles.vehicleDetailClose}
-                onClick={() => setDetailSelection(null)}
+                onClick={closeVehicleDetail}
                 aria-label="Fechar detalhes"
               >
                 ×
@@ -3660,6 +3705,58 @@ export function VehiclesWorkspace() {
                       </div>
                     </dl>
                   </div>
+                ) : null}
+
+                {detailSelection.operation.type === "FUELING" ? (
+                  !fuelingCorrectionOpen ? (
+                    <button
+                      type="button"
+                      className={styles.vehicleDetailBack}
+                      onClick={() => {
+                        setFuelingCorrectionFullTank(
+                          detailSelection.operation.fullTank === true,
+                        );
+                        setFuelingCorrectionOpen(true);
+                      }}
+                    >
+                      Corrigir informação do abastecimento
+                    </button>
+                  ) : (
+                    <div className={styles.fuelingCorrectionPanel}>
+                      <label className={styles.fuelingCorrectionCheck}>
+                        <input
+                          type="checkbox"
+                          checked={fuelingCorrectionFullTank}
+                          onChange={(event) =>
+                            setFuelingCorrectionFullTank(event.target.checked)
+                          }
+                        />
+                        <span>Este abastecimento completou o tanque</span>
+                      </label>
+                      <p>
+                        A alteração recalcula os ciclos de consumo e autonomia.
+                        O valor pago e os lançamentos financeiros não serão
+                        modificados.
+                      </p>
+                      <div className={styles.fuelingCorrectionActions}>
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => setFuelingCorrectionOpen(false)}
+                        >
+                          Cancelar
+                        </button>
+                        <button
+                          type="button"
+                          className={styles.fuelingCorrectionSave}
+                          disabled={saving}
+                          onClick={() => void saveFuelingCorrection()}
+                        >
+                          {saving ? "Salvando..." : "Salvar correção"}
+                        </button>
+                      </div>
+                    </div>
+                  )
                 ) : null}
 
                 {detailSelection.operation.type === "MAINTENANCE" ? (

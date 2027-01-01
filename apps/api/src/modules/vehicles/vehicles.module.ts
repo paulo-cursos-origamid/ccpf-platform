@@ -9,6 +9,7 @@ import { CreditCardsModule } from '../credit-cards/credit-cards.module';
 import { ManageVehiclesUseCase } from './application/use-cases/manage-vehicles.use-case';
 import { CreateVehicleOperationUseCase } from './application/use-cases/create-vehicle-operation.use-case';
 import { ListVehicleOperationsUseCase } from './application/use-cases/list-vehicle-operations.use-case';
+import { UpdateVehicleFuelingUseCase } from './application/use-cases/update-vehicle-fueling.use-case';
 import { GetVehiclesDashboardUseCase } from './application/use-cases/get-vehicles-dashboard.use-case';
 import { ManageVehicleMaintenancePlansUseCase } from './application/use-cases/manage-vehicle-maintenance-plans.use-case';
 import { VehiclesController } from './presentation/controllers/vehicles.controller';
@@ -33,6 +34,7 @@ import { VehiclesController } from './presentation/controllers/vehicles.controll
     ManageVehiclesUseCase,
     CreateVehicleOperationUseCase,
     ListVehicleOperationsUseCase,
+    UpdateVehicleFuelingUseCase,
     GetVehiclesDashboardUseCase,
     ManageVehicleMaintenancePlansUseCase,
   ],
