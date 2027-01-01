@@ -1015,7 +1015,8 @@
 
 .fuelVehicleGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  // Cada veículo ocupa uma linha inteira, aproveitando toda a largura disponível.
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
